@@ -111,10 +111,20 @@ F₁ {A = A} {B} f = record
   ; tyᴿ = tyᴿ
   ; ty₁ᴿ = ty₁ᴿ
   ; ∙ᴿ = ∙ᴿ
-  ; ▷ᴿ = ▷ᴿ
+  ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
   ; uᴿ = uᴿ
-  ; πᴿ = πᴿ
-  ; σᴿ = σᴿ }
+  ; πᴿ = λ γ a b a₁ b₁ →
+      πᴿ γ a b a₁ b₁
+        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+        (≡.trans (ty₁ᴿ b)
+          (≡.trans (≡.cong conᴿ b₁) (▷ᴿ γ a a₁
+            (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+  ; σᴿ = λ γ a b a₁ b₁ →
+      σᴿ γ a b a₁ b₁
+        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+        (≡.trans (ty₁ᴿ b)
+          (≡.trans (≡.cong conᴿ b₁) (▷ᴿ γ a a₁
+            (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))))) }
   module F₁ where
   module A = W.Algebra A
   module B = W.Algebra B 

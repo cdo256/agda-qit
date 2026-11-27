@@ -1165,7 +1165,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     → (ka₁ : GA.ty₁₀ a ka ≡ γ)
     → θ₀ (GA.▷₀ γ a kγ ka ka₁)
     ≡ GB.▷₀ (θ₀ γ) (θ₀ a) (θ-kc γ kγ) (θ-ka a ka) (θ-ka₁ γ a kγ ka ka₁)
-  θ-▷₀ (GA.con γ) (GA.ty a) ≡.refl ≡.refl ka₁ = ≡.cong GB.con (f.▷ᴿ γ a (GA.con-inj ka₁) (GB.con-inj (θ-ka₁ _ _ refl refl ka₁)))
+  θ-▷₀ (GA.con γ) (GA.ty a) ≡.refl ≡.refl ka₁ = ≡.cong GB.con (f.▷ᴿ γ a (GA.con-inj ka₁))
 
   θ-kb : (b : GA.Atom) → GA.[ b ]₀ ≡ GA.t̂ → GB.[ θ₀ b ]₀ ≡ GB.t̂
   θ-kb b kb = ≡.trans (≡.sym [ b ]₀) (≡.cong θ₀ kb)
@@ -1197,11 +1197,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
          (θ-kb b kb) (θ-kb₁ γ a b kγ ka ka₁ kb kb₁)
   θ-π₀ (GA.con γ) (GA.ty a) (GA.ty b) kγ ka ka₁ kb kb₁ =
     ≡.cong GB.ty
-      (f.πᴿ γ a b
-        (GA.con-inj ka₁)
-        (GA.con-inj kb₁)
-        (GB.con-inj (θ-ka₁ _ _ kγ ka ka₁))
-        (GB.con-inj (θ-kb₁ _ _ _ kγ ka ka₁ kb kb₁)))
+       (f.πᴿ γ a b
+         (GA.con-inj ka₁)
+         (GA.con-inj kb₁))
 
   θ-σ₀ : (γ a b : GA.Atom)
     → (kγ : GA.[ γ ]₀ ≡ GA.ĉ)
@@ -1215,11 +1213,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
          (θ-kb b kb) (θ-kb₁ γ a b kγ ka ka₁ kb kb₁)
   θ-σ₀ (GA.con γ) (GA.ty a) (GA.ty b) kγ ka ka₁ kb kb₁ =
     ≡.cong GB.ty
-      (f.σᴿ γ a b
-        (GA.con-inj ka₁)
-        (GA.con-inj kb₁)
-        (GB.con-inj (θ-ka₁ _ _ kγ ka ka₁))
-        (GB.con-inj (θ-kb₁ _ _ _ kγ ka ka₁ kb kb₁)))
+       (f.σᴿ γ a b
+         (GA.con-inj ka₁)
+         (GA.con-inj kb₁))
 
   k̂ : θ GA.kʰ ≡ GB.kʰ
   k̂ = mk≡↓ (∧i tt* , tt*) tt* ≡.refl

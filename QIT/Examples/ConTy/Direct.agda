@@ -71,8 +71,8 @@ _∘_ {A = A} {B} {C} g f = record
   ; ∙ᴿ   = ≡.trans (≡.cong g.conᴿ f.∙ᴿ) g.∙ᴿ
   ; ▷ᴿ   = λ γ a → ≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))
   ; uᴿ   = λ γ → ≡.trans (≡.cong (g.tyᴿ _) (f.uᴿ γ)) (g.uᴿ (f.conᴿ γ))
-  ; πᴿ   = λ γ a b → ≡.trans (≡.cong (g.tyᴿ _) (f.πᴿ γ a b)) (w γ a b)
-  ; σᴿ   = λ γ a b → ≡.trans (≡.cong (g.tyᴿ _) (f.σᴿ γ a b)) (v γ a b)
+  ; πᴿ   = λ γ a b → ≡.trans (≡.cong (g.tyᴿ _) (f.πᴿ γ a b)) (πh γ a b)
+  ; σᴿ   = λ γ a b → ≡.trans (≡.cong (g.tyᴿ _) (f.σᴿ γ a b)) (σh γ a b)
   }
   where
   module A = Algebra A
@@ -80,12 +80,12 @@ _∘_ {A = A} {B} {C} g f = record
   module C = Algebra C
   module f = Hom f
   module g = Hom g
-  w : ∀ γ a b
+  πh : ∀ γ a b
     → g.tyᴿ _ (B.π (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
     ≡ C.π (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
           (subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                       (g.tyᴿ _ (f.tyᴿ _ b)))
-  w γ a b =
+  πh γ a b =
     g.tyᴿ _ (B.π (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
       ≡⟨ g.πᴿ (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)) ⟩
     C.π (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
@@ -107,12 +107,12 @@ _∘_ {A = A} {B} {C} g f = record
         ≡⟨ ≡.subst-subst C.Ty (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) _ ⟩
       subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                  (g.tyᴿ _ (f.tyᴿ _ b)) ∎
-  v : ∀ γ a b
+  σh : ∀ γ a b
     → g.tyᴿ _ (B.σ (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
     ≡ C.σ (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
           (subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                       (g.tyᴿ _ (f.tyᴿ _ b)))
-  v γ a b =
+  σh γ a b =
     g.tyᴿ _ (B.σ (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
       ≡⟨ g.σᴿ (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)) ⟩
     C.σ (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))

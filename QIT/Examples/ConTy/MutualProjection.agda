@@ -97,23 +97,25 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB)
     ∙ᴿ   : conᴿ A.∙ ≡ B.∙
     ▷ᴿ   : ∀ γ a
       → (a₁ : A.ty₁ a ≡ γ)
-      → (a₁' : B.ty₁ (tyᴿ a) ≡ conᴿ γ)
-      → conᴿ (A.▷ γ a a₁) ≡ B.▷ (conᴿ γ) (tyᴿ a) a₁'
+      → conᴿ (A.▷ γ a a₁) ≡ B.▷ (conᴿ γ) (tyᴿ a)
+        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
     uᴿ   : ∀ γ → tyᴿ (A.u γ) ≡ B.u (conᴿ γ)
     πᴿ   : ∀ γ a b
       → (a₁ : A.ty₁ a ≡ γ)
       → (b₁ : A.ty₁ b ≡ A.▷ γ a a₁)
-      → (a₁' : B.ty₁ (tyᴿ a) ≡ conᴿ γ)
-      → (b₁' : B.ty₁ (tyᴿ b) ≡ B.▷ (conᴿ γ) (tyᴿ a) a₁')
       → tyᴿ (A.π γ a b a₁ b₁)
-      ≡ B.π (conᴿ γ) (tyᴿ a) (tyᴿ b) a₁' b₁'
+      ≡ B.π (conᴿ γ) (tyᴿ a) (tyᴿ b)
+        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+        (≡.trans (ty₁ᴿ b)
+          (≡.trans (≡.cong conᴿ b₁) (▷ᴿ γ a a₁)))
     σᴿ   : ∀ γ a b
       → (a₁ : A.ty₁ a ≡ γ)
       → (b₁ : A.ty₁ b ≡ A.▷ γ a a₁)
-      → (a₁' : B.ty₁ (tyᴿ a) ≡ conᴿ γ)
-      → (b₁' : B.ty₁ (tyᴿ b) ≡ B.▷ (conᴿ γ) (tyᴿ a) a₁')
       → tyᴿ (A.σ γ a b a₁ b₁)
-      ≡ B.σ (conᴿ γ) (tyᴿ a) (tyᴿ b) a₁' b₁'
+      ≡ B.σ (conᴿ γ) (tyᴿ a) (tyᴿ b)
+        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+        (≡.trans (ty₁ᴿ b)
+          (≡.trans (≡.cong conᴿ b₁) (▷ᴿ γ a a₁)))
 
 open Hom public
 
@@ -123,10 +125,10 @@ Lift⇒ ℓB A = record
   ; tyᴿ = lift
   ; ty₁ᴿ = λ _ → ≡.refl
   ; ∙ᴿ = ≡.refl
-  ; ▷ᴿ = λ _ _ _ _ → ≡.refl
+  ; ▷ᴿ = λ _ _ _ → ≡.refl
   ; uᴿ = λ _ → ≡.refl
-  ; πᴿ = λ _ _ _ _ _ _ _ → ≡.refl
-  ; σᴿ = λ _ _ _ _ _ _ _ → ≡.refl
+  ; πᴿ = λ _ _ _ _ _ → ≡.refl
+  ; σᴿ = λ _ _ _ _ _ → ≡.refl
   }
 
 Lift⇐ : ∀ {ℓA} ℓB (A : Algebra ℓA) → Hom (LiftAlgebra ℓB A) A
@@ -135,10 +137,10 @@ Lift⇐ ℓB A = record
   ; tyᴿ = lower
   ; ty₁ᴿ = λ { (lift a) → ≡.refl }
   ; ∙ᴿ = ≡.refl
-  ; ▷ᴿ = λ { (lift γ) (lift a) _ _ → ≡.refl }
+  ; ▷ᴿ = λ { (lift γ) (lift a) _ → ≡.refl }
   ; uᴿ = λ { (lift γ) → ≡.refl }
-  ; πᴿ = λ { (lift γ) (lift a) (lift b) _ _ _ _ → ≡.refl }
-  ; σᴿ = λ { (lift γ) (lift a) (lift b) _ _ _ _ → ≡.refl }
+  ; πᴿ = λ { (lift γ) (lift a) (lift b) _ _ → ≡.refl }
+  ; σᴿ = λ { (lift γ) (lift a) (lift b) _ _ → ≡.refl }
   }
 
 id : ∀ {ℓA} {A} → Hom {ℓA} A A
@@ -147,10 +149,10 @@ id = record
   ; tyᴿ  = λ a → a
   ; ty₁ᴿ = λ _ → ≡.refl
   ; ∙ᴿ   = ≡.refl
-  ; ▷ᴿ   = λ _ _ _ _ → ≡.refl
+  ; ▷ᴿ   = λ _ _ _ → ≡.refl
   ; uᴿ   = λ _ → ≡.refl
-  ; πᴿ   = λ _ _ _ _ _ _ _ → ≡.refl
-  ; σᴿ   = λ _ _ _ _ _ _ _ → ≡.refl
+  ; πᴿ   = λ _ _ _ _ _ → ≡.refl
+  ; σᴿ   = λ _ _ _ _ _ → ≡.refl
   }
 
 _∘_ : ∀ {A : Algebra ℓA} {B : Algebra ℓB} {C : Algebra ℓC}
@@ -160,37 +162,30 @@ _∘_ {A = A} {B} {C} g f = record
   ; tyᴿ  = λ a → g.tyᴿ (f.tyᴿ a)
   ; ty₁ᴿ = λ a → ≡.trans (g.ty₁ᴿ (f.tyᴿ a)) (≡.cong g.conᴿ (f.ty₁ᴿ a))
   ; ∙ᴿ   = ≡.trans (≡.cong g.conᴿ f.∙ᴿ) g.∙ᴿ
-  ; ▷ᴿ   = λ γ a a₁ a₁'' →
+  ; ▷ᴿ   = λ γ a a₁ →
       ≡.trans
-        (≡.cong g.conᴿ (f.▷ᴿ γ a a₁ (a₁' γ a a₁)))
-        (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ a) (a₁' γ a a₁) a₁'')
+        (≡.cong g.conᴿ (f.▷ᴿ γ a a₁))
+        (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ a)
+          (≡.trans (f.ty₁ᴿ a) (≡.cong f.conᴿ a₁)))
   ; uᴿ   = λ γ → ≡.trans (≡.cong g.tyᴿ (f.uᴿ γ)) (g.uᴿ (f.conᴿ γ))
-  ; πᴿ   = λ γ a b a₁ b₁ a₁'' b₁'' →
+  ; πᴿ   = λ γ a b a₁ b₁ →
       ≡.trans
-        (≡.cong g.tyᴿ (f.πᴿ γ a b a₁ b₁ (a₁' γ a a₁) (b₁' γ a b a₁ b₁)))
+        (≡.cong g.tyᴿ (f.πᴿ γ a b a₁ b₁))
         (g.πᴿ (f.conᴿ γ) (f.tyᴿ a) (f.tyᴿ b)
-          (a₁' γ a a₁) (b₁' γ a b a₁ b₁) a₁'' b₁'')
-  ; σᴿ   = λ γ a b a₁ b₁ a₁'' b₁'' →
+          (≡.trans (f.ty₁ᴿ a) (≡.cong f.conᴿ a₁))
+          (≡.trans (f.ty₁ᴿ b)
+            (≡.trans (≡.cong f.conᴿ b₁) (f.▷ᴿ γ a a₁))))
+  ; σᴿ   = λ γ a b a₁ b₁ →
       ≡.trans
-        (≡.cong g.tyᴿ (f.σᴿ γ a b a₁ b₁ (a₁' γ a a₁) (b₁' γ a b a₁ b₁)))
+        (≡.cong g.tyᴿ (f.σᴿ γ a b a₁ b₁))
         (g.σᴿ (f.conᴿ γ) (f.tyᴿ a) (f.tyᴿ b)
-          (a₁' γ a a₁) (b₁' γ a b a₁ b₁) a₁'' b₁'')
+          (≡.trans (f.ty₁ᴿ a) (≡.cong f.conᴿ a₁))
+          (≡.trans (f.ty₁ᴿ b)
+            (≡.trans (≡.cong f.conᴿ b₁) (f.▷ᴿ γ a a₁))))
   }
   where
   module f = Hom f
   module g = Hom g
-
-  a₁' : ∀ γ a → (a₁ : Algebra.ty₁ A a ≡ γ) → Algebra.ty₁ B (f.tyᴿ a) ≡ f.conᴿ γ
-  a₁' γ a a₁ = ≡.trans (f.ty₁ᴿ a) (≡.cong f.conᴿ a₁)
-
-  b₁' : ∀ γ a b
-    → (a₁ : Algebra.ty₁ A a ≡ γ)
-    → (b₁ : Algebra.ty₁ A b ≡ Algebra.▷ A γ a a₁)
-    → Algebra.ty₁ B (f.tyᴿ b) ≡ Algebra.▷ B (f.conᴿ γ) (f.tyᴿ a) (a₁' γ a a₁)
-  b₁' γ a b a₁ b₁ =
-    ≡.trans
-      (≡.trans (f.ty₁ᴿ b) (≡.cong f.conᴿ b₁))
-      (f.▷ᴿ γ a a₁ (a₁' γ a a₁))
 
 record _≈_ {A : Algebra ℓA} {B : Algebra ℓB} (f g : Hom A B) : Prop (ℓA ⊔ ℓB) where
   constructor mk≈

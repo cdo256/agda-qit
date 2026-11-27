@@ -54,10 +54,20 @@ F₁ {A = A} {B} f = record
   ; tyᴿ = tyᴿ
   ; ty₁ᴿ = λ _ → refl
   ; ∙ᴿ = f.∙ᴿ
-  ; ▷ᴿ = ▷ᴿ
+  ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (trans refl (cong f.conᴿ a₁))
   ; uᴿ = λ γ → Σ≡ refl (f.uᴿ γ)
-  ; πᴿ = πᴿ
-  ; σᴿ = σᴿ
+  ; πᴿ = λ γ a b a₁ b₁ →
+      πᴿ γ a b a₁ b₁
+        (trans refl (cong f.conᴿ a₁))
+        (trans refl
+          (trans (cong f.conᴿ b₁)
+            (▷ᴿ γ a a₁ (trans refl (cong f.conᴿ a₁)))))
+  ; σᴿ = λ γ a b a₁ b₁ →
+      σᴿ γ a b a₁ b₁
+        (trans refl (cong f.conᴿ a₁))
+        (trans refl
+          (trans (cong f.conᴿ b₁)
+            (▷ᴿ γ a a₁ (trans refl (cong f.conᴿ a₁)))))
   }
   module F₁ where
   open ≡
@@ -269,7 +279,7 @@ G₁ {A = A} {B} f = record
   ∙ᴿ = f.∙ᴿ
 
   ▷ᴿ : ∀ γ a → f.conᴿ (GA._▷_ γ a) ≡ GB._▷_ (f.conᴿ γ) (tyᴿ γ a)
-  ▷ᴿ γ (a , a₁) = f.▷ᴿ γ a a₁ (trans (f.ty₁ᴿ a) (cong f.conᴿ a₁))
+  ▷ᴿ γ (a , a₁) = f.▷ᴿ γ a a₁
 
   uᴿ : ∀ γ → tyᴿ γ (GA.u γ) ≡ GB.u (f.conᴿ γ)
   uᴿ γ = ΣP≡ _ _ (f.uᴿ γ)
@@ -283,14 +293,14 @@ G₁ {A = A} {B} f = record
     tb : GB.Ty (GB._▷_ (f.conᴿ γ) (tyᴿ γ (a , a₁)))
     tb = subst GB.Ty (▷ᴿ γ (a , a₁)) (tyᴿ (GA._▷_ γ (a , a₁)) (b , b₁))
     b₁' : B.ty₁ (f.tyᴿ b) ≡ B.▷ (f.conᴿ γ) (f.tyᴿ a) a₁'
-    b₁' = trans (trans (f.ty₁ᴿ b) (cong f.conᴿ b₁)) (f.▷ᴿ γ a a₁ a₁')
+    b₁' = trans (trans (f.ty₁ᴿ b) (cong f.conᴿ b₁)) (f.▷ᴿ γ a a₁)
     b₁'' : B.ty₁ (tb .fst) ≡ B.▷ (f.conᴿ γ) (f.tyᴿ a) a₁'
     b₁'' = substp (λ x → B.ty₁ x ≡ B.▷ (f.conᴿ γ) (f.tyᴿ a) a₁') (sym (Ty-fst (▷ᴿ γ (a , a₁)))) b₁'
     p : f.tyᴿ (A.π γ a b a₁ b₁)
       ≡ B.π (f.conᴿ γ) (f.tyᴿ a) (tb .fst) a₁' b₁''
     p =
       f.tyᴿ (A.π γ a b a₁ b₁)
-        ≡⟨ f.πᴿ γ a b a₁ b₁ a₁' b₁' ⟩
+        ≡⟨ f.πᴿ γ a b a₁ b₁ ⟩
       B.π (f.conᴿ γ) (f.tyᴿ a) (f.tyᴿ b) a₁' b₁'
         ≡⟨ dcongsp (λ x p → B.π (f.conᴿ γ) (f.tyᴿ a) x a₁' p) (sym (Ty-fst (▷ᴿ γ (a , a₁)))) ⟩
       B.π (f.conᴿ γ) (f.tyᴿ a) (tb .fst) a₁' b₁'' ∎
@@ -304,14 +314,14 @@ G₁ {A = A} {B} f = record
     tb : GB.Ty (GB._▷_ (f.conᴿ γ) (tyᴿ γ (a , a₁)))
     tb = subst GB.Ty (▷ᴿ γ (a , a₁)) (tyᴿ (GA._▷_ γ (a , a₁)) (b , b₁))
     b₁' : B.ty₁ (f.tyᴿ b) ≡ B.▷ (f.conᴿ γ) (f.tyᴿ a) a₁'
-    b₁' = trans (trans (f.ty₁ᴿ b) (cong f.conᴿ b₁)) (f.▷ᴿ γ a a₁ a₁')
+    b₁' = trans (trans (f.ty₁ᴿ b) (cong f.conᴿ b₁)) (f.▷ᴿ γ a a₁)
     b₁'' : B.ty₁ (tb .fst) ≡ B.▷ (f.conᴿ γ) (f.tyᴿ a) a₁'
     b₁'' = substp (λ x → B.ty₁ x ≡ B.▷ (f.conᴿ γ) (f.tyᴿ a) a₁') (sym (Ty-fst (▷ᴿ γ (a , a₁)))) b₁'
     p : f.tyᴿ (A.σ γ a b a₁ b₁)
       ≡ B.σ (f.conᴿ γ) (f.tyᴿ a) (tb .fst) a₁' b₁''
     p =
       f.tyᴿ (A.σ γ a b a₁ b₁)
-        ≡⟨ f.σᴿ γ a b a₁ b₁ a₁' b₁' ⟩
+        ≡⟨ f.σᴿ γ a b a₁ b₁ ⟩
       B.σ (f.conᴿ γ) (f.tyᴿ a) (f.tyᴿ b) a₁' b₁'
         ≡⟨ dcongsp (λ x p → B.σ (f.conᴿ γ) (f.tyᴿ a) x a₁' p) (sym (Ty-fst (▷ᴿ γ (a , a₁)))) ⟩
       B.σ (f.conᴿ γ) (f.tyᴿ a) (tb .fst) a₁' b₁'' ∎
@@ -420,10 +430,20 @@ open import QIT.Category.Morphism
     ; tyᴿ = tyᴿ
     ; ty₁ᴿ = ty₁ᴿ
     ; ∙ᴿ = ∙ᴿ
-    ; ▷ᴿ = ▷ᴿ
+    ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
     ; uᴿ = uᴿ
-    ; πᴿ = πᴿ
-    ; σᴿ = σᴿ
+    ; πᴿ = λ γ a b a₁ b₁ →
+        πᴿ γ a b a₁ b₁
+          (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+          (≡.trans (ty₁ᴿ b)
+            (≡.trans (≡.cong conᴿ b₁)
+              (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+    ; σᴿ = λ γ a b a₁ b₁ →
+        σᴿ γ a b a₁ b₁
+          (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+          (≡.trans (ty₁ᴿ b)
+            (≡.trans (≡.cong conᴿ b₁)
+              (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
     }
     module ε⁻₀ where
     module A = M.Algebra A
@@ -547,10 +567,20 @@ open import QIT.Category.Morphism
     ; tyᴿ = tyᴿ
     ; ty₁ᴿ = ty₁ᴿ
     ; ∙ᴿ = ∙ᴿ
-    ; ▷ᴿ = ▷ᴿ
+    ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
     ; uᴿ = uᴿ
-    ; πᴿ = πᴿ
-    ; σᴿ = σᴿ
+    ; πᴿ = λ γ a b a₁ b₁ →
+        πᴿ γ a b a₁ b₁
+          (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+          (≡.trans (ty₁ᴿ b)
+            (≡.trans (≡.cong conᴿ b₁)
+              (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+    ; σᴿ = λ γ a b a₁ b₁ →
+        σᴿ γ a b a₁ b₁
+          (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+          (≡.trans (ty₁ᴿ b)
+            (≡.trans (≡.cong conᴿ b₁)
+              (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
     }
     module ε₀ where
     open ≡
