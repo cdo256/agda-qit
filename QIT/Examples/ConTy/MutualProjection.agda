@@ -34,6 +34,12 @@ record Algebra ℓA : Set (lsuc ℓA) where
       → (a₁ : ty₁ a ≡ γ)
       → (b₁ : ty₁ b ≡ ▷ γ a a₁)
       → ty₁ (π γ a b a₁ b₁) ≡ γ
+    π∞ : (γ : Con) (X : Set) (b : X → Ty)
+      → (b₁ : ∀ x → ty₁ (b x) ≡ γ)
+      → Ty
+    π∞₁ : (γ : Con) (X : Set) (b : X → Ty)
+      → (b₁ : ∀ x → ty₁ (b x) ≡ γ)
+      → ty₁ (π∞ γ X b b₁) ≡ γ
     σ : (γ : Con) (a b : Ty)
       → (a₁ : ty₁ a ≡ γ)
       → (b₁ : ty₁ b ≡ ▷ γ a a₁)
@@ -72,6 +78,10 @@ LiftAlgebra ℓB A = record
       lift (A.π γ a b (≡.cong lower a₁) (≡.cong lower b₁))
   ; π₁ = λ (lift γ) (lift a) (lift b) a₁ b₁ →
       ≡.cong lift (A.π₁ γ a b (≡.cong lower a₁) (≡.cong lower b₁))
+  ; π∞ = λ (lift γ) X b b₁ →
+      lift (A.π∞ γ X (λ x → b x .lower) (λ x → ≡.cong lower (b₁ x)))
+  ; π∞₁ = λ (lift γ) X b b₁ →
+      ≡.cong lift (A.π∞₁ γ X (λ x → b x .lower) λ x → ≡.cong lower (b₁ x))
   ; σ = λ (lift γ) (lift a) (lift b) a₁ b₁ →
       lift (A.σ γ a b (≡.cong lower a₁) (≡.cong lower b₁))
   ; σ₁ = λ (lift γ) (lift a) (lift b) a₁ b₁ →
@@ -108,6 +118,11 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB)
         (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
         (≡.trans (ty₁ᴿ b)
           (≡.trans (≡.cong conᴿ b₁) (▷ᴿ γ a a₁)))
+    π∞ᴿ  : ∀ γ X (b : X → A.Ty)
+      → (b₁ : ∀ x → A.ty₁ (b x) ≡ γ)
+      → tyᴿ (A.π∞ γ X b b₁)
+      ≡ B.π∞ (conᴿ γ) X (λ x → tyᴿ (b x))
+        λ x → ≡.trans (ty₁ᴿ (b x)) (≡.cong conᴿ (b₁ x))
     σᴿ   : ∀ γ a b
       → (a₁ : A.ty₁ a ≡ γ)
       → (b₁ : A.ty₁ b ≡ A.▷ γ a a₁)
@@ -128,6 +143,7 @@ Lift⇒ ℓB A = record
   ; ▷ᴿ = λ _ _ _ → ≡.refl
   ; uᴿ = λ _ → ≡.refl
   ; πᴿ = λ _ _ _ _ _ → ≡.refl
+  ; π∞ᴿ = λ _ _ _ _ → ≡.refl
   ; σᴿ = λ _ _ _ _ _ → ≡.refl
   }
 
@@ -140,6 +156,7 @@ Lift⇐ ℓB A = record
   ; ▷ᴿ = λ { (lift γ) (lift a) _ → ≡.refl }
   ; uᴿ = λ { (lift γ) → ≡.refl }
   ; πᴿ = λ { (lift γ) (lift a) (lift b) _ _ → ≡.refl }
+  ; π∞ᴿ = λ { (lift γ) X b _ → ≡.refl }
   ; σᴿ = λ { (lift γ) (lift a) (lift b) _ _ → ≡.refl }
   }
 
@@ -152,6 +169,7 @@ id = record
   ; ▷ᴿ   = λ _ _ _ → ≡.refl
   ; uᴿ   = λ _ → ≡.refl
   ; πᴿ   = λ _ _ _ _ _ → ≡.refl
+  ; π∞ᴿ  = λ _ _ _ _ → ≡.refl
   ; σᴿ   = λ _ _ _ _ _ → ≡.refl
   }
 
@@ -175,6 +193,11 @@ _∘_ {A = A} {B} {C} g f = record
           (≡.trans (f.ty₁ᴿ a) (≡.cong f.conᴿ a₁))
           (≡.trans (f.ty₁ᴿ b)
             (≡.trans (≡.cong f.conᴿ b₁) (f.▷ᴿ γ a a₁))))
+  ; π∞ᴿ  = λ γ X b b₁ →
+      ≡.trans
+        (≡.cong g.tyᴿ (f.π∞ᴿ γ X b b₁))
+        (g.π∞ᴿ (f.conᴿ γ) X (λ x → f.tyᴿ (b x))
+          (λ x → ≡.trans (f.ty₁ᴿ (b x)) (≡.cong f.conᴿ (b₁ x))))
   ; σᴿ   = λ γ a b a₁ b₁ →
       ≡.trans
         (≡.cong g.tyᴿ (f.σᴿ γ a b a₁ b₁))

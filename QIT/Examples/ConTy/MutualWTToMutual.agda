@@ -53,6 +53,21 @@ F₀ {ℓA} wa = da
   π₁ (γ , kγ) (a , ka) (b , kb) a₁ b₁ =
     ΣP≡ (WA.ty₁ (WA.π γ a b) , _) (γ , kγ)
       (WA.π₁ γ a b (WA.kπ γ a b kγ ka (cong fst a₁) kb (cong fst b₁)))
+  π∞ : (γ : Con) (X : Set) (b : X → Ty)
+    → (b₁ : ∀ x → ty₁ (b x) ≡ γ)
+    → Ty
+  π∞ (γ , kγ) X b b₁ =
+    (WA.π∞ γ X (λ x → b x .fst)
+     , WA.kπ∞ γ X (λ x → b x .fst) kγ
+         (λ x → b x .snd) (λ x → cong fst (b₁ x)))
+  π∞₁ : (γ : Con) (X : Set) (b : X → Ty)
+    → (b₁ : ∀ x → ty₁ (b x) ≡ γ)
+    → ty₁ (π∞ γ X b b₁) ≡ γ
+  π∞₁ (γ , kγ) X b b₁ =
+    ΣP≡ _ _
+      (WA.π∞₁ γ X (λ x → b x .fst)
+        (WA.kπ∞ γ X (λ x → b x .fst) kγ
+          (λ x → b x .snd) (λ x → cong fst (b₁ x))))
   σ : (γ : Con) (a b : Ty)
     → (a₁ : ty₁ a ≡ γ)
     → (b₁ : ty₁ b ≡ ▷ γ a a₁)
@@ -98,6 +113,8 @@ F₀ {ℓA} wa = da
     ; u₁ = u₁
     ; π = π
     ; π₁ = π₁
+    ; π∞ = π∞
+    ; π∞₁ = π∞₁
     ; σ = σ
     ; σ₁ = σ₁
     ; σ▷ = σ▷
@@ -113,6 +130,7 @@ F₁ {A = A} {B} f = record
   ; ∙ᴿ = ∙ᴿ
   ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
   ; uᴿ = uᴿ
+  ; π∞ᴿ = λ γ X b b₁ → π∞ᴿ γ X b b₁
   ; πᴿ = λ γ a b a₁ b₁ →
       πᴿ γ a b a₁ b₁
         (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
@@ -164,6 +182,17 @@ F₁ {A = A} {B} f = record
   πᴿ (γ , kγ) (a , ka) (b , kb) a₁ b₁ a₁' b₁' =
     ΣP≡ _ _
       (f.π γ a b (∨i₂ (A.kπ γ a b kγ ka (≡.cong fst a₁) kb (≡.cong fst b₁))))
+
+  π∞ᴿ : ∀ γ X (b : X → F₀.Ty A)
+    → (b₁ : ∀ x → F₀.ty₁ A (b x) ≡ γ)
+    → tyᴿ (F₀.π∞ A γ X b b₁)
+    ≡ F₀.π∞ B (conᴿ γ) X (λ x → tyᴿ (b x))
+      (λ x → ≡.trans (ty₁ᴿ (b x)) (≡.cong conᴿ (b₁ x)))
+  π∞ᴿ (γ , kγ) X b b₁ =
+    ΣP≡ _ _
+      (f.π∞ γ X (λ x → b x .fst)
+        (∨i₂ (A.kπ∞ γ X (λ x → b x .fst) kγ
+          (λ x → b x .snd) (λ x → ≡.cong fst (b₁ x)))))
 
   σᴿ : ∀ γ a b
     → (a₁ : F₀.ty₁ A a ≡ γ)

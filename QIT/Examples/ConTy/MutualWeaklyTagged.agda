@@ -86,6 +86,24 @@ record Algebra ℓX : Set (lsuc ℓX) where
     π-b₁ : (γ : CT) (a : CT) (b : CT)
       → [ π γ a b ] ≡ t̂
       → ty₁ b ≡ ▷ γ a
+    π∞ : (γ : CT) (X : Set) (b : X → CT) → CT
+    kπ∞ : (γ : CT) (X : Set) (b : X → CT)
+      → [ γ ] ≡ ĉ
+      → (∀ x → [ b x ] ≡ t̂)
+      → (∀ x → ty₁ (b x) ≡ γ)
+      → [ π∞ γ X b ] ≡ t̂
+    π∞₁ : (γ : CT) (X : Set) (b : X → CT)
+      → [ π∞ γ X b ] ≡ t̂
+      → ty₁ (π∞ γ X b) ≡ γ
+    π∞-γ : (γ : CT) (X : Set) (b : X → CT)
+      → [ π∞ γ X b ] ≡ t̂
+      → [ γ ] ≡ ĉ
+    π∞-b : (γ : CT) (X : Set) (b : X → CT)
+      → [ π∞ γ X b ] ≡ t̂
+      → (x : X) → [ b x ] ≡ t̂
+    π∞-b₁ : (γ : CT) (X : Set) (b : X → CT)
+      → [ π∞ γ X b ] ≡ t̂
+      → (x : X) → ty₁ (b x) ≡ γ
     σ : (γ : CT) (a : CT) (b : CT) → CT
     kσ : (γ : CT) (a : CT) (b : CT)
       → [ γ ] ≡ ĉ
@@ -145,7 +163,7 @@ Observable : (A : Algebra ℓA) → Algebra.CT A → Prop ℓA
 Observable A x = (A.[ x ] ≡ A.ĉ) ∨ (A.[ x ] ≡ A.t̂)
   where module A = Algebra A
 
-record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (ℓA ⊔ ℓB) where
+record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB) where
   no-eta-equality
   private
     module A = Algebra A
@@ -167,6 +185,9 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (ℓA ⊔ ℓB) where
     π : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
       → Observable A (A.π γ a b)
       → θ (A.π γ a b) ≡ B.π (θ γ) (θ a) (θ b)
+    π∞ : ∀ (γ : A.CT) (X : Set) (b : X → A.CT)
+      → Observable A (A.π∞ γ X b)
+      → θ (A.π∞ γ X b) ≡ B.π∞ (θ γ) X (λ x → θ (b x))
     σ : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
       → Observable A (A.σ γ a b)
       → θ (A.σ γ a b) ≡ B.σ (θ γ) (θ a) (θ b)
@@ -183,6 +204,7 @@ id = record
   ; ▷ = λ _ _ _ → ≡.refl
   ; u = λ _ _ → ≡.refl
   ; π = λ _ _ _ _ → ≡.refl
+  ; π∞ = λ _ _ _ _ → ≡.refl
   ; σ = λ _ _ _ _ → ≡.refl
   }
 
@@ -238,6 +260,12 @@ _∘_ {A = A} {B} {C} g f = record
       ≡.trans (≡.cong g.θ (f.π x a b kx))
         (g.π (f.θ x) (f.θ a) (f.θ b)
           (observable-subst f (A.π x a b) (B.π (f.θ x) (f.θ a) (f.θ b)) (f.π x a b kx) kx))
+  ; π∞ = λ x X b kx →
+      ≡.trans (≡.cong g.θ (f.π∞ x X b kx))
+        (g.π∞ (f.θ x) X (λ y → f.θ (b y))
+          (observable-subst f (A.π∞ x X b)
+            (B.π∞ (f.θ x) X (λ y → f.θ (b y)))
+            (f.π∞ x X b kx) kx))
   ; σ = λ x a b kx →
       ≡.trans (≡.cong g.θ (f.σ x a b kx))
         (g.σ (f.θ x) (f.θ a) (f.θ b)
@@ -270,7 +298,7 @@ isEquiv≈ = record
 
 open import QIT.Setoid
 
-HomSetoid : ∀ {ℓA ℓB} (A : Algebra ℓA) (B : Algebra ℓB) → Setoid (ℓA ⊔ ℓB) (ℓA ⊔ ℓB)
+HomSetoid : ∀ {ℓA ℓB} (A : Algebra ℓA) (B : Algebra ℓB) → Setoid (lsuc ℓA ⊔ lsuc ℓB) (ℓA ⊔ ℓB)
 HomSetoid A B = record
   { Carrier = Hom A B
   ; _≈_ = _≈_
@@ -288,7 +316,7 @@ HomSetoid A B = record
   module h = Hom h
   module i = Hom i
 
-Cat : ∀ ℓX → Category (lsuc ℓX) ℓX ℓX
+Cat : ∀ ℓX → Category (lsuc ℓX) (lsuc ℓX) ℓX
 Cat ℓX = record
   { Obj = Algebra ℓX
   ; _⇒_ = Hom
@@ -343,6 +371,18 @@ LiftAlgebra ℓY A = record
        → ↑ (A.π-b γ a b (↓ kπ))
   ; π-b₁ = λ (lift γ) (lift a) (lift b) kπ
        → ↑ (A.π-b₁ γ a b (↓ kπ))
+  ; π∞ = λ (lift γ) X b → lift (A.π∞ γ X λ x → b x .lower)
+  ; kπ∞ = λ (lift γ) X b kγ kb kb₁
+       → ↑ (A.kπ∞ γ X (λ x → b x .lower) (↓ kγ)
+            (λ x → ↓ (kb x)) (λ x → ↓ (kb₁ x)))
+  ; π∞₁ = λ (lift γ) X b kπ∞
+       → ↑ (A.π∞₁ γ X (λ x → b x .lower) (↓ kπ∞))
+  ; π∞-γ = λ (lift γ) X b kπ∞
+       → ↑ (A.π∞-γ γ X (λ x → b x .lower) (↓ kπ∞))
+  ; π∞-b = λ (lift γ) X b kπ∞ x
+       → ↑ (A.π∞-b γ X (λ x → b x .lower) (↓ kπ∞) x)
+  ; π∞-b₁ = λ (lift γ) X b kπ∞ x
+       → ↑ (A.π∞-b₁ γ X (λ x → b x .lower) (↓ kπ∞) x)
   ; σ = λ (lift γ) (lift a) (lift b)
       → lift (A.σ γ a b)
   ; kσ = λ (lift γ) (lift a) (lift b) kγ ka ka₁ kb kb₁

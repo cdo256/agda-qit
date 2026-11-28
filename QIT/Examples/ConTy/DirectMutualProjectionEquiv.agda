@@ -2,7 +2,10 @@ open import QIT.Prelude
 
 module QIT.Examples.ConTy.DirectMutualProjectionEquiv
   ⦃ pathElim* : PathElim ⦄
+  ⦃ funExt* : FunExt ⦄
   where
+
+open FunExt funExt*
 
 open import QIT.Prelude
 open import QIT.Prop
@@ -23,6 +26,8 @@ F₀ {ℓA} DA = record
   ; u₁ = λ γ → refl
   ; π = λ γ a b a₁ b₁ → γ , DA.π γ (mkTy a a₁) (mkTy b b₁)
   ; π₁ = λ γ a b a₁ b₁ → refl
+  ; π∞ = λ γ X b b₁ → γ , DA.π∞ γ X λ x → mkTy (b x) (b₁ x)
+  ; π∞₁ = λ γ X b b₁ → refl
   ; σ = λ γ a b a₁ b₁ → γ , DA.σ γ (mkTy a a₁) (mkTy b b₁)
   ; σ₁ = λ γ a b a₁ b₁ → refl
   ; σ▷ = λ γ a b a₁ b₁ → DA.σ▷ γ (mkTy a a₁) (mkTy b b₁)
@@ -54,20 +59,21 @@ F₁ {A = A} {B} f = record
   ; tyᴿ = tyᴿ
   ; ty₁ᴿ = λ _ → refl
   ; ∙ᴿ = f.∙ᴿ
-  ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (trans refl (cong f.conᴿ a₁))
+  ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (cong f.conᴿ a₁)
   ; uᴿ = λ γ → Σ≡ refl (f.uᴿ γ)
   ; πᴿ = λ γ a b a₁ b₁ →
       πᴿ γ a b a₁ b₁
-        (trans refl (cong f.conᴿ a₁))
-        (trans refl
-          (trans (cong f.conᴿ b₁)
-            (▷ᴿ γ a a₁ (trans refl (cong f.conᴿ a₁)))))
+        (cong f.conᴿ a₁)
+        (trans (cong f.conᴿ b₁)
+            (▷ᴿ γ a a₁ (cong f.conᴿ a₁)))
+   ; π∞ᴿ = λ γ X b b₁ →
+       π∞ᴿ γ X b b₁
+         (λ x → cong f.conᴿ (b₁ x))
   ; σᴿ = λ γ a b a₁ b₁ →
       σᴿ γ a b a₁ b₁
-        (trans refl (cong f.conᴿ a₁))
-        (trans refl
-          (trans (cong f.conᴿ b₁)
-            (▷ᴿ γ a a₁ (trans refl (cong f.conᴿ a₁)))))
+        (cong f.conᴿ a₁)
+        (trans (cong f.conᴿ b₁)
+            (▷ᴿ γ a a₁ (cong f.conᴿ a₁)))
   }
   module F₁ where
   open ≡
@@ -111,7 +117,7 @@ F₁ {A = A} {B} f = record
     → (a₁' : FB.ty₁ (tyᴿ a) ≡ f.conᴿ γ)
     → (b₁' : FB.ty₁ (tyᴿ b) ≡ FB.▷ (f.conᴿ γ) (tyᴿ a) a₁')
     → tyᴿ (FA.π γ a b a₁ b₁) ≡ FB.π (f.conᴿ γ) (tyᴿ a) (tyᴿ b) a₁' b₁'
-  πᴿ γ (δ , a) (ε , b) a₁ b₁ a₁' b₁' = Σ≡ ≡.refl p
+  πᴿ γ (δ , a) (ε , b) a₁ b₁ a₁' b₁' = Σ≡ refl p
     where
     open ≡.≡-Reasoning
     a* : A.Ty γ
@@ -147,6 +153,19 @@ F₁ {A = A} {B} f = record
       B.π (f.conᴿ γ) (f.tyᴿ γ a*) (subst B.Ty (f.▷ᴿ γ a*) lhsB)
         ≡⟨ dcong₂ (B.π (f.conᴿ γ)) (sym pA) pB ⟩
       B.π (f.conᴿ γ) a*' (subst B.Ty b₁' (f.tyᴿ ε b)) ∎
+
+  π∞ᴿ : ∀ γ (X : Set) (b : X → FA.Ty)
+    → (b₁ : ∀ x → FA.ty₁ (b x) ≡ γ)
+    → (b₁' : ∀ x → FB.ty₁ (tyᴿ (b x)) ≡ f.conᴿ γ)
+    → tyᴿ (FA.π∞ γ X b b₁) ≡ FB.π∞ (f.conᴿ γ) X (λ x → tyᴿ (b x)) b₁'
+  π∞ᴿ γ X b b₁ b₁' = Σ≡ refl p
+    where
+    p : f.tyᴿ γ (A.π∞ γ X (λ x → F₀.mkTy A (b x) (b₁ x)))
+         ≡ B.π∞ (f.conᴿ γ) X (λ x → F₀.mkTy B (tyᴿ (b x)) (b₁' x))
+    p = trans
+          (f.π∞ᴿ γ X (λ x → F₀.mkTy A (b x) (b₁ x)))
+          (cong (B.π∞ (f.conᴿ γ) X)
+            (funExt λ x → sym (mkTy-natural≡ (b x) (b₁ x) (b₁' x))))
 
   σᴿ : ∀ γ a b
     → (a₁ : FA.ty₁ a ≡ γ)
@@ -207,9 +226,12 @@ G₀ {ℓA} MA = record
   ; Ty = Ty
   ; ∙ = MA.∙
   ; _▷_ = λ γ (a , a₁) → MA.▷ γ a a₁
-  ; u = λ γ → MA.u γ , MA.u₁ γ
-  ; π = λ γ (a , a₁) (b , b₁) → MA.π γ a b a₁ b₁ , MA.π₁ γ a b a₁ b₁
-  ; σ = λ γ (a , a₁) (b , b₁) → MA.σ γ a b a₁ b₁ , MA.σ₁ γ a b a₁ b₁
+   ; u = λ γ → MA.u γ , MA.u₁ γ
+   ; π = λ γ (a , a₁) (b , b₁) → MA.π γ a b a₁ b₁ , MA.π₁ γ a b a₁ b₁
+   ; π∞ = λ γ X b →
+       MA.π∞ γ X (λ x → b x .fst) (λ x → b x .snd)
+       , MA.π∞₁ γ X (λ x → b x .fst) (λ x → b x .snd)
+   ; σ = λ γ (a , a₁) (b , b₁) → MA.σ γ a b a₁ b₁ , MA.σ₁ γ a b a₁ b₁
   ; σ▷ = λ γ (a , a₁) (b , b₁) → MA.σ▷ γ a b a₁ b₁
   ; σπ = λ γ (a , a₁) (b , b₁) (c , c₁) →
       trans
@@ -256,9 +278,10 @@ G₁ {A = A} {B} f = record
   ; tyᴿ = tyᴿ
   ; ∙ᴿ = f.∙ᴿ
   ; ▷ᴿ = ▷ᴿ
-  ; uᴿ = uᴿ
-  ; πᴿ = πᴿ
-  ; σᴿ = σᴿ
+   ; uᴿ = uᴿ
+   ; πᴿ = πᴿ
+   ; π∞ᴿ = π∞ᴿ
+   ; σᴿ = σᴿ
   }
   module G₁ where
   open ≡
@@ -304,6 +327,12 @@ G₁ {A = A} {B} f = record
       B.π (f.conᴿ γ) (f.tyᴿ a) (f.tyᴿ b) a₁' b₁'
         ≡⟨ dcongsp (λ x p → B.π (f.conᴿ γ) (f.tyᴿ a) x a₁' p) (sym (Ty-fst (▷ᴿ γ (a , a₁)))) ⟩
       B.π (f.conᴿ γ) (f.tyᴿ a) (tb .fst) a₁' b₁'' ∎
+
+  π∞ᴿ : ∀ γ X (b : X → GA.Ty γ)
+    → tyᴿ γ (GA.π∞ γ X b)
+    ≡ GB.π∞ (f.conᴿ γ) X (λ x → tyᴿ γ (b x))
+  π∞ᴿ γ X b =
+    ΣP≡ _ _ (f.π∞ᴿ γ X (λ x → b x .fst) (λ x → b x .snd))
 
   σᴿ : ∀ γ a b → tyᴿ γ (GA.σ γ a b)
     ≡ GB.σ (f.conᴿ γ) (tyᴿ γ a) (subst GB.Ty (▷ᴿ γ a) (tyᴿ (GA._▷_ γ a) b))
@@ -361,9 +390,10 @@ open import QIT.Category.Morphism
     ; tyᴿ = tyᴿ
     ; ∙ᴿ = ≡.refl
     ; ▷ᴿ = λ _ _ → ≡.refl
-    ; uᴿ = λ _ → ≡.refl
-    ; πᴿ = λ _ _ _ → ≡.refl
-    ; σᴿ = λ _ _ _ → ≡.refl }
+     ; uᴿ = λ _ → ≡.refl
+     ; πᴿ = λ _ _ _ → ≡.refl
+     ; π∞ᴿ = λ _ _ _ → ≡.refl
+     ; σᴿ = λ _ _ _ → ≡.refl }
     module η⁻₀ where
     module A = D.Algebra A
     module FA = M.Algebra (F₀ A)
@@ -380,9 +410,10 @@ open import QIT.Category.Morphism
     ; tyᴿ = tyᴿ
     ; ∙ᴿ = ≡.refl
     ; ▷ᴿ = λ _ _ → ≡.refl
-    ; uᴿ = λ _ → ≡.refl
-    ; πᴿ = λ _ _ _ → ≡.refl
-    ; σᴿ = λ _ _ _ → ≡.refl }
+     ; uᴿ = λ _ → ≡.refl
+     ; πᴿ = λ _ _ _ → ≡.refl
+     ; π∞ᴿ = λ _ _ _ → ≡.refl
+     ; σᴿ = λ _ _ _ → ≡.refl }
     module η₀ where
     module A = D.Algebra A
     module FA = M.Algebra (F₀ A)
@@ -432,18 +463,19 @@ open import QIT.Category.Morphism
     ; ∙ᴿ = ∙ᴿ
     ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
     ; uᴿ = uᴿ
+     ; π∞ᴿ = λ γ X b b₁ → π∞ᴿ γ X b b₁ b₁
     ; πᴿ = λ γ a b a₁ b₁ →
-        πᴿ γ a b a₁ b₁
-          (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-          (≡.trans (ty₁ᴿ b)
-            (≡.trans (≡.cong conᴿ b₁)
-              (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+      πᴿ γ a b a₁ b₁
+        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+        (≡.trans (ty₁ᴿ b)
+          (≡.trans (≡.cong conᴿ b₁)
+            (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
     ; σᴿ = λ γ a b a₁ b₁ →
-        σᴿ γ a b a₁ b₁
-          (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-          (≡.trans (ty₁ᴿ b)
-            (≡.trans (≡.cong conᴿ b₁)
-              (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+      σᴿ γ a b a₁ b₁
+        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+        (≡.trans (ty₁ᴿ b)
+          (≡.trans (≡.cong conᴿ b₁)
+            (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
     }
     module ε⁻₀ where
     module A = M.Algebra A
@@ -514,8 +546,24 @@ open import QIT.Category.Morphism
               (subst GA.Ty a₁' (a , ≡.refl) .snd)
               (subst GA.Ty b₁' (b , ≡.refl) .snd)
           ≡⟨ ≡.refl ⟩
-        GA.π (conᴿ γ) (F₀G₀A.mkTy (tyᴿ a) a₁')
-           (F₀G₀A.mkTy (tyᴿ b) b₁') .fst ∎
+         GA.π (conᴿ γ) (F₀G₀A.mkTy (tyᴿ a) a₁')
+            (F₀G₀A.mkTy (tyᴿ b) b₁') .fst ∎
+
+    π∞ᴿ : ∀ γ X b
+      → (b₁ : ∀ x → A.ty₁ (b x) ≡ γ)
+      → (b₁' : ∀ x → FGA.ty₁ (tyᴿ (b x)) ≡ conᴿ γ)
+      → tyᴿ (A.π∞ γ X b b₁)
+      ≡ FGA.π∞ (conᴿ γ) X (λ x → tyᴿ (b x)) b₁
+    π∞ᴿ γ X b b₁ b₁' = Σ≡ (A.π∞₁ γ X b b₁)
+      (ΣP≡ _ _ (trans (G₀A.Ty-fst (G₀A.MA.π∞₁ γ X b b₁)) p))
+      where
+      open ≡
+      pb : ∀ x → subst GA.Ty (b₁' x) (b x , refl) .fst ≡ b x
+      pb x = G₀A.Ty-fst (b₁' x)
+
+      p : A.π∞ γ X b b₁
+        ≡ GA.π∞ (conᴿ γ) X (λ x → F₀G₀A.mkTy (tyᴿ (b x)) (b₁' x)) .fst 
+      p = dcongsp (A.π∞ γ X) (funExt (λ x → sym (pb x)))
 
     σᴿ : ∀ γ a b
       → (a₁ : A.ty₁ a ≡ γ)
@@ -568,8 +616,9 @@ open import QIT.Category.Morphism
     ; ty₁ᴿ = ty₁ᴿ
     ; ∙ᴿ = ∙ᴿ
     ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-    ; uᴿ = uᴿ
-    ; πᴿ = λ γ a b a₁ b₁ →
+     ; uᴿ = uᴿ
+     ; π∞ᴿ = π∞ᴿ
+     ; πᴿ = λ γ a b a₁ b₁ →
         πᴿ γ a b a₁ b₁
           (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
           (≡.trans (ty₁ᴿ b)
@@ -630,6 +679,30 @@ open import QIT.Category.Morphism
         (F₀G₀A.mkTy (A.ty₁ b , b , refl) b₁ .snd)
         ≡⟨ dcongsspp (A.π (A.ty₁ a)) refl (G₀.Ty-fst A b₁) ⟩
       A.π (A.ty₁ a) a b refl b₁' ∎
+
+    π∞ᴿ : ∀ γ X (b : X → FGA.Ty)
+      → (b₁ : (x : X) → FGA.ty₁ (b x) ≡ γ)
+      → tyᴿ (FGA.π∞ γ X b b₁)
+      ≡ A.π∞ (conᴿ γ) X (λ x → tyᴿ (b x))
+                  (λ x → trans (ty₁ᴿ (b x)) (cong conᴿ (b₁ x)))
+    π∞ᴿ γ X b b₁ =
+      tyᴿ (FGA.π∞ γ X b b₁)
+        ≡⟨ refl ⟩
+      A.π∞ γ X (λ x → F₀G₀A.mkTy (b x) (b₁ x) .fst) (λ x → F₀G₀A.mkTy (b x) (b₁ x) .snd)
+        ≡⟨ dcongsp (A.π∞ γ X) (funExt q) ⟩
+      A.π∞ γ X (λ x → tyᴿ (b x))
+       (λ x → trans (ty₁ᴿ (b x)) (cong conᴿ (b₁ x)))
+        ≡⟨ refl ⟩
+      A.π∞ (conᴿ γ) X (λ x → tyᴿ (b x))
+       (λ x → trans (ty₁ᴿ (b x)) (cong conᴿ (b₁ x))) ∎
+      where
+      q : (x : X) → F₀G₀A.mkTy (b x) (b₁ x) .fst ≡ b x .proj₂ .fst
+      q x =
+        F₀G₀A.mkTy (b x) (b₁ x) .fst
+          ≡⟨ cong fst (subst-ΣP (λ a a₁ → G₀A.MA.ty₁ a₁ ≡ a) (b₁ x) (proj₂ (b x))) ⟩
+        subst (λ _ → G₀A.MA.Ty) (b₁ x) (proj₂ (b x) .fst)
+          ≡⟨ subst-const G₀A.MA.Ty (proj₂ (b x) .fst) (b₁ x) ⟩
+        b x .proj₂ .fst ∎
 
     σᴿ : ∀ γ a b
       → (a₁ : FGA.ty₁ a ≡ γ)

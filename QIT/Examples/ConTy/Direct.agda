@@ -22,6 +22,7 @@ record Algebra ℓA : Set (lsuc ℓA) where
     _▷_ : ∀ γ → Ty γ → Con
     u   : (γ : Con) → Ty γ
     π   : ∀ γ → (a : Ty γ) → (b : Ty (γ ▷ a)) → Ty γ
+    π∞  : ∀ γ → (X : Set) → (b : X → Ty γ) → Ty γ
     σ   : ∀ γ → (a : Ty γ) → (b : Ty (γ ▷ a)) → Ty γ
     σ▷  : ∀ γ a b → γ ▷ a ▷ b ≡ γ ▷ σ γ a b
     σπ  : ∀ γ a b c → π γ a (π (γ ▷ a) b c) ≡ π γ (σ γ a b) (subst Ty (σ▷ γ a b) c)
@@ -40,6 +41,8 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB)
     uᴿ   : ∀ γ → tyᴿ γ (A.u γ) ≡ B.u (conᴿ γ)
     πᴿ   : ∀ γ a b → tyᴿ γ (A.π γ a b)
                       ≡ B.π (conᴿ γ) (tyᴿ γ a) (subst B.Ty (▷ᴿ γ a) (tyᴿ (γ A.▷ a) b))
+    π∞ᴿ   : ∀ γ X b → tyᴿ γ (A.π∞ γ X b)
+                      ≡ B.π∞ (conᴿ γ) X λ x → tyᴿ γ (b x)
     σᴿ   : ∀ γ a b → tyᴿ γ (A.σ γ a b)
                       ≡ B.σ (conᴿ γ) (tyᴿ γ a) (subst B.Ty (▷ᴿ γ a) (tyᴿ (γ A.▷ a) b))
 
@@ -60,6 +63,7 @@ id = record
   ; ▷ᴿ   = λ _ _ → ≡.refl
   ; uᴿ   = λ _ → ≡.refl
   ; πᴿ   = λ _ _ _ → ≡.refl
+  ; π∞ᴿ  = λ _ _ _ → ≡.refl
   ; σᴿ   = λ _ _ _ → ≡.refl
   }
 
@@ -68,71 +72,72 @@ _∘_ : ∀ {A : Algebra ℓA} {B : Algebra ℓB} {C : Algebra ℓC}
 _∘_ {A = A} {B} {C} g f = record
   { conᴿ = λ γ   → g.conᴿ (f.conᴿ γ)
   ; tyᴿ  = λ γ a → g.tyᴿ (f.conᴿ γ) (f.tyᴿ γ a)
-  ; ∙ᴿ   = ≡.trans (≡.cong g.conᴿ f.∙ᴿ) g.∙ᴿ
-  ; ▷ᴿ   = λ γ a → ≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))
-  ; uᴿ   = λ γ → ≡.trans (≡.cong (g.tyᴿ _) (f.uᴿ γ)) (g.uᴿ (f.conᴿ γ))
-  ; πᴿ   = λ γ a b → ≡.trans (≡.cong (g.tyᴿ _) (f.πᴿ γ a b)) (πh γ a b)
-  ; σᴿ   = λ γ a b → ≡.trans (≡.cong (g.tyᴿ _) (f.σᴿ γ a b)) (σh γ a b)
+  ; ∙ᴿ   = trans (cong g.conᴿ f.∙ᴿ) g.∙ᴿ
+  ; ▷ᴿ   = λ γ a → trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))
+  ; uᴿ   = λ γ → trans (cong (g.tyᴿ _) (f.uᴿ γ)) (g.uᴿ (f.conᴿ γ))
+  ; πᴿ   = λ γ a b → trans (cong (g.tyᴿ _) (f.πᴿ γ a b)) (w γ a b)
+  ; π∞ᴿ  = λ γ X b → trans (cong (g.tyᴿ _) (f.π∞ᴿ γ X b)) (g.π∞ᴿ (f.conᴿ γ) X (λ x → f.tyᴿ γ (b x)))
+  ; σᴿ   = λ γ a b → trans (cong (g.tyᴿ _) (f.σᴿ γ a b)) (v γ a b)
   }
   where
+  open ≡
+  open ≡-Reasoning
   module A = Algebra A
   module B = Algebra B
   module C = Algebra C
   module f = Hom f
   module g = Hom g
-  πh : ∀ γ a b
+  w : ∀ γ a b
     → g.tyᴿ _ (B.π (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
     ≡ C.π (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
-          (subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
+          (subst C.Ty (trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                       (g.tyᴿ _ (f.tyᴿ _ b)))
-  πh γ a b =
+  w γ a b =
     g.tyᴿ _ (B.π (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
       ≡⟨ g.πᴿ (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)) ⟩
     C.π (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
         (subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) (g.tyᴿ _ (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b))))
-      ≡⟨ ≡.cong (C.π (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))) q ⟩
+      ≡⟨ cong (C.π (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))) q ⟩
     C.π (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
-        (subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
+        (subst C.Ty (trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                     (g.tyᴿ _ (f.tyᴿ _ b))) ∎
     where
-    open ≡.≡-Reasoning
     q : subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) (g.tyᴿ _ (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
-      ≡ subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
+      ≡ subst C.Ty (trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                    (g.tyᴿ _ (f.tyᴿ _ b))
     q =
       subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) (g.tyᴿ _ (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
-        ≡⟨ ≡.cong (subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))) (tyᴿ-subst g (f.▷ᴿ γ a) (f.tyᴿ _ b)) ⟩
+        ≡⟨ cong (subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))) (tyᴿ-subst g (f.▷ᴿ γ a) (f.tyᴿ _ b)) ⟩
       subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))
-                 (subst C.Ty (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.tyᴿ _ (f.tyᴿ _ b)))
-        ≡⟨ ≡.subst-subst C.Ty (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) _ ⟩
-      subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
+                 (subst C.Ty (cong g.conᴿ (f.▷ᴿ γ a)) (g.tyᴿ _ (f.tyᴿ _ b)))
+        ≡⟨ subst-subst C.Ty (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) _ ⟩
+      subst C.Ty (trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                  (g.tyᴿ _ (f.tyᴿ _ b)) ∎
-  σh : ∀ γ a b
+  v : ∀ γ a b
     → g.tyᴿ _ (B.σ (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
     ≡ C.σ (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
-          (subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
+          (subst C.Ty (trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                       (g.tyᴿ _ (f.tyᴿ _ b)))
-  σh γ a b =
+  v γ a b =
     g.tyᴿ _ (B.σ (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
       ≡⟨ g.σᴿ (f.conᴿ γ) (f.tyᴿ γ a) (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)) ⟩
     C.σ (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
         (subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) (g.tyᴿ _ (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b))))
-      ≡⟨ ≡.cong (C.σ (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))) q ⟩
+      ≡⟨ cong (C.σ (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))) q ⟩
     C.σ (g.conᴿ (f.conᴿ γ)) (g.tyᴿ _ (f.tyᴿ γ a))
-        (subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
+        (subst C.Ty (trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                     (g.tyᴿ _ (f.tyᴿ _ b))) ∎
     where
-    open ≡.≡-Reasoning
     q : subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) (g.tyᴿ _ (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
-      ≡ subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
+      ≡ subst C.Ty (trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                    (g.tyᴿ _ (f.tyᴿ _ b))
     q =
       subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) (g.tyᴿ _ (subst B.Ty (f.▷ᴿ γ a) (f.tyᴿ _ b)))
-        ≡⟨ ≡.cong (subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))) (tyᴿ-subst g (f.▷ᴿ γ a) (f.tyᴿ _ b)) ⟩
+        ≡⟨ cong (subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))) (tyᴿ-subst g (f.▷ᴿ γ a) (f.tyᴿ _ b)) ⟩
       subst C.Ty (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a))
-                 (subst C.Ty (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.tyᴿ _ (f.tyᴿ _ b)))
-        ≡⟨ ≡.subst-subst C.Ty (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) _ ⟩
-      subst C.Ty (≡.trans (≡.cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
+                 (subst C.Ty (cong g.conᴿ (f.▷ᴿ γ a)) (g.tyᴿ _ (f.tyᴿ _ b)))
+        ≡⟨ subst-subst C.Ty (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)) _ ⟩
+      subst C.Ty (trans (cong g.conᴿ (f.▷ᴿ γ a)) (g.▷ᴿ (f.conᴿ γ) (f.tyᴿ γ a)))
                  (g.tyᴿ _ (f.tyᴿ _ b)) ∎
 
 record _≈_ {A : Algebra ℓA} {B : Algebra ℓB} (f g : Hom A B) : Prop (ℓA ⊔ ℓB) where
@@ -200,15 +205,17 @@ LiftAlgebra {ℓA} ℓB A = record
   ; _▷_ = λ (lift γ) (lift a) → lift (γ A.▷ a)
   ; u = λ (lift γ) → lift (A.u γ)
   ; π = λ (lift γ) (lift a) (lift b) → lift (A.π γ a b)
+  ; π∞ = λ (lift γ) X b → lift (A.π∞ γ X λ x → b x .lower)
   ; σ = λ (lift γ) (lift a) (lift b) → lift (A.σ γ a b)
-  ; σ▷ = λ (lift γ) (lift a) (lift b) → ≡.cong lift (A.σ▷ γ a b)
+  ; σ▷ = λ (lift γ) (lift a) (lift b) → cong lift (A.σ▷ γ a b)
   ; σπ = λ (lift γ) (lift a) (lift b) (lift c)
-       → ≡.trans
-           (≡.cong lift (A.σπ γ a b c))
-           (≡.cong (π' (lift γ) (σ' (lift γ) (lift a) (lift b)))
-                   (≡.sym (lift-subst (A.σ▷ γ a b) c)))
+       → trans
+           (cong lift (A.σπ γ a b c))
+           (cong (π' (lift γ) (σ' (lift γ) (lift a) (lift b)))
+                   (sym (lift-subst (A.σ▷ γ a b) c)))
   }
   where
+  open ≡
   module A = Algebra A 
   infixl 5 _▷'_
   Con' : Set (ℓA ⊔ ℓB)
@@ -234,6 +241,7 @@ Lift⇒ ℓB A = record
   ; ▷ᴿ = λ _ _ → ≡.refl
   ; uᴿ = λ _ → ≡.refl
   ; πᴿ = λ _ _ _ → ≡.refl
+  ; π∞ᴿ = λ _ _ _ → ≡.refl
   ; σᴿ = λ _ _ _ → ≡.refl
   }
 
@@ -255,6 +263,7 @@ Lift⇐ ℓB A = record
   ; ▷ᴿ = λ (lift γ) (lift a) → ≡.refl
   ; uᴿ = λ (lift γ) → ≡.refl
   ; πᴿ = λ (lift γ) (lift a) (lift b) → ≡.refl
+  ; π∞ᴿ = λ (lift γ) X b → ≡.refl
   ; σᴿ = λ (lift γ) (lift a) (lift b) → ≡.refl
   }
 
