@@ -1166,6 +1166,27 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       r↓ : ▷ γ a ↓
       r↓ = δ↓
 
+  record U-Data (γ : CT) : Prop (lsuc ℓA) where
+    field
+      u↓ : u γ ↓
+      γ↓ : γ ↓
+    γ! : Atom
+    γ! = γ ! γ↓
+    field
+      kγ! : [ γ! ]₀ ≡ ĉ
+    kγ : [ γ ] ≡ cʰ
+    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
+
+  u-view : (γ : CT) (ku' : [ u γ ] ≡ tʰ) → U-Data γ
+  u-view γ ku' = record
+    { u↓ = u↓
+    ; γ↓ = u⁻-γ γ u↓
+    ; kγ! = u⁻-kγ γ u↓
+    }
+    where
+    u↓ : u γ ↓
+    u↓ = []⁻ (u γ) (transp↓⁻ ku' tt*)
+
   wa : W.Algebra (lsuc ℓA)
   wa = record
     { CT = CT
@@ -1189,7 +1210,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; u = u
     ; ku = ku
     ; u₁ = u₁
-    ; u-γ = u-γ
+     ; u-γ = λ γ ku' → U-Data.kγ (u-view γ ku')
     ; π = π
     ; kπ = kπ
     ; π₁ = π₁
