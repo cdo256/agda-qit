@@ -1234,6 +1234,40 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     π↓ : π γ a b ↓
     π↓ = []⁻ (π γ a b) (transp↓⁻ kπ tt*)
 
+  record Π∞-Data (γ : CT) (X : Set) (b : X → CT) : Prop (lsuc ℓA) where
+    field
+      π∞↓ : π∞ γ X b ↓
+      γ↓ : γ ↓
+      b↓ : ∀ x → b x ↓
+    γ! : Atom
+    γ! = γ ! γ↓
+    b! : X → Atom
+    b! x = b x ! b↓ x
+    field
+      kγ! : [ γ! ]₀ ≡ ĉ
+      kb! : ∀ x → [ b! x ]₀ ≡ t̂
+      kb₁! : ∀ x → ty₁₀ (b! x) (kb! x) ≡ γ!
+    kγ : [ γ ] ≡ cʰ
+    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
+    kb : ∀ x → [ b x ] ≡ tʰ
+    kb x = mk≡↓ (∧i tt* , b↓ x) tt* (kb! x)
+    kb₁ : ∀ x → ty₁ (b x) ≡ γ
+    kb₁ x = mk≡↓ (∧i b↓ x , (∧i kb! x , tt*)) γ↓ (kb₁! x)
+
+  π∞-view : (γ : CT) (X : Set) (b : X → CT)
+    → [ π∞ γ X b ] ≡ tʰ → Π∞-Data γ X b
+  π∞-view γ X b kπ∞ = record
+    { π∞↓ = π∞↓
+    ; γ↓ = π∞⁻-γ γ X b π∞↓
+    ; b↓ = π∞⁻-b γ X b π∞↓
+    ; kγ! = π∞⁻-kγ γ X b π∞↓
+    ; kb! = π∞⁻-kb γ X b π∞↓
+    ; kb₁! = π∞⁻-kb₁ γ X b π∞↓
+    }
+    where
+    π∞↓ : π∞ γ X b ↓
+    π∞↓ = []⁻ (π∞ γ X b) (transp↓⁻ kπ∞ tt*)
+
   wa : W.Algebra (lsuc ℓA)
   wa = record
     { CT = CT
@@ -1269,9 +1303,9 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; π∞ = π∞
     ; kπ∞ = kπ∞
     ; π∞₁ = π∞₁
-    ; π∞-γ = π∞-γ
-    ; π∞-b = π∞-b
-    ; π∞-b₁ = π∞-b₁
+     ; π∞-γ = λ γ X b kπ∞ → Π∞-Data.kγ (π∞-view γ X b kπ∞)
+     ; π∞-b = λ γ X b kπ∞ → Π∞-Data.kb (π∞-view γ X b kπ∞)
+     ; π∞-b₁ = λ γ X b kπ∞ → Π∞-Data.kb₁ (π∞-view γ X b kπ∞)
     ; σ = σ
     ; kσ = kσ
     ; σ₁ = σ₁
