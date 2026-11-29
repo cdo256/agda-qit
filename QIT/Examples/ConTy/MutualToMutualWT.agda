@@ -344,6 +344,45 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
              (trans (Ty₀₁ (▷₀ γ a kγ ka a₁) b (k▷₀ γ a kγ ka a₁) kb b₁)
                     (Con₀-▷₀ γ a kγ ka a₁)))
 
+  π∞₀ : (γ : Atom)
+    → (X : Set)
+    → (b : X → Atom)
+    → (kγ : [ γ ]₀ ≡ ĉ)
+    → (kb : ∀ x → [ b x ]₀ ≡ t̂)
+    → (b₁ : ∀ x → ty₁₀ (b x) (kb x) ≡ γ)
+    → Atom
+  π∞₀ γ X b kγ kb b₁ =
+    ty (MA.π∞ (Con₀ γ kγ) X
+              (λ x → Ty₀ (b x) (kb x))
+              (λ x → Ty₀₁ γ (b x) kγ (kb x) (b₁ x)))
+
+  kπ∞₀ : (γ : Atom)
+    → (X : Set)
+    → (b : X → Atom)
+    → (kγ : [ γ ]₀ ≡ ĉ)
+    → (kb : ∀ x → [ b x ]₀ ≡ t̂)
+    → (b₁ : ∀ x → ty₁₀ (b x) (kb x) ≡ γ)
+    → [ π∞₀ γ X b kγ kb b₁ ]₀ ≡ t̂
+  kπ∞₀ γ X b kγ kb b₁ = refl
+
+  π∞₁₀ : (γ : Atom)
+    → (X : Set)
+    → (b : X → Atom)
+    → (kγ : [ γ ]₀ ≡ ĉ)
+    → (kb : ∀ x → [ b x ]₀ ≡ t̂)
+    → (b₁ : ∀ x → ty₁₀ (b x) (kb x) ≡ γ)
+    → ty₁₀ (π∞₀ γ X b kγ kb b₁) (kπ∞₀ γ X b kγ kb b₁) ≡ γ
+  π∞₁₀ (con γ) X b kγ kb b₁ =
+    ty₁₀ (π∞₀ (con γ) X b kγ kb b₁) (kπ∞₀ (con γ) X b kγ kb b₁)
+      ≡⟨ refl ⟩
+      con (MA.ty₁
+           (MA.π∞ γ X (λ x → Ty₀ (b x) (kb x))
+            (λ x → Ty₀₁ (con γ) (b x) kγ (kb x) (b₁ x))))
+      ≡⟨ cong con
+          (MA.π∞₁ γ X (λ x → Ty₀ (b x) (kb x))
+            (λ x → Ty₀₁ (con γ) (b x) kγ (kb x) (b₁ x))) ⟩
+    con γ ∎
+
   kπ₀ : (γ a b : Atom)
     → (kγ : [ γ ]₀ ≡ ĉ)
     → (ka : [ a ]₀ ≡ t̂)
@@ -586,8 +625,8 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     assume ([ a ]₀ ≡ t̂) λ ka →
     assume (ty₁₀ a ka ≡ γ) λ ka₁ →
     assume ([ b ]₀ ≡ t̂) λ kb →
-    assume (ty₁₀ b kb ≡ ▷₀ γ a kγ ka ka₁) λ kb₁ →
-    return (π₀ γ a b kγ ka ka₁ kb kb₁)
+   assume (ty₁₀ b kb ≡ ▷₀ γ a kγ ka ka₁) λ kb₁ →
+   return (π₀ γ a b kγ ka ka₁ kb kb₁)
 
   π≡return : ∀ γ̂ â b̂
     → (kγ : [ γ̂ ]₀ ≡ ĉ)
@@ -642,6 +681,50 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
            (π⁻-ka γʰ aʰ bʰ π↓)
            (π⁻-ka₁ γʰ aʰ bʰ π↓)
   π⁻-kb₁ γʰ aʰ bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+
+  π∞ : (γʰ : CT) (X : Set) (b : X → CT) → CT
+  π∞ γʰ X bʰ =
+    γʰ >>= λ γ →
+    merge bʰ >>= λ b →
+    assume ([ γ ]₀ ≡ ĉ) λ kγ →
+    assume (∀ x → [ b x ]₀ ≡ t̂) λ kb →
+    assume (∀ x → ty₁₀ (b x) (kb x) ≡ γ) λ kb₁ →
+    return (π∞₀ γ X b kγ kb kb₁)
+
+  π∞≡return : ∀ γ̂ X b̂
+    → (kγ : [ γ̂ ]₀ ≡ ĉ)
+    → (kb : ∀ x → [ b̂ x ]₀ ≡ t̂)
+    → (b₁ : ∀ x → ty₁₀ (b̂ x) (kb x) ≡ γ̂)
+    → π∞ (return γ̂) X (λ x → return (b̂ x))
+      ≡ return (π∞₀ γ̂ X b̂ kγ kb b₁)
+  π∞≡return γ̂ X b̂ kγ kb b₁ =
+    mk≡↓ (∧i tt* , (∧i (λ _ → tt*) , ∧i kγ , ∧i kb , ∧i b₁ , tt*))
+         tt*
+         refl
+
+  π∞⁻-γ : ∀ γʰ X bʰ → π∞ γʰ X bʰ ↓ → γʰ ↓
+  π∞⁻-γ γʰ X bʰ π↓ = π↓ .∧e₁
+
+  π∞⁻-b : ∀ γʰ X bʰ → π∞ γʰ X bʰ ↓ → (x : X) → bʰ x ↓
+  π∞⁻-b γʰ X bʰ π↓ x = π↓ .∧e₂ .∧e₁ x
+
+  π∞⁻-kγ : ∀ γʰ X bʰ
+    → (π↓ : π∞ γʰ X bʰ ↓)
+    → [ γʰ ! π∞⁻-γ γʰ X bʰ π↓ ]₀ ≡ ĉ
+  π∞⁻-kγ γʰ X bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₁
+
+  π∞⁻-kb : ∀ γʰ X bʰ
+    → (π↓ : π∞ γʰ X bʰ ↓)
+    → (x : X)
+    → [ bʰ x ! π∞⁻-b γʰ X bʰ π↓ x ]₀ ≡ t̂
+  π∞⁻-kb γʰ X bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+
+  π∞⁻-kb₁ : ∀ γʰ X bʰ
+    → (π↓ : π∞ γʰ X bʰ ↓)
+    → (x : X)
+    → ty₁₀ (bʰ x ! π∞⁻-b γʰ X bʰ π↓ x) (π∞⁻-kb γʰ X bʰ π↓ x)
+    ≡ γʰ ! π∞⁻-γ γʰ X bʰ π↓
+  π∞⁻-kb₁ γʰ X bʰ π↓ x = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁ x
 
   σ : CT → CT → CT → CT
   σ γʰ aʰ bʰ =
@@ -730,7 +813,9 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     kt = mk≡↓ (∧i tt* , u↓) tt*
       (ku₀ (γʰ ! (u⁻-γ γʰ u↓)) (u⁻-kγ γʰ u↓))
 
-  π-observable : ∀ γʰ aʰ bʰ → ([ π γʰ aʰ bʰ ] ≡ cʰ ∨ [ π γʰ aʰ bʰ ] ≡ tʰ) → [ π γʰ aʰ bʰ ] ≡ tʰ
+  π-observable : ∀ γʰ aʰ bʰ
+    → ([ π γʰ aʰ bʰ ] ≡ cʰ ∨ [ π γʰ aʰ bʰ ] ≡ tʰ)
+    → [ π γʰ aʰ bʰ ] ≡ tʰ
   π-observable γʰ aʰ bʰ (∨i₂ kπ') = kπ'
   π-observable γʰ aʰ bʰ (∨i₁ kπ') = ⊥e (cʰ≢tʰ (trans (sym kπ') kt))
     where
@@ -744,7 +829,25 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
         (π⁻-ka₁ γʰ aʰ bʰ π↓) (π⁻-kb γʰ aʰ bʰ π↓)
         (π⁻-kb₁ γʰ aʰ bʰ π↓))
 
-  σ-observable : ∀ γʰ aʰ bʰ → ([ σ γʰ aʰ bʰ ] ≡ cʰ ∨ [ σ γʰ aʰ bʰ ] ≡ tʰ) → [ σ γʰ aʰ bʰ ] ≡ tʰ
+  π∞-observable : ∀ γʰ X bʰ
+    → ([ π∞ γʰ X bʰ ] ≡ cʰ ∨ [ π∞ γʰ X bʰ ] ≡ tʰ)
+    → [ π∞ γʰ X bʰ ] ≡ tʰ
+  π∞-observable γʰ X bʰ (∨i₂ kπ∞') = kπ∞'
+  π∞-observable γʰ X bʰ (∨i₁ kπ∞') = ⊥e (cʰ≢tʰ (trans (sym kπ∞') kt))
+    where
+    π∞↓ : π∞ γʰ X bʰ ↓
+    π∞↓ = []⁻ (π∞ γʰ X bʰ) (transp↓⁻ kπ∞' tt*)
+    kt : [ π∞ γʰ X bʰ ] ≡ tʰ
+    kt = mk≡↓ (∧i tt* , π∞↓) tt*
+      (kπ∞₀ (γʰ ! (π∞⁻-γ γʰ X bʰ π∞↓)) X
+            (λ x → bʰ x  ! π∞⁻-b γʰ X bʰ π∞↓ x)
+            (π∞⁻-kγ γʰ X bʰ π∞↓) 
+            (π∞⁻-kb γʰ X bʰ π∞↓)
+            (π∞⁻-kb₁ γʰ X bʰ π∞↓))
+
+  σ-observable : ∀ γʰ aʰ bʰ
+    → ([ σ γʰ aʰ bʰ ] ≡ cʰ ∨ [ σ γʰ aʰ bʰ ] ≡ tʰ)
+    → [ σ γʰ aʰ bʰ ] ≡ tʰ
   σ-observable γʰ aʰ bʰ (∨i₂ kσ') = kσ'
   σ-observable γʰ aʰ bʰ (∨i₁ kσ') = ⊥e (cʰ≢tʰ (trans (sym kσ') kt))
     where
@@ -814,6 +917,43 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       r↓ = π⁻-γ γʰ aʰ bʰ π↓
       val≡ : ty₁ (π γʰ aʰ bʰ) ! l↓ ≡ γʰ ! r↓
       val≡ = π₁₀ (γʰ ! r↓) (aʰ ! (π⁻-a γʰ aʰ bʰ π↓)) (bʰ ! (π⁻-b γʰ aʰ bʰ π↓)) (π⁻-kγ γʰ aʰ bʰ π↓) (π⁻-ka γʰ aʰ bʰ π↓) (π⁻-ka₁ γʰ aʰ bʰ π↓) (π⁻-kb γʰ aʰ bʰ π↓) (π⁻-kb₁ γʰ aʰ bʰ π↓)
+
+
+  kπ∞ : (γʰ : CT) (X : Set) (bʰ : X → CT)
+    → [ γʰ ] ≡ cʰ
+    → (∀ x → [ bʰ x ] ≡ tʰ)
+    → (∀ x → ty₁ (bʰ x) ≡ γʰ)
+    → [ π∞ γʰ X bʰ ] ≡ tʰ
+  kπ∞ γʰ X bʰ kγ kb kb₁ = mk≡↓ l↓ tt* refl
+    where
+    π∞↓ : π∞ γʰ X bʰ ↓
+    π∞↓ =
+      ∧i con↓ γʰ kγ ,
+      ∧i (λ x → ty↓ (bʰ x) (kb x)) ,
+      ∧i (conKind γʰ kγ) ,
+      ∧i (λ x → tyKind (bʰ x) (kb x)) ,
+      ∧i (λ x → getTy₁-kind γʰ (bʰ x) kγ (kb x) (kb₁ x)) ,
+      tt*
+    l↓ : [ π∞ γʰ X bʰ ] ↓
+    l↓ = ∧i tt* , π∞↓
+
+  π∞₁ : (γʰ : CT) (X : Set) (bʰ : X → CT)
+    → [ π∞ γʰ X bʰ ] ≡ tʰ
+    → ty₁ (π∞ γʰ X bʰ) ≡ γʰ
+  π∞₁ γʰ X bʰ kπ∞ = mk≡↓ l↓ r↓ val≡
+    where
+    l↓ : ty₁ (π∞ γʰ X bʰ) ↓
+    l↓ = ∧i ty↓ (π∞ γʰ X bʰ) kπ∞ ,
+         ∧i refl , tt*
+    r↓ : γʰ ↓
+    r↓ = π∞⁻-γ γʰ X bʰ (ty↓ (π∞ γʰ X bʰ) kπ∞)
+    val≡ : ty₁ (π∞ γʰ X bʰ) ! l↓ ≡ γʰ ! r↓
+    val≡ =
+      π∞₁₀ (γʰ ! π∞⁻-γ γʰ X bʰ (ty↓ (π∞ γʰ X bʰ) kπ∞)) X
+           (λ x → bʰ x ! π∞⁻-b γʰ X bʰ (ty↓ (π∞ γʰ X bʰ) kπ∞) x)
+           (π∞⁻-kγ γʰ X bʰ (ty↓ (π∞ γʰ X bʰ) kπ∞))
+           (π∞⁻-kb γʰ X bʰ (ty↓ (π∞ γʰ X bʰ) kπ∞))
+           (π∞⁻-kb₁ γʰ X bʰ (ty↓ (π∞ γʰ X bʰ) kπ∞))
 
   kσ : (γʰ aʰ bʰ : CT)
     → [ γʰ ] ≡ cʰ
@@ -1084,6 +1224,12 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; π-a₁ = π-a₁
     ; π-b = π-b
     ; π-b₁ = π-b₁
+    ; π∞ = π∞
+    ; kπ∞ = kπ∞
+    ; π∞₁ = π∞₁
+    ; π∞-γ = {!!}
+    ; π∞-b = {!!}
+    ; π∞-b₁ = {!!}
     ; σ = σ
     ; kσ = kσ
     ; σ₁ = σ₁
@@ -1411,6 +1557,7 @@ G₁ f = record
   ; ▷ = G₁.▷ f
   ; u = G₁.u f
   ; π = G₁.π f
+  ; π∞ = {!!}
   ; σ = G₁.σ f
   }
 

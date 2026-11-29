@@ -47,6 +47,9 @@ module _ {ℓP} where
   _!_ : ∀ {X : Set ℓX} → (x* : PropLift ℓP X) → x* ↓ → X
   (P ⊢ x) ! p = x p
 
+  merge : {X : Set ℓX} {Y : Set ℓY} → (Y → PropLift ℓP X) → PropLift (ℓP ⊔ ℓY) (Y → X)
+  merge {X = X} {Y} x* = (∀ y → x* y ↓) ⊢ λ p y → x* y ! p y
+
   _≈_ : ∀ {ℓA} {X : Set ℓA} → PropLift ℓP X → PropLift ℓP X → Prop _
   (P ⊢ f) ≈ (Q ⊢ g) =
     (P ⇔ Q) ∧ ∀ p q → f p ≡ g q
