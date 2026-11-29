@@ -98,7 +98,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
 
   kʰ≢tʰ : kʰ ≢ tʰ
   kʰ≢tʰ p = k̂≢t̂ (return-inj p)
-    
+
   cʰ≢tʰ : cʰ ≢ tʰ
   cʰ≢tʰ p = ĉ≢t̂ (return-inj p)
 
@@ -574,23 +574,6 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     assume (ty₁₀ a ka ≡ γ) λ ka₁ →
     return (▷₀ γ a kγ ka ka₁)
 
-  ▷⁻-γ : ∀ γʰ aʰ → (▷ γʰ aʰ) ↓ → γʰ ↓
-  ▷⁻-γ γʰ aʰ ▷↓ = ▷↓ .∧e₁
-
-  ▷⁻-a : ∀ γʰ aʰ → (▷ γʰ aʰ) ↓ → aʰ ↓
-  ▷⁻-a γʰ aʰ ▷↓ = ▷↓ .∧e₂ .∧e₁
-
-  ▷⁻-kγ : ∀ γʰ aʰ → (▷↓ : ▷ γʰ aʰ ↓) → [ γʰ ! (▷⁻-γ γʰ aʰ ▷↓) ]₀ ≡ ĉ
-  ▷⁻-kγ γʰ aʰ ▷↓ = ▷↓ .∧e₂ .∧e₂ .∧e₁
-
-  ▷⁻-ka : ∀ γʰ aʰ → (▷↓ : ▷ γʰ aʰ ↓) → [ aʰ ! (▷⁻-a γʰ aʰ ▷↓) ]₀ ≡ t̂
-  ▷⁻-ka γʰ aʰ ▷↓ = ▷↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-
-  ▷⁻-ka₁ : ∀ γʰ aʰ
-    → (▷↓ : ▷ γʰ aʰ ↓)
-    → ty₁₀ (aʰ ! (▷⁻-a γʰ aʰ ▷↓)) (▷⁻-ka γʰ aʰ ▷↓)
-      ≡ γʰ ! (▷⁻-γ γʰ aʰ ▷↓)
-  ▷⁻-ka₁ γʰ aʰ ▷↓ = ▷↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
 
   ▷≡return : ∀ γ̂ â
     → (kγ : [ γ̂ ]₀ ≡ ĉ)
@@ -806,75 +789,6 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
            (σ⁻-ka₁ γʰ aʰ bʰ σ↓)
   σ⁻-kb₁ γʰ aʰ bʰ σ↓ = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
 
-  ▷-observable : ∀ γʰ aʰ → ([ ▷ γʰ aʰ ] ≡ cʰ ∨ [ ▷ γʰ aʰ ] ≡ tʰ) → [ ▷ γʰ aʰ ] ≡ cʰ
-  ▷-observable γʰ aʰ (∨i₁ k▷') = k▷'
-  ▷-observable γʰ aʰ (∨i₂ k▷') = ⊥e (cʰ≢tʰ (trans (sym kc) k▷'))
-    where
-    ▷↓ : ▷ γʰ aʰ ↓
-    ▷↓ = []⁻ (▷ γʰ aʰ) (transp↓⁻ k▷' tt*)
-    kc : [ ▷ γʰ aʰ ] ≡ cʰ
-    kc = mk≡↓ (∧i tt* , ▷↓) tt*
-      (k▷₀ (γʰ ! (▷⁻-γ γʰ aʰ ▷↓)) (aʰ ! (▷⁻-a γʰ aʰ ▷↓))
-        (▷⁻-kγ γʰ aʰ ▷↓) (▷⁻-ka γʰ aʰ ▷↓) (▷⁻-ka₁ γʰ aʰ ▷↓))
-
-  u-observable : ∀ γʰ → ([ u γʰ ] ≡ cʰ ∨ [ u γʰ ] ≡ tʰ) → [ u γʰ ] ≡ tʰ
-  u-observable γʰ (∨i₂ ku') = ku'
-  u-observable γʰ (∨i₁ ku') = ⊥e (cʰ≢tʰ (trans (sym ku') kt))
-    where
-    u↓ : u γʰ ↓
-    u↓ = []⁻ (u γʰ) (transp↓⁻ ku' tt*)
-    kt : [ u γʰ ] ≡ tʰ
-    kt = mk≡↓ (∧i tt* , u↓) tt*
-      (ku₀ (γʰ ! (u⁻-γ γʰ u↓)) (u⁻-kγ γʰ u↓))
-
-  π-observable : ∀ γʰ aʰ bʰ
-    → ([ π γʰ aʰ bʰ ] ≡ cʰ ∨ [ π γʰ aʰ bʰ ] ≡ tʰ)
-    → [ π γʰ aʰ bʰ ] ≡ tʰ
-  π-observable γʰ aʰ bʰ (∨i₂ kπ') = kπ'
-  π-observable γʰ aʰ bʰ (∨i₁ kπ') = ⊥e (cʰ≢tʰ (trans (sym kπ') kt))
-    where
-    π↓ : π γʰ aʰ bʰ ↓
-    π↓ = []⁻ (π γʰ aʰ bʰ) (transp↓⁻ kπ' tt*)
-    kt : [ π γʰ aʰ bʰ ] ≡ tʰ
-    kt = mk≡↓ (∧i tt* , π↓) tt*
-      (kπ₀ (γʰ ! (π⁻-γ γʰ aʰ bʰ π↓))
-        (aʰ ! (π⁻-a γʰ aʰ bʰ π↓)) (bʰ ! (π⁻-b γʰ aʰ bʰ π↓))
-        (π⁻-kγ γʰ aʰ bʰ π↓) (π⁻-ka γʰ aʰ bʰ π↓)
-        (π⁻-ka₁ γʰ aʰ bʰ π↓) (π⁻-kb γʰ aʰ bʰ π↓)
-        (π⁻-kb₁ γʰ aʰ bʰ π↓))
-
-  π∞-observable : ∀ γʰ X bʰ
-    → ([ π∞ γʰ X bʰ ] ≡ cʰ ∨ [ π∞ γʰ X bʰ ] ≡ tʰ)
-    → [ π∞ γʰ X bʰ ] ≡ tʰ
-  π∞-observable γʰ X bʰ (∨i₂ kπ∞') = kπ∞'
-  π∞-observable γʰ X bʰ (∨i₁ kπ∞') = ⊥e (cʰ≢tʰ (trans (sym kπ∞') kt))
-    where
-    π∞↓ : π∞ γʰ X bʰ ↓
-    π∞↓ = []⁻ (π∞ γʰ X bʰ) (transp↓⁻ kπ∞' tt*)
-    kt : [ π∞ γʰ X bʰ ] ≡ tʰ
-    kt = mk≡↓ (∧i tt* , π∞↓) tt*
-      (kπ∞₀ (γʰ ! (π∞⁻-γ γʰ X bʰ π∞↓)) X
-            (λ x → bʰ x  ! π∞⁻-b γʰ X bʰ π∞↓ x)
-            (π∞⁻-kγ γʰ X bʰ π∞↓) 
-            (π∞⁻-kb γʰ X bʰ π∞↓)
-            (π∞⁻-kb₁ γʰ X bʰ π∞↓))
-
-  σ-observable : ∀ γʰ aʰ bʰ
-    → ([ σ γʰ aʰ bʰ ] ≡ cʰ ∨ [ σ γʰ aʰ bʰ ] ≡ tʰ)
-    → [ σ γʰ aʰ bʰ ] ≡ tʰ
-  σ-observable γʰ aʰ bʰ (∨i₂ kσ') = kσ'
-  σ-observable γʰ aʰ bʰ (∨i₁ kσ') = ⊥e (cʰ≢tʰ (trans (sym kσ') kt))
-    where
-    σ↓ : σ γʰ aʰ bʰ ↓
-    σ↓ = []⁻ (σ γʰ aʰ bʰ) (transp↓⁻ kσ' tt*)
-    kt : [ σ γʰ aʰ bʰ ] ≡ tʰ
-    kt = mk≡↓ (∧i tt* , σ↓) tt*
-      (kσ₀ (γʰ ! (σ⁻-γ γʰ aʰ bʰ σ↓))
-        (aʰ ! (σ⁻-a γʰ aʰ bʰ σ↓)) (bʰ ! (σ⁻-b γʰ aʰ bʰ σ↓))
-        (σ⁻-kγ γʰ aʰ bʰ σ↓) (σ⁻-ka γʰ aʰ bʰ σ↓)
-        (σ⁻-ka₁ γʰ aʰ bʰ σ↓) (σ⁻-kb γʰ aʰ bʰ σ↓)
-        (σ⁻-kb₁ γʰ aʰ bʰ σ↓))
-
   k∙ : [ ∙ ] ≡ cʰ
   k∙ = mk≡↓ (∧i tt* , tt*) tt* refl
 
@@ -1082,61 +996,39 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     val≡ : π γʰ aʰ (π (▷ γʰ aʰ) bʰ dʰ) ! pq ≡ π γʰ (σ γʰ aʰ bʰ) dʰ ! qq
     val≡ = σπ₀ (γʰ ! (con↓ γʰ kγ)) (aʰ ! (ty↓ aʰ ka)) (bʰ ! (ty↓ bʰ kb)) (dʰ ! (ty↓ dʰ kc)) (conKind γʰ kγ) (tyKind aʰ ka) (getTy₁-kind γʰ aʰ kγ ka ka₁) (tyKind bʰ kb) (getTy₁-kind (▷ γʰ aʰ) bʰ kδ kb kb₁) (tyKind dʰ kc) (getTy₁-kind (▷ (▷ γʰ aʰ) bʰ) dʰ kε kc kc₁)
 
-  ▷-γ : (γ a : CT) → [ ▷ γ a ] ≡ cʰ → [ γ ] ≡ cʰ
-  ▷-γ γ a k▷' = mk≡↓ ([]↓ γ γ↓) tt* (▷⁻-kγ γ a ▷↓)
-    where
-    ▷↓ : ▷ γ a ↓
-    ▷↓ = con↓ (▷ γ a) k▷'
-    γ↓ : γ ↓
-    γ↓ = ▷⁻-γ γ a ▷↓
-
-  ▷-a : (γ a : CT) → [ ▷ γ a ] ≡ cʰ → [ a ] ≡ tʰ
-  ▷-a γ a k▷' = mk≡↓ ([]↓ a a↓) tt* (▷⁻-ka γ a ▷↓)
-    where
-    ▷↓ : ▷ γ a ↓
-    ▷↓ = con↓ (▷ γ a) k▷'
-    a↓ : a ↓
-    a↓ = ▷⁻-a γ a ▷↓
-
-  ▷-a₁ : (γ a : CT) → [ ▷ γ a ] ≡ cʰ → ty₁ a ≡ γ
-  ▷-a₁ γ a k▷' = mk≡↓ l↓ r↓ (▷⁻-ka₁ γ a ▷↓)
-    where
-    ▷↓ : ▷ γ a ↓
-    ▷↓ = con↓ (▷ γ a) k▷'
-    a↓ : a ↓
-    a↓ = ▷⁻-a γ a ▷↓
-    γ↓ : γ ↓
-    γ↓ = ▷⁻-γ γ a ▷↓
-    l↓ : ty₁ a ↓
-    l↓ = ∧i a↓ , ∧i ▷⁻-ka γ a ▷↓ , tt*
-    r↓ : γ ↓
-    r↓ = γ↓
-
   record ▷-Data (γ a : CT) : Prop (lsuc ℓA) where
     field
       γ↓ : γ ↓
       a↓ : a ↓
-      kγ : [ γ ] ≡ cʰ
-      ka : [ a ] ≡ tʰ
-      ka₁ : ty₁ a ≡ γ
 
-  ▷-down : ∀ γ a → [ ▷ γ a ] ≡ cʰ → ▷ γ a ↓
-  ▷-down γ a k▷ = []⁻ (▷ γ a) (transp↓⁻ k▷ tt*)
+    γ! : Atom
+    γ! = γ ! γ↓
+    a! : Atom
+    a! = a ! a↓
 
-  ▷-view : ∀ γ a → [ ▷ γ a ] ≡ cʰ → ▷-Data γ a
+    field
+      kγ! : [ γ! ]₀ ≡ ĉ
+      ka! : [ a! ]₀ ≡ t̂
+      ka₁! : ty₁₀ a! ka! ≡ γ!
+    
+    kγ : [ γ ] ≡ cʰ
+    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
+    ka : [ a ] ≡ tʰ
+    ka = mk≡↓ (∧i tt* , a↓) tt* ka!
+    ka₁ : ty₁ a ≡ γ
+    ka₁ = mk≡↓ (∧i a↓ , (∧i ka! , tt*)) γ↓ ka₁!
+
+
+  ▷-view : (γ : CT) (a : CT) (k▷ : [ ▷ γ a ] ≡ cʰ) → ▷-Data γ a
   ▷-view γ a k▷ = record
-    { γ↓ = ▷⁻-γ γ a (▷-down γ a k▷)
-    ; a↓ = ▷⁻-a γ a (▷-down γ a k▷)
-    ; kγ = ▷-γ γ a k▷
-    ; ka = ▷-a γ a k▷
-    ; ka₁ = ▷-a₁ γ a k▷
-    }
-
-  ▷-Observable→▷-View : ∀ γ a
-    → ([ ▷ γ a ] ≡ cʰ ∨ [ ▷ γ a ] ≡ tʰ)
-    → ▷-Data γ a
-  ▷-Observable→▷-View γ a observable =
-    ▷-view γ a (▷-observable γ a observable)
+    { γ↓ = ▷↓ .∧e₁
+    ; a↓ = ▷↓ .∧e₂ .∧e₁
+    ; kγ! = ▷↓ .∧e₂ .∧e₂ .∧e₁
+    ; ka! = ▷↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; ka₁! = ▷↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁ }
+    where
+    ▷↓ : ▷ γ a ↓
+    ▷↓ = con↓ _ k▷
 
   u-γ : (γ : CT) → [ u γ ] ≡ tʰ → [ γ ] ≡ cʰ
   u-γ γ ku' = mk≡↓ ([]↓ γ γ↓) tt* (u⁻-kγ γ u↓)
@@ -1147,6 +1039,8 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       u↓ = []⁻ (u γ) [uγ]↓
       γ↓ : γ ↓
       γ↓ = u⁻-γ γ u↓
+
+
 
   π-γ : (γ a b : CT) → [ π γ a b ] ≡ tʰ → [ γ ] ≡ cʰ
   π-γ γ a b kπ' = mk≡↓ ([]↓ γ γ↓) tt* (π⁻-kγ γ a b π↓)
@@ -1289,9 +1183,9 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; k∙ = k∙
     ; ▷ = ▷
     ; k▷ = k▷
-    ; ▷-γ = ▷-γ
-    ; ▷-a = ▷-a
-    ; ▷-a₁ = ▷-a₁
+    ; ▷-γ = λ γ a k▷ → ▷-Data.kγ (▷-view γ a k▷)
+    ; ▷-a = {!▷-a!}
+    ; ▷-a₁ = {!▷-a₁!}
     ; u = u
     ; ku = ku
     ; u₁ = u₁
