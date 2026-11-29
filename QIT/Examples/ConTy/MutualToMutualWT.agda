@@ -1187,6 +1187,53 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     u↓ : u γ ↓
     u↓ = []⁻ (u γ) (transp↓⁻ ku' tt*)
 
+  record Π-Data (γ a b : CT) : Prop (lsuc ℓA) where
+    field
+      π↓ : π γ a b ↓
+      γ↓ : γ ↓
+      a↓ : a ↓
+      b↓ : b ↓
+    γ! : Atom
+    γ! = γ ! γ↓
+    a! : Atom
+    a! = a ! a↓
+    b! : Atom
+    b! = b ! b↓
+    field
+      kγ! : [ γ! ]₀ ≡ ĉ
+      ka! : [ a! ]₀ ≡ t̂
+      ka₁! : ty₁₀ a! ka! ≡ γ!
+      kb! : [ b! ]₀ ≡ t̂
+      kb₁! : ty₁₀ b! kb! ≡ ▷₀ γ! a! kγ! ka! ka₁!
+    kγ : [ γ ] ≡ cʰ
+    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
+    ka : [ a ] ≡ tʰ
+    ka = mk≡↓ (∧i tt* , a↓) tt* ka!
+    ka₁ : ty₁ a ≡ γ
+    ka₁ = mk≡↓ (∧i a↓ , (∧i ka! , tt*)) γ↓ ka₁!
+    kb : [ b ] ≡ tʰ
+    kb = mk≡↓ (∧i tt* , b↓) tt* kb!
+    kb₁ : ty₁ b ≡ ▷ γ a
+    kb₁ = mk≡↓ (∧i b↓ , (∧i kb! , tt*))
+      (con↓ (▷ γ a) (k▷ γ a kγ ka ka₁))
+      kb₁!
+
+  π-view : (γ a b : CT) (kπ : [ π γ a b ] ≡ tʰ) → Π-Data γ a b
+  π-view γ a b kπ = record
+    { π↓ = π↓
+    ; γ↓ = π⁻-γ γ a b π↓
+    ; a↓ = π⁻-a γ a b π↓
+    ; b↓ = π⁻-b γ a b π↓
+    ; kγ! = π⁻-kγ γ a b π↓
+    ; ka! = π⁻-ka γ a b π↓
+    ; ka₁! = π⁻-ka₁ γ a b π↓
+    ; kb! = π⁻-kb γ a b π↓
+    ; kb₁! = π⁻-kb₁ γ a b π↓
+    }
+    where
+    π↓ : π γ a b ↓
+    π↓ = []⁻ (π γ a b) (transp↓⁻ kπ tt*)
+
   wa : W.Algebra (lsuc ℓA)
   wa = record
     { CT = CT
@@ -1214,11 +1261,11 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; π = π
     ; kπ = kπ
     ; π₁ = π₁
-    ; π-γ = π-γ
-    ; π-a = π-a
-    ; π-a₁ = π-a₁
-    ; π-b = π-b
-    ; π-b₁ = π-b₁
+     ; π-γ = λ γ a b kπ → Π-Data.kγ (π-view γ a b kπ)
+     ; π-a = λ γ a b kπ → Π-Data.ka (π-view γ a b kπ)
+     ; π-a₁ = λ γ a b kπ → Π-Data.ka₁ (π-view γ a b kπ)
+     ; π-b = λ γ a b kπ → Π-Data.kb (π-view γ a b kπ)
+     ; π-b₁ = λ γ a b kπ → Π-Data.kb₁ (π-view γ a b kπ)
     ; π∞ = π∞
     ; kπ∞ = kπ∞
     ; π∞₁ = π∞₁
