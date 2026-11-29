@@ -661,37 +661,31 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     γ! = γ ! γ↓
     field
       kγ! : [ γ! ]₀ ≡ ĉ
+      ku₁! : ty₁₀ (u₀ γ! kγ!) refl ≡ γ!
     kγ : [ γ ] ≡ cʰ
     kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
+    ku : [ u γ ] ≡ tʰ
+    ku = mk≡↓ (∧i tt* , ∧i γ↓ , ∧i kγ! , tt*) tt* refl
+    ku₁ : ty₁ (u γ) ≡ γ
+    ku₁ = mk≡↓ (∧i ∧i γ↓ , (∧i kγ! , tt*) , ∧i refl , tt*) γ↓ ku₁!
 
   u-view : (γ : CT) (ku : [ u γ ] ≡ tʰ) → u-Data γ
   u-view γ ku = record
     { u↓ = u↓
     ; γ↓ = u↓ .∧e₁
     ; kγ! = u↓ .∧e₂ .∧e₁
+    ; ku₁! = u₁₀ (γ ! (u↓ .∧e₁)) (u↓ .∧e₂ .∧e₁)
     }
     where
     u↓ : u γ ↓
     u↓ = ty↓ _ ku
 
-  -- u⁻-γ : ∀ γʰ → u γʰ ↓ → γʰ ↓
-  -- u⁻-γ γʰ u↓ = u↓ .∧e₁
-
-  -- u⁻-kγ : ∀ γʰ → (u↓ : u γʰ ↓) → [ γʰ ! (u⁻-γ γʰ u↓) ]₀ ≡ ĉ
-  -- u⁻-kγ γʰ u↓ = u↓ .∧e₂ .∧e₁
-
-  -- ku : (γʰ : CT) → [ γʰ ] ≡ cʰ → [ u γʰ ] ≡ tʰ
-  -- ku γʰ kγ = mk≡↓ (∧i tt* , ∧i con↓ γʰ kγ , ∧i conKind γʰ kγ , tt*) tt* refl
-
-  -- u₁ : (γʰ : CT) → [ γʰ ] ≡ cʰ → ty₁ (u γʰ) ≡ γʰ
-  -- u₁ γʰ kγ = mk≡↓ l↓ r↓ val≡
-  --   where
-  --   l↓ : ty₁ (u γʰ) ↓
-  --   l↓ = ∧i (∧i con↓ γʰ kγ , ∧i conKind γʰ kγ , tt*) , ∧i transp!⁻ (ku γʰ kγ) tt* , tt*
-  --   r↓ : γʰ ↓
-  --   r↓ = con↓ γʰ kγ
-  --   val≡ : ty₁ (u γʰ) ! l↓ ≡ γʰ ! r↓
-  --   val≡ = u₁₀ (γʰ ! r↓) (conKind γʰ kγ)
+  u-data : (γ : CT) → (kγ : [ γ ] ≡ cʰ) → u-Data γ
+  u-data γ kγ = record
+    { u↓ = ∧i con↓ γ kγ , ∧i conKind γ kγ , tt*
+    ; γ↓ = con↓ γ kγ
+    ; kγ! = conKind γ kγ
+    ; ku₁! = u₁₀ (γ ! con↓ γ kγ) (conKind γ kγ) }
 
   π : CT → CT → CT → CT
   π γʰ aʰ bʰ =
@@ -737,7 +731,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       ka₁! : ty₁₀ a! ka! ≡ γ!
       kb! : [ b! ]₀ ≡ t̂
       kb₁! : ty₁₀ b! kb! ≡ ▷₀ γ! a! kγ! ka! ka₁!
-      π-tag : [ π γ a b ] ≡ tʰ
+      kπ : [ π γ a b ] ≡ tʰ
     π-ty₁ : ty₁ (π γ a b) ≡ γ
     kγ : [ γ ] ≡ cʰ
     kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
@@ -753,7 +747,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     π-ty₁ = mk≡↓ l↓ r↓ val≡
       where
       l↓ : ty₁ (π γ a b) ↓
-      l↓ = ∧i π↓ , ∧i transp!⁻ π-tag tt* , tt*
+      l↓ = ∧i π↓ , ∧i transp!⁻ kπ tt* , tt*
       r↓ : γ ↓
       r↓ = γ↓
       val≡ : ty₁ (π γ a b) ! l↓ ≡ γ ! r↓
@@ -770,52 +764,45 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; ka₁! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
     ; kb! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
     ; kb₁! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; π-tag = kπ
+    ; kπ = kπ
     }
     where
     π↓ : π γ a b ↓
     π↓ = ty↓ _ kπ
 
+  π-k : (γ a b : CT)
+    → (kγ : [ γ ] ≡ cʰ)
+    → (ka : [ a ] ≡ tʰ)
+    → (ka₁ : ty₁ a ≡ γ)
+    → (kb : [ b ] ≡ tʰ)
+    → (kb₁ : ty₁ b ≡ ▷ γ a)
+    → [ π γ a b ] ≡ tʰ
+  π-k γ a b kγ ka ka₁ kb kb₁ = mk≡↓ l↓ tt* refl
+    where
+    π↓ : π γ a b ↓
+    π↓ = ∧i con↓ γ kγ ,
+         ∧i ty↓ a ka ,
+         ∧i ty↓ b kb ,
+         ∧i conKind γ kγ ,
+         ∧i tyKind a ka ,
+         ∧i getTy₁-kind γ a kγ ka ka₁ ,
+         ∧i tyKind b kb ,
+         ∧i getTy₁-kind (▷ γ a) b
+           (▷-Data.k▷ (▷-data γ a kγ ka ka₁)) kb kb₁ ,
+         tt*
+    l↓ : [ π γ a b ] ↓
+    l↓ = ∧i tt* , π↓
 
-  π⁻-γ : ∀ γʰ aʰ bʰ → π γʰ aʰ bʰ ↓ → γʰ ↓
-  π⁻-γ γʰ aʰ bʰ π↓ = π↓ .∧e₁
+  π-data : (γ a b : CT)
+    → (kγ : [ γ ] ≡ cʰ)
+    → (ka : [ a ] ≡ tʰ)
+    → (ka₁ : ty₁ a ≡ γ)
+    → (kb : [ b ] ≡ tʰ)
+    → (kb₁ : ty₁ b ≡ ▷ γ a)
+    → π-Data γ a b
+  π-data γ a b kγ ka ka₁ kb kb₁ =
+    π-view γ a b (π-k γ a b kγ ka ka₁ kb kb₁)
 
-  π⁻-a : ∀ γʰ aʰ bʰ → π γʰ aʰ bʰ ↓ → aʰ ↓
-  π⁻-a γʰ aʰ bʰ π↓ = π↓ .∧e₂ .∧e₁
-
-  π⁻-b : ∀ γʰ aʰ bʰ → π γʰ aʰ bʰ ↓ → bʰ ↓
-  π⁻-b γʰ aʰ bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₁
-
-  π⁻-kγ : ∀ γʰ aʰ bʰ
-    → (π↓ : π γʰ aʰ bʰ ↓)
-    → [ γʰ ! (π⁻-γ γʰ aʰ bʰ π↓) ]₀ ≡ ĉ
-  π⁻-kγ γʰ aʰ bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-
-  π⁻-ka : ∀ γʰ aʰ bʰ
-    → (π↓ : π γʰ aʰ bʰ ↓)
-    → [ aʰ ! (π⁻-a γʰ aʰ bʰ π↓) ]₀ ≡ t̂
-  π⁻-ka γʰ aʰ bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-
-  π⁻-ka₁ : ∀ γʰ aʰ bʰ
-    → (π↓ : π γʰ aʰ bʰ ↓)
-    → ty₁₀ (aʰ ! (π⁻-a γʰ aʰ bʰ π↓)) (π⁻-ka γʰ aʰ bʰ π↓)
-      ≡ γʰ ! (π⁻-γ γʰ aʰ bʰ π↓)
-  π⁻-ka₁ γʰ aʰ bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-
-  π⁻-kb : ∀ γʰ aʰ bʰ
-    → (π↓ : π γʰ aʰ bʰ ↓)
-    → [ bʰ ! (π⁻-b γʰ aʰ bʰ π↓) ]₀ ≡ t̂
-  π⁻-kb γʰ aʰ bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-
-  π⁻-kb₁ : ∀ γʰ aʰ bʰ
-    → (π↓ : π γʰ aʰ bʰ ↓)
-    → ty₁₀ (bʰ ! (π⁻-b γʰ aʰ bʰ π↓)) (π⁻-kb γʰ aʰ bʰ π↓)
-      ≡ ▷₀ (γʰ ! (π⁻-γ γʰ aʰ bʰ π↓))
-           (aʰ ! (π⁻-a γʰ aʰ bʰ π↓))
-           (π⁻-kγ γʰ aʰ bʰ π↓)
-           (π⁻-ka γʰ aʰ bʰ π↓)
-           (π⁻-ka₁ γʰ aʰ bʰ π↓)
-  π⁻-kb₁ γʰ aʰ bʰ π↓ = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
 
   π∞ : (γʰ : CT) (X : Set) (b : X → CT) → CT
   π∞ γʰ X bʰ =
@@ -850,7 +837,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       kγ! : [ γ! ]₀ ≡ ĉ
       kb! : ∀ x → [ b! x ]₀ ≡ t̂
       kb₁! : ∀ x → ty₁₀ (b! x) (kb! x) ≡ γ!
-      π∞-tag : [ π∞ γ X b ] ≡ tʰ
+      kπ∞ : [ π∞ γ X b ] ≡ tʰ
     kγ : [ γ ] ≡ cʰ
     kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
     kb : ∀ x → [ b x ] ≡ tʰ
@@ -861,7 +848,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     π∞-ty₁ = mk≡↓ l↓ r↓ val≡
       where
       l↓ : ty₁ (π∞ γ X b) ↓
-      l↓ = ∧i ty↓ (π∞ γ X b) π∞-tag , ∧i refl , tt*
+      l↓ = ∧i ty↓ (π∞ γ X b) kπ∞ , ∧i refl , tt*
       r↓ : γ ↓
       r↓ = γ↓
       val≡ : ty₁ (π∞ γ X b) ! l↓ ≡ γ ! r↓
@@ -876,7 +863,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; kγ! = π∞↓ .∧e₂ .∧e₂ .∧e₁
     ; kb! = π∞↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
     ; kb₁! = π∞↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; π∞-tag = kπ∞
+    ; kπ∞ = kπ∞
     }
     where
     π∞↓ : π∞ γ X b ↓
@@ -921,46 +908,6 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
   kt̂ : [ tʰ ] ≡ kʰ
   kt̂ = mk≡↓ (∧i tt* , tt*) tt* refl
 
-  -- kπ : (γʰ aʰ bʰ : CT)
-  --   → [ γʰ ] ≡ cʰ
-  --   → [ aʰ ] ≡ tʰ
-  --   → ty₁ aʰ ≡ γʰ
-  --   → [ bʰ ] ≡ tʰ
-  --   → ty₁ bʰ ≡ ▷ γʰ aʰ
-  --   → [ π γʰ aʰ bʰ ] ≡ tʰ
-  -- kπ γʰ aʰ bʰ kγ ka ka₁ kb kb₁ = mk≡↓ l↓ tt* refl
-  --   where
-  --   π↓ : π γʰ aʰ bʰ ↓
-  --   π↓ = ∧i con↓ γʰ kγ ,
-  --        ∧i ty↓ aʰ ka ,
-  --        ∧i ty↓ bʰ kb ,
-  --        ∧i conKind γʰ kγ ,
-  --        ∧i tyKind aʰ ka ,
-  --        ∧i getTy₁-kind γʰ aʰ kγ ka ka₁ ,
-  --        ∧i tyKind bʰ kb ,
-  --        ∧i getTy₁-kind (▷ γʰ aʰ) bʰ (k▷ γʰ aʰ kγ ka ka₁) kb kb₁ ,
-  --        tt*
-  --   l↓ : [ π γʰ aʰ bʰ ] ↓
-  --   l↓ = ∧i tt* , π↓
-
-  π₁ : (γʰ aʰ bʰ : CT)
-    → [ π γʰ aʰ bʰ ] ≡ tʰ
-    → ty₁ (π γʰ aʰ bʰ) ≡ γʰ
-  π₁ γʰ aʰ bʰ kπ = mk≡↓ l↓ r↓ val≡
-    where
-    mutual
-      [πγab]↓ : [ π γʰ aʰ bʰ ] ↓
-      [πγab]↓ = transp↓⁻ kπ tt*
-      π↓ : π γʰ aʰ bʰ ↓
-      π↓ = []⁻ (π γʰ aʰ bʰ) [πγab]↓
-      l↓ : ty₁ (π γʰ aʰ bʰ) ↓
-      l↓ = ∧i π↓ , ∧i transp!⁻ kπ tt* , tt*
-      r↓ : γʰ ↓
-      r↓ = π⁻-γ γʰ aʰ bʰ π↓
-      val≡ : ty₁ (π γʰ aʰ bʰ) ! l↓ ≡ γʰ ! r↓
-      val≡ = π₁₀ (γʰ ! r↓) (aʰ ! (π⁻-a γʰ aʰ bʰ π↓)) (bʰ ! (π⁻-b γʰ aʰ bʰ π↓)) (π⁻-kγ γʰ aʰ bʰ π↓) (π⁻-ka γʰ aʰ bʰ π↓) (π⁻-ka₁ γʰ aʰ bʰ π↓) (π⁻-kb γʰ aʰ bʰ π↓) (π⁻-kb₁ γʰ aʰ bʰ π↓)
-
-
   kπ∞ : (γʰ : CT) (X : Set) (bʰ : X → CT)
     → [ γʰ ] ≡ cʰ
     → (∀ x → [ bʰ x ] ≡ tʰ)
@@ -978,212 +925,6 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       tt*
     l↓ : [ π∞ γʰ X bʰ ] ↓
     l↓ = ∧i tt* , π∞↓
-
-  -- kσ : (γʰ aʰ bʰ : CT)
-  --   → [ γʰ ] ≡ cʰ
-  --   → [ aʰ ] ≡ tʰ
-  --   → ty₁ aʰ ≡ γʰ
-  --   → [ bʰ ] ≡ tʰ
-  --   → ty₁ bʰ ≡ ▷ γʰ aʰ
-  --   → [ σ γʰ aʰ bʰ ] ≡ tʰ
-  -- kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁ = mk≡↓ l↓ tt* refl
-  --   where
-  --   σ↓ : σ γʰ aʰ bʰ ↓
-  --   σ↓ = ∧i con↓ γʰ kγ ,
-  --        ∧i ty↓ aʰ ka ,
-  --        ∧i ty↓ bʰ kb ,
-  --        ∧i conKind γʰ kγ ,
-  --        ∧i tyKind aʰ ka ,
-  --        ∧i getTy₁-kind γʰ aʰ kγ ka ka₁ ,
-  --        ∧i tyKind bʰ kb ,
-  --        ∧i getTy₁-kind (▷ γʰ aʰ) bʰ (k▷ γʰ aʰ kγ ka ka₁) kb kb₁ ,
-  --        tt*
-  --   l↓ : [ σ γʰ aʰ bʰ ] ↓
-  --   l↓ = ∧i tt* , σ↓
-
-  -- σ₁ : (γʰ aʰ bʰ : CT)
-  --   → [ σ γʰ aʰ bʰ ] ≡ tʰ
-  --   → ty₁ (σ γʰ aʰ bʰ) ≡ γʰ
-  -- σ₁ γʰ aʰ bʰ kσ = mk≡↓ l↓ r↓ {!!}
-  --   where
-  --   mutual
-  --     [σγab]↓ : [ σ γʰ aʰ bʰ ] ↓
-  --     [σγab]↓ = transp↓⁻ kσ tt*
-  --     σ↓ : σ γʰ aʰ bʰ ↓
-  --     σ↓ = []⁻ (σ γʰ aʰ bʰ) [σγab]↓
-  --     l↓ : ty₁ (σ γʰ aʰ bʰ) ↓
-  --     l↓ = ∧i σ↓ , ∧i transp!⁻ kσ tt* , tt*
-  --     r↓ : γʰ ↓
-  --     r↓ = con↓ _ {!!}
-
-{-
-  σ▷ : (γʰ aʰ bʰ : CT)
-    → [ γʰ ] ≡ cʰ
-    → [ aʰ ] ≡ tʰ
-    → ty₁ aʰ ≡ γʰ
-    → [ bʰ ] ≡ tʰ
-    → ty₁ bʰ ≡ ▷ γʰ aʰ
-    → ▷ (▷ γʰ aʰ) bʰ ≡ ▷ γʰ (σ γʰ aʰ bʰ)
-  σ▷ γʰ aʰ bʰ kγ ka ka₁ kb kb₁ = mk≡↓ pq qq val≡
-    where
-    kδ : [ ▷ γʰ aʰ ] ≡ cʰ
-    kδ = k▷ γʰ aʰ kγ ka ka₁
-    qq : ▷ γʰ (σ γʰ aʰ bʰ) ↓
-    qq = ∧i con↓ γʰ kγ , ∧i ty↓ (σ γʰ aʰ bʰ) (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁) , ∧i conKind γʰ kγ , ∧i tyKind (σ γʰ aʰ bʰ) (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁) , ∧i getTy₁-kind γʰ (σ γʰ aʰ bʰ) kγ (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁) (σ₁ γʰ aʰ bʰ (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁)) , tt*
-    pq : ▷ (▷ γʰ aʰ) bʰ ↓
-    pq = ∧i con↓ (▷ γʰ aʰ) kδ , ∧i ty↓ bʰ kb , ∧i conKind (▷ γʰ aʰ) kδ , ∧i tyKind bʰ kb , ∧i getTy₁-kind (▷ γʰ aʰ) bʰ kδ kb kb₁ , tt*
-    val≡ : ▷ (▷ γʰ aʰ) bʰ ! pq ≡ ▷ γʰ (σ γʰ aʰ bʰ) ! qq
-    val≡ = σ▷₀ (γʰ ! (con↓ γʰ kγ)) (aʰ ! (ty↓ aʰ ka)) (bʰ ! (ty↓ bʰ kb)) (conKind γʰ kγ) (tyKind aʰ ka) (getTy₁-kind γʰ aʰ kγ ka ka₁) (tyKind bʰ kb) (getTy₁-kind (▷ γʰ aʰ) bʰ kδ kb kb₁)
-
-  σπ : (γʰ aʰ bʰ dʰ : CT)
-    → [ γʰ ] ≡ cʰ
-    → [ aʰ ] ≡ tʰ
-    → ty₁ aʰ ≡ γʰ
-    → [ bʰ ] ≡ tʰ
-    → ty₁ bʰ ≡ ▷ γʰ aʰ
-    → [ dʰ ] ≡ tʰ
-    → ty₁ dʰ ≡ ▷ (▷ γʰ aʰ) bʰ
-    → π γʰ aʰ (π (▷ γʰ aʰ) bʰ dʰ) ≡ π γʰ (σ γʰ aʰ bʰ) dʰ
-  σπ γʰ aʰ bʰ dʰ kγ ka ka₁ kb kb₁ kc kc₁ = mk≡↓ pq qq val≡
-    where
-    kδ : [ ▷ γʰ aʰ ] ≡ cʰ
-    kδ = k▷ γʰ aʰ kγ ka ka₁
-    kε : [ ▷ (▷ γʰ aʰ) bʰ ] ≡ cʰ
-    kε = k▷ (▷ γʰ aʰ) bʰ kδ kb kb₁
-    qq : π γʰ (σ γʰ aʰ bʰ) dʰ ↓
-    qq = ∧i con↓ γʰ kγ , ∧i ty↓ (σ γʰ aʰ bʰ) (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁) , ∧i ty↓ dʰ kc , ∧i conKind γʰ kγ , ∧i tyKind (σ γʰ aʰ bʰ) (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁) , ∧i getTy₁-kind γʰ (σ γʰ aʰ bʰ) kγ (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁) (σ₁ γʰ aʰ bʰ (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁)) , ∧i tyKind dʰ kc , ∧i getTy₁-kind (▷ γʰ (σ γʰ aʰ bʰ)) dʰ (k▷ γʰ (σ γʰ aʰ bʰ) kγ (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁) (σ₁ γʰ aʰ bʰ (kσ γʰ aʰ bʰ kγ ka ka₁ kb kb₁))) kc (substp (λ x → ty₁ dʰ ≡ x) (σ▷ γʰ aʰ bʰ kγ ka ka₁ kb kb₁) kc₁) , tt*
-    pq : π γʰ aʰ (π (▷ γʰ aʰ) bʰ dʰ) ↓
-    pq = ∧i con↓ γʰ kγ , ∧i ty↓ aʰ ka , ∧i ty↓ (π (▷ γʰ aʰ) bʰ dʰ) (kπ (▷ γʰ aʰ) bʰ dʰ kδ kb kb₁ kc kc₁) , ∧i conKind γʰ kγ , ∧i tyKind aʰ ka , ∧i getTy₁-kind γʰ aʰ kγ ka ka₁ , ∧i tyKind (π (▷ γʰ aʰ) bʰ dʰ) (kπ (▷ γʰ aʰ) bʰ dʰ kδ kb kb₁ kc kc₁) , ∧i getTy₁-kind (▷ γʰ aʰ) (π (▷ γʰ aʰ) bʰ dʰ) kδ (kπ (▷ γʰ aʰ) bʰ dʰ kδ kb kb₁ kc kc₁) (π₁ (▷ γʰ aʰ) bʰ dʰ (kπ (▷ γʰ aʰ) bʰ dʰ kδ kb kb₁ kc kc₁)) , tt*
-    val≡ : π γʰ aʰ (π (▷ γʰ aʰ) bʰ dʰ) ! pq ≡ π γʰ (σ γʰ aʰ bʰ) dʰ ! qq
-    val≡ = σπ₀ (γʰ ! (con↓ γʰ kγ)) (aʰ ! (ty↓ aʰ ka)) (bʰ ! (ty↓ bʰ kb)) (dʰ ! (ty↓ dʰ kc)) (conKind γʰ kγ) (tyKind aʰ ka) (getTy₁-kind γʰ aʰ kγ ka ka₁) (tyKind bʰ kb) (getTy₁-kind (▷ γʰ aʰ) bʰ kδ kb kb₁) (tyKind dʰ kc) (getTy₁-kind (▷ (▷ γʰ aʰ) bʰ) dʰ kε kc kc₁)
--}
-
-
-  -- u-γ : (γ : CT) → [ u γ ] ≡ tʰ → [ γ ] ≡ cʰ
-  -- u-γ γ ku' = mk≡↓ ([]↓ γ γ↓) tt* (u⁻-kγ γ u↓)
-  --   where
-  --     [uγ]↓ : [ u γ ] ↓
-  --     [uγ]↓ = transp↓⁻ ku' tt*
-  --     u↓ : u γ ↓
-  --     u↓ = []⁻ (u γ) [uγ]↓
-  --     γ↓ : γ ↓
-  --     γ↓ = u⁻-γ γ u↓
-
-  π-γ : (γ a b : CT) → [ π γ a b ] ≡ tʰ → [ γ ] ≡ cʰ
-  π-γ γ a b kπ' = mk≡↓ ([]↓ γ γ↓) tt* (π⁻-kγ γ a b π↓)
-    where
-      [πγab]↓ : [ π γ a b ] ↓
-      [πγab]↓ = transp↓⁻ kπ' tt*
-      π↓ : π γ a b ↓
-      π↓ = []⁻ (π γ a b) [πγab]↓
-      γ↓ : γ ↓
-      γ↓ = π⁻-γ γ a b π↓
-
-  π-a : (γ a b : CT) → [ π γ a b ] ≡ tʰ → [ a ] ≡ tʰ
-  π-a γ a b kπ' = mk≡↓ ([]↓ a a↓) tt* (π⁻-ka γ a b π↓)
-    where
-      [πγab]↓ : [ π γ a b ] ↓
-      [πγab]↓ = transp↓⁻ kπ' tt*
-      π↓ : π γ a b ↓
-      π↓ = []⁻ (π γ a b) [πγab]↓
-      a↓ : a ↓
-      a↓ = π⁻-a γ a b π↓
-
-  π-a₁ : (γ a b : CT) → [ π γ a b ] ≡ tʰ → ty₁ a ≡ γ
-  π-a₁ γ a b kπ' = mk≡↓ l↓ r↓ (π⁻-ka₁ γ a b π↓)
-    where
-      [πγab]↓ : [ π γ a b ] ↓
-      [πγab]↓ = transp↓⁻ kπ' tt*
-      π↓ : π γ a b ↓
-      π↓ = []⁻ (π γ a b) [πγab]↓
-      a↓ : a ↓
-      a↓ = π⁻-a γ a b π↓
-      γ↓ : γ ↓
-      γ↓ = π⁻-γ γ a b π↓
-      l↓ : ty₁ a ↓
-      l↓ = ∧i a↓ , ∧i π⁻-ka γ a b π↓ , tt*
-      r↓ : γ ↓
-      r↓ = γ↓
-
-  π-b : (γ a b : CT) → [ π γ a b ] ≡ tʰ → [ b ] ≡ tʰ
-  π-b γ a b kπ' = mk≡↓ ([]↓ b b↓) tt* (π⁻-kb γ a b π↓)
-    where
-      [πγab]↓ : [ π γ a b ] ↓
-      [πγab]↓ = transp↓⁻ kπ' tt*
-      π↓ : π γ a b ↓
-      π↓ = []⁻ (π γ a b) [πγab]↓
-      b↓ : b ↓
-      b↓ = π⁻-b γ a b π↓
-
-  π-b₁ : (γ a b : CT) → [ π γ a b ] ≡ tʰ → ty₁ b ≡ ▷ γ a
-  π-b₁ γ a b kπ' = mk≡↓ l↓ r↓ (π⁻-kb₁ γ a b π↓)
-    where
-      [πγab]↓ : [ π γ a b ] ↓
-      [πγab]↓ = transp↓⁻ kπ' tt*
-      π↓ : π γ a b ↓
-      π↓ = []⁻ (π γ a b) [πγab]↓
-      b↓ : b ↓
-      b↓ = π⁻-b γ a b π↓
-      δ↓ : ▷ γ a ↓
-      δ↓ = ∧i π⁻-γ γ a b π↓ , ∧i π⁻-a γ a b π↓ , ∧i π⁻-kγ γ a b π↓ , ∧i π⁻-ka γ a b π↓ , ∧i π⁻-ka₁ γ a b π↓ , tt*
-      l↓ : ty₁ b ↓
-      l↓ = ∧i b↓ , ∧i π⁻-kb γ a b π↓ , tt*
-      r↓ : ▷ γ a ↓
-      r↓ = δ↓
-
-  {-
-  σ-a : (γ a b : CT) → [ σ γ a b ] ≡ tʰ → [ a ] ≡ tʰ
-  σ-a γ a b kσ' = mk≡↓ ([]↓ a a↓) tt* (σ⁻-ka γ a b σ↓)
-    where
-      [σγab]↓ : [ σ γ a b ] ↓
-      [σγab]↓ = transp↓⁻ kσ' tt*
-      σ↓ : σ γ a b ↓
-      σ↓ = []⁻ (σ γ a b) [σγab]↓
-      a↓ : a ↓
-      a↓ = σ⁻-a γ a b σ↓
-
-  σ-a₁ : (γ a b : CT) → [ σ γ a b ] ≡ tʰ → ty₁ a ≡ γ
-  σ-a₁ γ a b kσ' = mk≡↓ l↓ r↓ (σ⁻-ka₁ γ a b σ↓)
-    where
-      [σγab]↓ : [ σ γ a b ] ↓
-      [σγab]↓ = transp↓⁻ kσ' tt*
-      σ↓ : σ γ a b ↓
-      σ↓ = []⁻ (σ γ a b) [σγab]↓
-      a↓ : a ↓
-      a↓ = σ⁻-a γ a b σ↓
-      γ↓ : γ ↓
-      γ↓ = σ⁻-γ γ a b σ↓
-      l↓ : ty₁ a ↓
-      l↓ = ∧i a↓ , ∧i σ⁻-ka γ a b σ↓ , tt*
-      r↓ : γ ↓
-      r↓ = γ↓
-
-  σ-b : (γ a b : CT) → [ σ γ a b ] ≡ tʰ → [ b ] ≡ tʰ
-  σ-b γ a b kσ' = mk≡↓ ([]↓ b b↓) tt* (σ⁻-kb γ a b σ↓)
-    where
-      [σγab]↓ : [ σ γ a b ] ↓
-      [σγab]↓ = transp↓⁻ kσ' tt*
-      σ↓ : σ γ a b ↓
-      σ↓ = []⁻ (σ γ a b) [σγab]↓
-      b↓ : b ↓
-      b↓ = σ⁻-b γ a b σ↓
-
-  σ-b₁ : (γ a b : CT) → [ σ γ a b ] ≡ tʰ → ty₁ b ≡ ▷ γ a
-  σ-b₁ γ a b kσ' = mk≡↓ l↓ r↓ (σ⁻-kb₁ γ a b σ↓)
-    where
-      [σγab]↓ : [ σ γ a b ] ↓
-      [σγab]↓ = transp↓⁻ kσ' tt*
-      σ↓ : σ γ a b ↓
-      σ↓ = []⁻ (σ γ a b) [σγab]↓
-      b↓ : b ↓
-      b↓ = σ⁻-b γ a b σ↓
-      δ↓ : ▷ γ a ↓
-      δ↓ = ∧i σ⁻-γ γ a b σ↓ , ∧i σ⁻-a γ a b σ↓ , ∧i σ⁻-kγ γ a b σ↓ , ∧i σ⁻-ka γ a b σ↓ , ∧i σ⁻-ka₁ γ a b σ↓ , tt*
-      l↓ : ty₁ b ↓
-      l↓ = ∧i b↓ , ∧i σ⁻-kb γ a b σ↓ , tt*
-      r↓ : ▷ γ a ↓
-      r↓ = δ↓
-  -}
 
   record σ-Data (γ a b : CT) : Prop (lsuc ℓA) where
     field
@@ -1203,7 +944,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       ka₁! : ty₁₀ a! ka! ≡ γ!
       kb! : [ b! ]₀ ≡ t̂
       kb₁! : ty₁₀ b! kb! ≡ ▷₀ γ! a! kγ! ka! ka₁!
-      σ-tag : [ σ γ a b ] ≡ tʰ
+      kσ : [ σ γ a b ] ≡ tʰ
     kγ : [ γ ] ≡ cʰ
     kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
     ka : [ a ] ≡ tʰ
@@ -1221,7 +962,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     σ-ty₁ = mk≡↓ l↓ r↓ val≡
       where
       l↓ : ty₁ (σ γ a b) ↓
-      l↓ = ∧i σ↓ , ∧i transp!⁻ σ-tag tt* , tt*
+      l↓ = ∧i σ↓ , ∧i transp!⁻ kσ tt* , tt*
       r↓ : γ ↓
       r↓ = γ↓
       val≡ : ty₁ (σ γ a b) ! l↓ ≡ γ ! r↓
@@ -1238,7 +979,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; ka₁! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
     ; kb! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
     ; kb₁! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; σ-tag = kσ
+    ; kσ = kσ
     }
     where
     σ↓ : σ γ a b ↓
@@ -1267,25 +1008,6 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     l↓ : [ σ γ a b ] ↓
     l↓ = ∧i tt* , σ↓
 
-  {-
-  σ-view : (γ a b : CT) (kσ : [ σ γ a b ] ≡ tʰ) → σ-Data γ a b
-  σ-view γ a b kσ = record
-    { σ↓ = σ↓
-    ; γ↓ = σ⁻-γ γ a b σ↓
-    ; a↓ = σ⁻-a γ a b σ↓
-    ; b↓ = σ⁻-b γ a b σ↓
-    ; kγ! = σ⁻-kγ γ a b σ↓
-    ; ka! = σ⁻-ka γ a b σ↓
-    ; ka₁! = σ⁻-ka₁ γ a b σ↓
-    ; kb! = σ⁻-kb γ a b σ↓
-    ; kb₁! = σ⁻-kb₁ γ a b σ↓
-    }
-    where
-    σ↓ : σ γ a b ↓
-    σ↓ = []⁻ (σ γ a b) (transp↓⁻ kσ tt*)
-  -}
-
-{-
   wa : W.Algebra (lsuc ℓA)
   wa = record
     { CT = CT
@@ -1302,18 +1024,17 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; ∙ = ∙
     ; k∙ = k∙
     ; ▷ = ▷
-    ; k▷ = k▷
+    ; k▷ = λ γ a kγ ka ka₁ → ▷-Data.k▷ (▷-data γ a kγ ka ka₁)
     ; ▷-γ = λ γ a k▷ → ▷-Data.kγ (▷-view γ a k▷)
     ; ▷-a = λ γ a k▷ → ▷-Data.ka (▷-view γ a k▷)
     ; ▷-a₁ = λ γ a k▷ → ▷-Data.ka₁ (▷-view γ a k▷)
     ; u = u
-    ; ku = ku
-    ; u₁ = u₁
+     ; ku = λ γ kγ → u-Data.ku (u-data γ kγ)
+     ; u₁ = λ γ kγ → u-Data.ku₁ (u-data γ kγ)
      ; u-γ = λ γ ku' → u-Data.kγ (u-view γ ku')
     ; π = π
      ; kπ = λ γ a b kγ ka ka₁ kb kb₁ →
-         π-Data.kπ (π-view γ a b
-           (π-k γ a b kγ ka ka₁ kb kb₁))
+         π-Data.kπ (π-data γ a b kγ ka ka₁ kb kb₁)
      ; π₁ = λ γ a b kπ → π-Data.π-ty₁ (π-view γ a b kπ)
      ; π-γ = λ γ a b kπ → π-Data.kγ (π-view γ a b kπ)
      ; π-a = λ γ a b kπ → π-Data.ka (π-view γ a b kπ)
@@ -1322,20 +1043,20 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
      ; π-b₁ = λ γ a b kπ → π-Data.kb₁ (π-view γ a b kπ)
     ; π∞ = π∞
      ; kπ∞ = λ γ X b kγ kb b₁ →
-         π∞-Data.π∞-tag (π∞-view γ X b (kπ∞ γ X b kγ kb b₁))
+         π∞-Data.kπ∞ (π∞-view γ X b (kπ∞ γ X b kγ kb b₁))
      ; π∞₁ = λ γ X b kπ∞ →
          π∞-Data.π∞-ty₁ (π∞-view γ X b kπ∞)
      ; π∞-γ = λ γ X b kπ∞ → π∞-Data.kγ (π∞-view γ X b kπ∞)
      ; π∞-b = λ γ X b kπ∞ → π∞-Data.kb (π∞-view γ X b kπ∞)
      ; π∞-b₁ = λ γ X b kπ∞ → π∞-Data.kb₁ (π∞-view γ X b kπ∞)
     ; σ = σ
-    ; kσ = kσ
-    ; σ₁ = σ₁
-     ; σ-γ = λ γ a b kσ → σ-Data.kγ {!σ-view γ a b kσ!}
-     ; σ-a = λ γ a b kσ → σ-Data.ka {!σ-view γ a b kσ!}
-     ; σ-a₁ = λ γ a b kσ → σ-Data.ka₁ {!σ-view γ a b kσ!}
-     ; σ-b = λ γ a b kσ → σ-Data.kb {!σ-view γ a b kσ!}
-     ; σ-b₁ = λ γ a b kσ → σ-Data.kb₁ {!σ-view γ a b kσ!}
+     ; kσ = σ-k
+     ; σ₁ = λ γ a b kσ → σ-Data.σ-ty₁ (σ-view γ a b kσ)
+     ; σ-γ = λ γ a b kσ → σ-Data.kγ (σ-view γ a b kσ)
+     ; σ-a = λ γ a b kσ → σ-Data.ka (σ-view γ a b kσ)
+     ; σ-a₁ = λ γ a b kσ → σ-Data.ka₁ (σ-view γ a b kσ)
+     ; σ-b = λ γ a b kσ → σ-Data.kb (σ-view γ a b kσ)
+     ; σ-b₁ = λ γ a b kσ → σ-Data.kb₁ (σ-view γ a b kσ)
     ; σ▷ = {!σ▷!}
     ; σπ = {!σπ!}
     }
@@ -1637,7 +1358,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     ka₁! = GA.getTy₁-kind γʰ aʰ kγ ka ka₁
     kb! : GA.[ b! ]₀ ≡ GA.t̂
     kb! = GA.tyKind bʰ kb
-    kδ = GA.k▷ γʰ aʰ kγ ka ka₁
+    kδ = GA.▷-Data.k▷ {!GA.▷-view!}
     kb₁! : GA.ty₁₀ b! kb! ≡ GA.▷₀ γ! a! kγ! ka! ka₁!
     kb₁! = GA.getTy₁-kind (GA.▷ γʰ aʰ) bʰ kδ kb kb₁
     γ≡return : γʰ ≡ return γ!
@@ -1744,7 +1465,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     ka₁! = GA.getTy₁-kind γʰ aʰ kγ ka ka₁
     kb! : GA.[ b! ]₀ ≡ GA.t̂
     kb! = GA.tyKind bʰ kb
-    kδ = GA.k▷ γʰ aʰ kγ ka ka₁
+    kδ = GA.▷-Data.k▷ (GA.▷-data γʰ aʰ kγ ka ka₁)
     kb₁! : GA.ty₁₀ b! kb! ≡ GA.▷₀ γ! a! kγ! ka! ka₁!
     kb₁! = GA.getTy₁-kind (GA.▷ γʰ aʰ) bʰ kδ kb kb₁
     γ≡return : γʰ ≡ return γ!
@@ -1836,4 +1557,3 @@ G = record
 
   resp : ∀ {ℓA} {A B : M.Algebra ℓA} {f g : M.Hom A B} → f M.≈ g → G₁ f W.≈ G₁ g
   resp p = W.mk≈ (λ x _ → resp-θ p x) (λ x _ → resp-θ p x)
--}
