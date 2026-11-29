@@ -1112,6 +1112,32 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     r↓ : γ ↓
     r↓ = γ↓
 
+  record ▷-Data (γ a : CT) : Prop (lsuc ℓA) where
+    field
+      γ↓ : γ ↓
+      a↓ : a ↓
+      kγ : [ γ ] ≡ cʰ
+      ka : [ a ] ≡ tʰ
+      ka₁ : ty₁ a ≡ γ
+
+  ▷-down : ∀ γ a → [ ▷ γ a ] ≡ cʰ → ▷ γ a ↓
+  ▷-down γ a k▷ = []⁻ (▷ γ a) (transp↓⁻ k▷ tt*)
+
+  ▷-view : ∀ γ a → [ ▷ γ a ] ≡ cʰ → ▷-Data γ a
+  ▷-view γ a k▷ = record
+    { γ↓ = ▷⁻-γ γ a (▷-down γ a k▷)
+    ; a↓ = ▷⁻-a γ a (▷-down γ a k▷)
+    ; kγ = ▷-γ γ a k▷
+    ; ka = ▷-a γ a k▷
+    ; ka₁ = ▷-a₁ γ a k▷
+    }
+
+  ▷-Observable→▷-View : ∀ γ a
+    → ([ ▷ γ a ] ≡ cʰ ∨ [ ▷ γ a ] ≡ tʰ)
+    → ▷-Data γ a
+  ▷-Observable→▷-View γ a observable =
+    ▷-view γ a (▷-observable γ a observable)
+
   u-γ : (γ : CT) → [ u γ ] ≡ tʰ → [ γ ] ≡ cʰ
   u-γ γ ku' = mk≡↓ ([]↓ γ γ↓) tt* (u⁻-kγ γ u↓)
     where
@@ -1485,12 +1511,30 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
   ▷ : ∀ (γ : GA.CT) (a : GA.CT)
     → W.Observable (G₀ A) (GA.▷ γ a)
     → θ (GA.▷ γ a) ≡ GB.▷ (θ γ) (θ a)
-  ▷ γʰ aʰ observable = mk≡↓ pq qq val≡
+  ▷ γʰ aʰ observable =
+    θ (GA.▷ γʰ aʰ)
+      ≡⟨ cong θ (cong₂ GA.▷ γ≡return a≡return) ⟩
+    θ (GA.▷ (return γ!) (return a!))
+      ≡⟨ cong θ (GA.▷≡return γ! a! kγ! ka! ka₁!) ⟩
+    θ (return (GA.▷₀ γ! a! kγ! ka! ka₁!))
+      ≡⟨ map-beta θ₀ (GA.▷₀ γ! a! kγ! ka! ka₁!) ⟩
+    return (θ₀ (GA.▷₀ γ! a! kγ! ka! ka₁!))
+      ≡⟨ cong return (θ-▷₀ γ! a! kγ! ka! ka₁!) ⟩
+    return (GB.▷₀ (θ₀ γ!) (θ₀ a!)
+      (θ-kc γ! kγ!) (θ-ka a! ka!) (θ-ka₁ γ! a! kγ! ka! ka₁!))
+      ≡⟨ sym (GB.▷≡return (θ₀ γ!) (θ₀ a!)
+        (θ-kc γ! kγ!) (θ-ka a! ka!) (θ-ka₁ γ! a! kγ! ka! ka₁!)) ⟩
+    GB.▷ (return (θ₀ γ!)) (return (θ₀ a!))
+      ≡⟨ cong₂ GB.▷ (sym θγ≡return) (sym θa≡return) ⟩
+    GB.▷ (θ γʰ) (θ aʰ) ∎
     where
-    k▷' = GA.▷-observable γʰ aʰ observable
-    kγ = GA.▷-γ γʰ aʰ k▷'
-    ka = GA.▷-a γʰ aʰ k▷'
-    ka₁ = GA.▷-a₁ γʰ aʰ k▷'
+    open ≡-Reasoning
+    view : GA.▷-Data γʰ aʰ
+    view = GA.▷-Observable→▷-View γʰ aʰ observable
+    module D = GA.▷-Data view
+    kγ = D.kγ
+    ka = D.ka
+    ka₁ = D.ka₁
     γ! : GA.Atom
     γ! = γʰ ! (GA.con↓ γʰ kγ)
     a! : GA.Atom
@@ -1501,25 +1545,14 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     ka! = GA.tyKind aʰ ka
     ka₁! : GA.ty₁₀ a! ka! ≡ γ!
     ka₁! = GA.getTy₁-kind γʰ aʰ kγ ka ka₁
-    qq : GB.▷ (θ γʰ) (θ aʰ) ↓
-    qq = ∧i ∧i tt* , GA.con↓ γʰ kγ ,
-         ∧i ∧i tt* , GA.ty↓ aʰ ka ,
-         ∧i θ-kc γ! kγ! ,
-         ∧i θ-ka a! ka! ,
-         ∧i θ-ka₁ γ! a! kγ! ka! ka₁! ,
-         tt*
-    q : GB.▷ (θ γʰ) (θ aʰ) ↓ → θ (GA.▷ γʰ aʰ) ↓
-    q _ = ∧i tt* ,
-          ∧i GA.con↓ γʰ kγ ,
-          ∧i GA.ty↓ aʰ ka ,
-          ∧i kγ! ,
-          ∧i ka! ,
-          ∧i ka₁! ,
-          tt*
-    pq : θ (GA.▷ γʰ aʰ) ↓
-    pq = q qq
-    val≡ : θ (GA.▷ γʰ aʰ) ! pq ≡ GB.▷ (θ γʰ) (θ aʰ) ! qq
-    val≡ = θ-▷₀ γ! a! kγ! ka! ka₁!
+    γ≡return : γʰ ≡ return γ!
+    γ≡return = x↓→return γʰ (GA.con↓ γʰ kγ)
+    a≡return : aʰ ≡ return a!
+    a≡return = x↓→return aʰ (GA.ty↓ aʰ ka)
+    θγ≡return : θ γʰ ≡ return (θ₀ γ!)
+    θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
+    θa≡return : θ aʰ ≡ return (θ₀ a!)
+    θa≡return = trans (cong θ a≡return) (map-beta θ₀ a!)
 
   u : ∀ (γ : GA.CT) → W.Observable (G₀ A) (GA.u γ) → θ (GA.u γ) ≡ GB.u (θ γ)
   u γʰ observable = mk≡↓ pq qq val≡

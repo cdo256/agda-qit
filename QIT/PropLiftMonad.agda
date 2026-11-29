@@ -269,3 +269,35 @@ module _ {ℓP} where
     l→r (∧i tt* , ∧i x↓ , fx↓) = ∧i x↓ , ∧i tt* , fx↓
     r→l : (x >>= (λ a → map g (f a))) ↓ → map g (x >>= f) ↓
     r→l (∧i x↓ , ∧i tt* , fx↓) = ∧i tt* , ∧i x↓ , fx↓
+
+  map-assume
+    : {X : Set ℓX} {Y : Set ℓY}
+    → (g : X → Y)
+    → (P : Prop ℓP)
+    → (f : P → PropLift ℓP X)
+    → map g (assume P f)
+    ≡ assume P (λ p → map g (f p))
+  map-assume g P f =
+    mk≡ l→r r→l λ _ _ → ≡.refl
+    where
+    l→r : map g (assume P f) ↓ → assume P (λ p → map g (f p)) ↓
+    l→r (∧i tt* , ∧i p , fp↓) = ∧i p , ∧i tt* , fp↓
+    r→l : assume P (λ p → map g (f p)) ↓ → map g (assume P f) ↓
+    r→l (∧i p , ∧i tt* , fp↓) = ∧i tt* , ∧i p , fp↓
+
+map-merge
+  : ∀ {ℓP ℓX ℓY ℓZ}
+  → {X : Set ℓX} {Y : Set ℓY} {Z : Set ℓZ}
+  → (g : X → Z)
+  → (x : Y → PropLift ℓP X)
+  → map (λ f y → g (f y)) (merge x)
+  ≡ merge (λ y → map g (x y))
+map-merge {ℓP} {ℓY = ℓY} g x =
+  mk≡ l→r r→l λ _ _ → ≡.refl
+  where
+  l→r : map (λ f y → g (f y)) (merge x) ↓
+    → merge (λ y → map g (x y)) ↓
+  l→r (∧i tt* , x↓) y = ∧i tt* , x↓ y
+  r→l : merge (λ y → map g (x y)) ↓
+    → map (λ f y → g (f y)) (merge x) ↓
+  r→l x↓ = ∧i tt* , λ y → x↓ y .∧e₂
