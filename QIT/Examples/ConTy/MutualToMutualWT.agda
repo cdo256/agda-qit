@@ -583,6 +583,65 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
   ▷≡return γ̂ â kγ ka ka₁ =
     mk≡↓ (∧i tt* , ∧i tt* , ∧i kγ , ∧i ka , ∧i ka₁ , tt*) tt* refl
 
+  record ▷-Data (γ a : CT) : Prop (lsuc ℓA) where
+    field
+      γ↓ : γ ↓
+      a↓ : a ↓
+
+    γ! : Atom
+    γ! = γ ! γ↓
+    a! : Atom
+    a! = a ! a↓
+
+    field
+      kγ! : [ γ! ]₀ ≡ ĉ
+      ka! : [ a! ]₀ ≡ t̂
+      ka₁! : ty₁₀ a! ka! ≡ γ!
+
+    kγ : [ γ ] ≡ cʰ
+    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
+    ka : [ a ] ≡ tʰ
+    ka = mk≡↓ (∧i tt* , a↓) tt* ka!
+    ka₁ : ty₁ a ≡ γ
+    ka₁ = mk≡↓ (∧i a↓ , (∧i ka! , tt*)) γ↓ ka₁!
+
+    ▷↓ : ▷ γ a ↓
+    ▷↓ = ∧i γ↓ ,
+         ∧i a↓ ,
+         ∧i kγ! ,
+         ∧i ka! ,
+         ∧i ka₁! ,
+         tt*
+    k▷! : [ ▷ γ a ] ! (∧i tt* , ▷↓) ≡ ĉ
+    k▷! = k▷₀ γ! a! kγ! ka! ka₁!
+
+    k▷ : [ ▷ γ a ] ≡ cʰ
+    k▷ = mk≡↓ (∧i tt* , ▷↓) tt* k▷!
+
+  ▷-view : (γ : CT) (a : CT) (k▷ : [ ▷ γ a ] ≡ cʰ) → ▷-Data γ a
+  ▷-view γ a k▷ = record
+    { γ↓ = ▷↓ .∧e₁
+    ; a↓ = ▷↓ .∧e₂ .∧e₁
+    ; kγ! = ▷↓ .∧e₂ .∧e₂ .∧e₁
+    ; ka! = ▷↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; ka₁! = ▷↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁ }
+    where
+    ▷↓ : ▷ γ a ↓
+    ▷↓ = con↓ _ k▷
+
+  ▷-data : (γ a : CT)
+    → (kγ : [ γ ] ≡ cʰ)
+    → (ka : [ a ] ≡ tʰ)
+    → (ka₁ : ty₁ a ≡ γ)
+    → ▷-Data γ a
+  ▷-data γ a kγ ka ka₁ = record
+    { γ↓ = con↓ γ kγ
+    ; a↓ = ty↓ a ka
+    ; kγ! = conKind γ kγ
+    ; ka! = tyKind a ka
+    ; ka₁! = getTy₁-kind γ a kγ ka ka₁
+    }
+
   u : CT → CT
   u γʰ =
     γʰ >>= λ γ →
@@ -594,24 +653,45 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     → u (return γ̂) ≡ return (u₀ γ̂ kγ)
   u≡return γ̂ kγ = mk≡↓ (∧i tt* , ∧i kγ , tt*) tt* refl
 
-  u⁻-γ : ∀ γʰ → u γʰ ↓ → γʰ ↓
-  u⁻-γ γʰ u↓ = u↓ .∧e₁
+  record u-Data (γ : CT) : Prop (lsuc ℓA) where
+    field
+      u↓ : u γ ↓
+      γ↓ : γ ↓
+    γ! : Atom
+    γ! = γ ! γ↓
+    field
+      kγ! : [ γ! ]₀ ≡ ĉ
+    kγ : [ γ ] ≡ cʰ
+    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
 
-  u⁻-kγ : ∀ γʰ → (u↓ : u γʰ ↓) → [ γʰ ! (u⁻-γ γʰ u↓) ]₀ ≡ ĉ
-  u⁻-kγ γʰ u↓ = u↓ .∧e₂ .∧e₁
-
-  ku : (γʰ : CT) → [ γʰ ] ≡ cʰ → [ u γʰ ] ≡ tʰ
-  ku γʰ kγ = mk≡↓ (∧i tt* , ∧i con↓ γʰ kγ , ∧i conKind γʰ kγ , tt*) tt* refl
-
-  u₁ : (γʰ : CT) → [ γʰ ] ≡ cʰ → ty₁ (u γʰ) ≡ γʰ
-  u₁ γʰ kγ = mk≡↓ l↓ r↓ val≡
+  u-view : (γ : CT) (ku : [ u γ ] ≡ tʰ) → u-Data γ
+  u-view γ ku = record
+    { u↓ = u↓
+    ; γ↓ = u↓ .∧e₁
+    ; kγ! = u↓ .∧e₂ .∧e₁
+    }
     where
-    l↓ : ty₁ (u γʰ) ↓
-    l↓ = ∧i (∧i con↓ γʰ kγ , ∧i conKind γʰ kγ , tt*) , ∧i transp!⁻ (ku γʰ kγ) tt* , tt*
-    r↓ : γʰ ↓
-    r↓ = con↓ γʰ kγ
-    val≡ : ty₁ (u γʰ) ! l↓ ≡ γʰ ! r↓
-    val≡ = u₁₀ (γʰ ! r↓) (conKind γʰ kγ)
+    u↓ : u γ ↓
+    u↓ = ty↓ _ ku
+
+  -- u⁻-γ : ∀ γʰ → u γʰ ↓ → γʰ ↓
+  -- u⁻-γ γʰ u↓ = u↓ .∧e₁
+
+  -- u⁻-kγ : ∀ γʰ → (u↓ : u γʰ ↓) → [ γʰ ! (u⁻-γ γʰ u↓) ]₀ ≡ ĉ
+  -- u⁻-kγ γʰ u↓ = u↓ .∧e₂ .∧e₁
+
+  -- ku : (γʰ : CT) → [ γʰ ] ≡ cʰ → [ u γʰ ] ≡ tʰ
+  -- ku γʰ kγ = mk≡↓ (∧i tt* , ∧i con↓ γʰ kγ , ∧i conKind γʰ kγ , tt*) tt* refl
+
+  -- u₁ : (γʰ : CT) → [ γʰ ] ≡ cʰ → ty₁ (u γʰ) ≡ γʰ
+  -- u₁ γʰ kγ = mk≡↓ l↓ r↓ val≡
+  --   where
+  --   l↓ : ty₁ (u γʰ) ↓
+  --   l↓ = ∧i (∧i con↓ γʰ kγ , ∧i conKind γʰ kγ , tt*) , ∧i transp!⁻ (ku γʰ kγ) tt* , tt*
+  --   r↓ : γʰ ↓
+  --   r↓ = con↓ γʰ kγ
+  --   val≡ : ty₁ (u γʰ) ! l↓ ≡ γʰ ! r↓
+  --   val≡ = u₁₀ (γʰ ! r↓) (conKind γʰ kγ)
 
   π : CT → CT → CT → CT
   π γʰ aʰ bʰ =
@@ -638,6 +718,64 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       (∧i tt* , ∧i tt* , ∧i tt* ,
        ∧i kγ , ∧i ka , ∧i a₁ , ∧i kb , ∧i b₁ , tt*)
       tt* refl
+
+  record π-Data (γ a b : CT) : Prop (lsuc ℓA) where
+    field
+      π↓ : π γ a b ↓
+      γ↓ : γ ↓
+      a↓ : a ↓
+      b↓ : b ↓
+    γ! : Atom
+    γ! = γ ! γ↓
+    a! : Atom
+    a! = a ! a↓
+    b! : Atom
+    b! = b ! b↓
+    field
+      kγ! : [ γ! ]₀ ≡ ĉ
+      ka! : [ a! ]₀ ≡ t̂
+      ka₁! : ty₁₀ a! ka! ≡ γ!
+      kb! : [ b! ]₀ ≡ t̂
+      kb₁! : ty₁₀ b! kb! ≡ ▷₀ γ! a! kγ! ka! ka₁!
+      π-tag : [ π γ a b ] ≡ tʰ
+    π-ty₁ : ty₁ (π γ a b) ≡ γ
+    kγ : [ γ ] ≡ cʰ
+    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
+    ka : [ a ] ≡ tʰ
+    ka = mk≡↓ (∧i tt* , a↓) tt* ka!
+    ka₁ : ty₁ a ≡ γ
+    ka₁ = mk≡↓ (∧i a↓ , (∧i ka! , tt*)) γ↓ ka₁!
+    kb : [ b ] ≡ tʰ
+    kb = mk≡↓ (∧i tt* , b↓) tt* kb!
+    kb₁ : ty₁ b ≡ ▷ γ a
+    kb₁ = mk≡↓ (∧i b↓ , (∧i kb! , tt*))
+      (con↓ (▷ γ a) (▷-Data.k▷ (▷-data γ a kγ ka ka₁))) kb₁!
+    π-ty₁ = mk≡↓ l↓ r↓ val≡
+      where
+      l↓ : ty₁ (π γ a b) ↓
+      l↓ = ∧i π↓ , ∧i transp!⁻ π-tag tt* , tt*
+      r↓ : γ ↓
+      r↓ = γ↓
+      val≡ : ty₁ (π γ a b) ! l↓ ≡ γ ! r↓
+      val≡ = π₁₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!
+
+  π-view : (γ a b : CT) (kπ : [ π γ a b ] ≡ tʰ) → π-Data γ a b
+  π-view γ a b kπ = record
+    { π↓ = π↓
+    ; γ↓ = π↓ .∧e₁
+    ; a↓ = π↓ .∧e₂ .∧e₁
+    ; b↓ = π↓ .∧e₂ .∧e₂ .∧e₁
+    ; kγ! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; ka! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; ka₁! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; kb! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; kb₁! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; π-tag = kπ
+    }
+    where
+    π↓ : π γ a b ↓
+    π↓ = ty↓ _ kπ
+
 
   π⁻-γ : ∀ γʰ aʰ bʰ → π γʰ aʰ bʰ ↓ → γʰ ↓
   π⁻-γ γʰ aʰ bʰ π↓ = π↓ .∧e₁
@@ -698,6 +836,52 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     mk≡↓ (∧i tt* , (∧i (λ _ → tt*) , ∧i kγ , ∧i kb , ∧i b₁ , tt*))
          tt*
          refl
+
+  record π∞-Data (γ : CT) (X : Set) (b : X → CT) : Prop (lsuc ℓA) where
+    field
+      π∞↓ : π∞ γ X b ↓
+      γ↓ : γ ↓
+      b↓ : ∀ x → b x ↓
+    γ! : Atom
+    γ! = γ ! γ↓
+    b! : X → Atom
+    b! x = b x ! b↓ x
+    field
+      kγ! : [ γ! ]₀ ≡ ĉ
+      kb! : ∀ x → [ b! x ]₀ ≡ t̂
+      kb₁! : ∀ x → ty₁₀ (b! x) (kb! x) ≡ γ!
+      π∞-tag : [ π∞ γ X b ] ≡ tʰ
+    kγ : [ γ ] ≡ cʰ
+    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
+    kb : ∀ x → [ b x ] ≡ tʰ
+    kb x = mk≡↓ (∧i tt* , b↓ x) tt* (kb! x)
+    kb₁ : ∀ x → ty₁ (b x) ≡ γ
+    kb₁ x = mk≡↓ (∧i b↓ x , (∧i kb! x , tt*)) γ↓ (kb₁! x)
+    π∞-ty₁ : ty₁ (π∞ γ X b) ≡ γ
+    π∞-ty₁ = mk≡↓ l↓ r↓ val≡
+      where
+      l↓ : ty₁ (π∞ γ X b) ↓
+      l↓ = ∧i ty↓ (π∞ γ X b) π∞-tag , ∧i refl , tt*
+      r↓ : γ ↓
+      r↓ = γ↓
+      val≡ : ty₁ (π∞ γ X b) ! l↓ ≡ γ ! r↓
+      val≡ = π∞₁₀ γ! X b! kγ! kb! kb₁!
+
+  π∞-view : (γ : CT) (X : Set) (b : X → CT)
+    → [ π∞ γ X b ] ≡ tʰ → π∞-Data γ X b
+  π∞-view γ X b kπ∞ = record
+    { π∞↓ = π∞↓
+    ; γ↓ = π∞↓ .∧e₁
+    ; b↓ = π∞↓ .∧e₂ .∧e₁
+    ; kγ! = π∞↓ .∧e₂ .∧e₂ .∧e₁
+    ; kb! = π∞↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; kb₁! = π∞↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; π∞-tag = kπ∞
+    }
+    where
+    π∞↓ : π∞ γ X b ↓
+    π∞↓ = ty↓ _ kπ∞
+
 
   σ : CT → CT → CT → CT
   σ γʰ aʰ bʰ =
@@ -874,74 +1058,16 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     val≡ = σπ₀ (γʰ ! (con↓ γʰ kγ)) (aʰ ! (ty↓ aʰ ka)) (bʰ ! (ty↓ bʰ kb)) (dʰ ! (ty↓ dʰ kc)) (conKind γʰ kγ) (tyKind aʰ ka) (getTy₁-kind γʰ aʰ kγ ka ka₁) (tyKind bʰ kb) (getTy₁-kind (▷ γʰ aʰ) bʰ kδ kb kb₁) (tyKind dʰ kc) (getTy₁-kind (▷ (▷ γʰ aʰ) bʰ) dʰ kε kc kc₁)
 -}
 
-  record ▷-Data (γ a : CT) : Prop (lsuc ℓA) where
-    field
-      γ↓ : γ ↓
-      a↓ : a ↓
 
-    γ! : Atom
-    γ! = γ ! γ↓
-    a! : Atom
-    a! = a ! a↓
-
-    field
-      kγ! : [ γ! ]₀ ≡ ĉ
-      ka! : [ a! ]₀ ≡ t̂
-      ka₁! : ty₁₀ a! ka! ≡ γ!
-    
-    kγ : [ γ ] ≡ cʰ
-    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
-    ka : [ a ] ≡ tʰ
-    ka = mk≡↓ (∧i tt* , a↓) tt* ka!
-    ka₁ : ty₁ a ≡ γ
-    ka₁ = mk≡↓ (∧i a↓ , (∧i ka! , tt*)) γ↓ ka₁!
-
-    ▷↓ : ▷ γ a ↓
-    ▷↓ = ∧i γ↓ ,
-         ∧i a↓ ,
-         ∧i kγ! ,
-         ∧i ka! ,
-         ∧i ka₁! ,
-         tt*
-    k▷! : [ ▷ γ a ] ! (∧i tt* , ▷↓) ≡ ĉ
-    k▷! = k▷₀ γ! a! kγ! ka! ka₁!
-
-    k▷ : [ ▷ γ a ] ≡ cʰ
-    k▷ = mk≡↓ (∧i tt* , ▷↓) tt* k▷!
-
-  ▷-view : (γ : CT) (a : CT) (k▷ : [ ▷ γ a ] ≡ cʰ) → ▷-Data γ a
-  ▷-view γ a k▷ = record
-    { γ↓ = ▷↓ .∧e₁
-    ; a↓ = ▷↓ .∧e₂ .∧e₁
-    ; kγ! = ▷↓ .∧e₂ .∧e₂ .∧e₁
-    ; ka! = ▷↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; ka₁! = ▷↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁ }
-    where
-    ▷↓ : ▷ γ a ↓
-    ▷↓ = con↓ _ k▷
-
-  ▷-data : (γ a : CT)
-    → (kγ : [ γ ] ≡ cʰ)
-    → (ka : [ a ] ≡ tʰ)
-    → (ka₁ : ty₁ a ≡ γ)
-    → ▷-Data γ a
-  ▷-data γ a kγ ka ka₁ = record
-    { γ↓ = con↓ γ kγ
-    ; a↓ = ty↓ a ka
-    ; kγ! = conKind γ kγ
-    ; ka! = tyKind a ka
-    ; ka₁! = getTy₁-kind γ a kγ ka ka₁
-    }
-
-  u-γ : (γ : CT) → [ u γ ] ≡ tʰ → [ γ ] ≡ cʰ
-  u-γ γ ku' = mk≡↓ ([]↓ γ γ↓) tt* (u⁻-kγ γ u↓)
-    where
-      [uγ]↓ : [ u γ ] ↓
-      [uγ]↓ = transp↓⁻ ku' tt*
-      u↓ : u γ ↓
-      u↓ = []⁻ (u γ) [uγ]↓
-      γ↓ : γ ↓
-      γ↓ = u⁻-γ γ u↓
+  -- u-γ : (γ : CT) → [ u γ ] ≡ tʰ → [ γ ] ≡ cʰ
+  -- u-γ γ ku' = mk≡↓ ([]↓ γ γ↓) tt* (u⁻-kγ γ u↓)
+  --   where
+  --     [uγ]↓ : [ u γ ] ↓
+  --     [uγ]↓ = transp↓⁻ ku' tt*
+  --     u↓ : u γ ↓
+  --     u↓ = []⁻ (u γ) [uγ]↓
+  --     γ↓ : γ ↓
+  --     γ↓ = u⁻-γ γ u↓
 
   π-γ : (γ a b : CT) → [ π γ a b ] ≡ tʰ → [ γ ] ≡ cʰ
   π-γ γ a b kπ' = mk≡↓ ([]↓ γ γ↓) tt* (π⁻-kγ γ a b π↓)
@@ -1059,199 +1185,6 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       r↓ = δ↓
   -}
 
-  record u-Data (γ : CT) : Prop (lsuc ℓA) where
-    field
-      u↓ : u γ ↓
-      γ↓ : γ ↓
-    γ! : Atom
-    γ! = γ ! γ↓
-    field
-      kγ! : [ γ! ]₀ ≡ ĉ
-    kγ : [ γ ] ≡ cʰ
-    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
-
-  u-view : (γ : CT) (ku' : [ u γ ] ≡ tʰ) → u-Data γ
-  u-view γ ku' = record
-    { u↓ = u↓
-    ; γ↓ = u⁻-γ γ u↓
-    ; kγ! = u⁻-kγ γ u↓
-    }
-    where
-    u↓ : u γ ↓
-    u↓ = []⁻ (u γ) (transp↓⁻ ku' tt*)
-
-  record π-Data (γ a b : CT) : Prop (lsuc ℓA) where
-    field
-      π↓ : π γ a b ↓
-      γ↓ : γ ↓
-      a↓ : a ↓
-      b↓ : b ↓
-    γ! : Atom
-    γ! = γ ! γ↓
-    a! : Atom
-    a! = a ! a↓
-    b! : Atom
-    b! = b ! b↓
-    field
-      kγ! : [ γ! ]₀ ≡ ĉ
-      ka! : [ a! ]₀ ≡ t̂
-      ka₁! : ty₁₀ a! ka! ≡ γ!
-      kb! : [ b! ]₀ ≡ t̂
-      kb₁! : ty₁₀ b! kb! ≡ ▷₀ γ! a! kγ! ka! ka₁!
-      π-tag : [ π γ a b ] ≡ tʰ
-    π-ty₁ : ty₁ (π γ a b) ≡ γ
-    kγ : [ γ ] ≡ cʰ
-    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
-    ka : [ a ] ≡ tʰ
-    ka = mk≡↓ (∧i tt* , a↓) tt* ka!
-    ka₁ : ty₁ a ≡ γ
-    ka₁ = mk≡↓ (∧i a↓ , (∧i ka! , tt*)) γ↓ ka₁!
-    kb : [ b ] ≡ tʰ
-    kb = mk≡↓ (∧i tt* , b↓) tt* kb!
-    kb₁ : ty₁ b ≡ ▷ γ a
-    kb₁ = mk≡↓ (∧i b↓ , (∧i kb! , tt*))
-      (con↓ (▷ γ a) (▷-Data.k▷ (▷-data γ a kγ ka ka₁))) kb₁!
-    π-ty₁ = mk≡↓ l↓ r↓ val≡
-      where
-      l↓ : ty₁ (π γ a b) ↓
-      l↓ = ∧i π↓ , ∧i transp!⁻ π-tag tt* , tt*
-      r↓ : γ ↓
-      r↓ = γ↓
-      val≡ : ty₁ (π γ a b) ! l↓ ≡ γ ! r↓
-      val≡ = π₁₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!
-
-  π-view : (γ a b : CT) (kπ : [ π γ a b ] ≡ tʰ) → π-Data γ a b
-  π-view γ a b kπ = record
-    { π↓ = π↓
-    ; γ↓ = π↓ .∧e₁
-    ; a↓ = π↓ .∧e₂ .∧e₁
-    ; b↓ = π↓ .∧e₂ .∧e₂ .∧e₁
-    ; kγ! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; ka! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; ka₁! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; kb! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; kb₁! = π↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; π-tag = kπ
-    }
-    where
-    π↓ : π γ a b ↓
-    π↓ = ty↓ _ kπ
-
-  π-k : (γ a b : CT)
-    → [ γ ] ≡ cʰ
-    → [ a ] ≡ tʰ
-    → ty₁ a ≡ γ
-    → [ b ] ≡ tʰ
-    → ty₁ b ≡ ▷ γ a
-    → [ π γ a b ] ≡ tʰ
-  π-k γ a b kγ ka ka₁ kb kb₁ = mk≡↓ l↓ tt* refl
-    where
-    π↓ : π γ a b ↓
-    π↓ = ∧i con↓ γ kγ ,
-         ∧i ty↓ a ka ,
-         ∧i ty↓ b kb ,
-         ∧i conKind γ kγ ,
-         ∧i tyKind a ka ,
-         ∧i getTy₁-kind γ a kγ ka ka₁ ,
-         ∧i tyKind b kb ,
-         ∧i getTy₁-kind (▷ γ a) b (▷-Data.k▷ (▷-data γ a kγ ka ka₁)) kb kb₁ ,
-         tt*
-    l↓ : [ π γ a b ] ↓
-    l↓ = ∧i tt* , π↓
-
-{-
-  record π-Data (γ a b : CT) : Prop (lsuc ℓA) where
-    field
-      π↓ : π γ a b ↓
-      γ↓ : γ ↓
-      a↓ : a ↓
-      b↓ : b ↓
-    γ! : Atom
-    γ! = γ ! γ↓
-    a! : Atom
-    a! = a ! a↓
-    b! : Atom
-    b! = b ! b↓
-    field
-      kγ! : [ γ! ]₀ ≡ ĉ
-      ka! : [ a! ]₀ ≡ t̂
-      ka₁! : ty₁₀ a! ka! ≡ γ!
-      kb! : [ b! ]₀ ≡ t̂
-      kb₁! : ty₁₀ b! kb! ≡ ▷₀ γ! a! kγ! ka! ka₁!
-    kγ : [ γ ] ≡ cʰ
-    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
-    ka : [ a ] ≡ tʰ
-    ka = mk≡↓ (∧i tt* , a↓) tt* ka!
-    ka₁ : ty₁ a ≡ γ
-    ka₁ = mk≡↓ (∧i a↓ , (∧i ka! , tt*)) γ↓ ka₁!
-    kb : [ b ] ≡ tʰ
-    kb = mk≡↓ (∧i tt* , b↓) tt* kb!
-    kb₁ : ty₁ b ≡ ▷ γ a
-    kb₁ = mk≡↓ (∧i b↓ , (∧i kb! , tt*))
-      (con↓ (▷ γ a) (k▷ γ a kγ ka ka₁))
-      kb₁!
-
-  π-view : (γ a b : CT) (kπ : [ π γ a b ] ≡ tʰ) → π-Data γ a b
-  π-view γ a b kπ = record
-    { π↓ = π↓
-    ; γ↓ = π⁻-γ γ a b π↓
-    ; a↓ = π⁻-a γ a b π↓
-    ; b↓ = π⁻-b γ a b π↓
-    ; kγ! = π⁻-kγ γ a b π↓
-    ; ka! = π⁻-ka γ a b π↓
-    ; ka₁! = π⁻-ka₁ γ a b π↓
-    ; kb! = π⁻-kb γ a b π↓
-    ; kb₁! = π⁻-kb₁ γ a b π↓
-    }
-    where
-    π↓ : π γ a b ↓
-    π↓ = []⁻ (π γ a b) (transp↓⁻ kπ tt*)
-
-  record π∞-Data (γ : CT) (X : Set) (b : X → CT) : Prop (lsuc ℓA) where
-    field
-      π∞↓ : π∞ γ X b ↓
-      γ↓ : γ ↓
-      b↓ : ∀ x → b x ↓
-    γ! : Atom
-    γ! = γ ! γ↓
-    b! : X → Atom
-    b! x = b x ! b↓ x
-    field
-      kγ! : [ γ! ]₀ ≡ ĉ
-      kb! : ∀ x → [ b! x ]₀ ≡ t̂
-      kb₁! : ∀ x → ty₁₀ (b! x) (kb! x) ≡ γ!
-      π∞-tag : [ π∞ γ X b ] ≡ tʰ
-    kγ : [ γ ] ≡ cʰ
-    kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
-    kb : ∀ x → [ b x ] ≡ tʰ
-    kb x = mk≡↓ (∧i tt* , b↓ x) tt* (kb! x)
-    kb₁ : ∀ x → ty₁ (b x) ≡ γ
-    kb₁ x = mk≡↓ (∧i b↓ x , (∧i kb! x , tt*)) γ↓ (kb₁! x)
-    π∞-ty₁ : ty₁ (π∞ γ X b) ≡ γ
-    π∞-ty₁ = mk≡↓ l↓ r↓ val≡
-      where
-      l↓ : ty₁ (π∞ γ X b) ↓
-      l↓ = ∧i ty↓ (π∞ γ X b) π∞-tag , ∧i refl , tt*
-      r↓ : γ ↓
-      r↓ = γ↓
-      val≡ : ty₁ (π∞ γ X b) ! l↓ ≡ γ ! r↓
-      val≡ = π∞₁₀ γ! X b! kγ! kb! kb₁!
-
-  π∞-view : (γ : CT) (X : Set) (b : X → CT)
-    → [ π∞ γ X b ] ≡ tʰ → π∞-Data γ X b
-  π∞-view γ X b kπ∞ = record
-    { π∞↓ = π∞↓
-    ; γ↓ = π∞↓ .∧e₁
-    ; b↓ = π∞↓ .∧e₂ .∧e₁
-    ; kγ! = π∞↓ .∧e₂ .∧e₂ .∧e₁
-    ; kb! = π∞↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; kb₁! = π∞↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; π∞-tag = kπ∞
-    }
-    where
-    π∞↓ : π∞ γ X b ↓
-    π∞↓ = ty↓ _ kπ∞
-
   record σ-Data (γ a b : CT) : Prop (lsuc ℓA) where
     field
       σ↓ : σ γ a b ↓
@@ -1279,9 +1212,11 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ka₁ = mk≡↓ (∧i a↓ , (∧i ka! , tt*)) γ↓ ka₁!
     kb : [ b ] ≡ tʰ
     kb = mk≡↓ (∧i tt* , b↓) tt* kb!
+    k▷ : [ ▷ γ a ] ≡ cʰ
+    k▷ = ▷-Data.k▷ (▷-data γ a kγ ka ka₁)
     kb₁ : ty₁ b ≡ ▷ γ a
     kb₁ = mk≡↓ (∧i b↓ , (∧i kb! , tt*))
-      (con↓ (▷ γ a) (k▷ γ a kγ ka ka₁)) kb₁!
+      (con↓ (▷ γ a) k▷) kb₁!
     σ-ty₁ : ty₁ (σ γ a b) ≡ γ
     σ-ty₁ = mk≡↓ l↓ r↓ val≡
       where
@@ -1326,7 +1261,8 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
          ∧i tyKind a ka ,
          ∧i getTy₁-kind γ a kγ ka ka₁ ,
          ∧i tyKind b kb ,
-         ∧i getTy₁-kind (▷ γ a) b (k▷ γ a kγ ka ka₁) kb kb₁ ,
+         ∧i getTy₁-kind (▷ γ a) b
+           (▷-Data.k▷ (▷-data γ a kγ ka ka₁)) kb kb₁ ,
          tt*
     l↓ : [ σ γ a b ] ↓
     l↓ = ∧i tt* , σ↓
@@ -1349,6 +1285,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     σ↓ = []⁻ (σ γ a b) (transp↓⁻ kσ tt*)
   -}
 
+{-
   wa : W.Algebra (lsuc ℓA)
   wa = record
     { CT = CT
