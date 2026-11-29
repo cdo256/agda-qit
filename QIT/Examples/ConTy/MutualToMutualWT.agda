@@ -944,7 +944,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       ka₁! : ty₁₀ a! ka! ≡ γ!
       kb! : [ b! ]₀ ≡ t̂
       kb₁! : ty₁₀ b! kb! ≡ ▷₀ γ! a! kγ! ka! ka₁!
-      kσ : [ σ γ a b ] ≡ tʰ
+      κσ : [ σ γ a b ] ≡ tʰ
     kγ : [ γ ] ≡ cʰ
     kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
     ka : [ a ] ≡ tʰ
@@ -962,7 +962,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     σ-ty₁ = mk≡↓ l↓ r↓ val≡
       where
       l↓ : ty₁ (σ γ a b) ↓
-      l↓ = ∧i σ↓ , ∧i transp!⁻ kσ tt* , tt*
+      l↓ = ∧i σ↓ , ∧i transp!⁻ κσ tt* , tt*
       r↓ : γ ↓
       r↓ = γ↓
       val≡ : ty₁ (σ γ a b) ! l↓ ≡ γ ! r↓
@@ -979,20 +979,32 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; ka₁! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
     ; kb! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
     ; kb₁! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
-    ; kσ = kσ
+     ; κσ = kσ
     }
     where
     σ↓ : σ γ a b ↓
     σ↓ = ty↓ _ kσ
 
-  σ-k : (γ a b : CT)
+  σ-data : (γ a b : CT)
     → (kγ : [ γ ] ≡ cʰ)
     → (ka : [ a ] ≡ tʰ)
     → (ka₁ : ty₁ a ≡ γ)
     → (kb : [ b ] ≡ tʰ)
     → (kb₁ : ty₁ b ≡ ▷ γ a)
-    → [ σ γ a b ] ≡ tʰ
-  σ-k γ a b kγ ka ka₁ kb kb₁ = mk≡↓ l↓ tt* refl
+    → σ-Data γ a b
+  σ-data γ a b kγ ka ka₁ kb kb₁ = record
+    { σ↓ = σ↓
+    ; γ↓ = con↓ γ kγ
+    ; a↓ = ty↓ a ka
+    ; b↓ = ty↓ b kb
+    ; kγ! = conKind γ kγ
+    ; ka! = tyKind a ka
+    ; ka₁! = getTy₁-kind γ a kγ ka ka₁
+    ; kb! = tyKind b kb
+    ; kb₁! = getTy₁-kind (▷ γ a) b
+        (▷-Data.k▷ (▷-data γ a kγ ka ka₁)) kb kb₁
+    ; κσ = mk≡↓ l↓ tt* refl
+    }
     where
     σ↓ : σ γ a b ↓
     σ↓ = ∧i con↓ γ kγ ,
@@ -1050,7 +1062,8 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
      ; π∞-b = λ γ X b kπ∞ → π∞-Data.kb (π∞-view γ X b kπ∞)
      ; π∞-b₁ = λ γ X b kπ∞ → π∞-Data.kb₁ (π∞-view γ X b kπ∞)
     ; σ = σ
-     ; kσ = σ-k
+     ; kσ = λ γ a b kγ ka ka₁ kb kb₁ →
+         σ-Data.κσ (σ-data γ a b kγ ka ka₁ kb kb₁)
      ; σ₁ = λ γ a b kσ → σ-Data.σ-ty₁ (σ-view γ a b kσ)
      ; σ-γ = λ γ a b kσ → σ-Data.kγ (σ-view γ a b kσ)
      ; σ-a = λ γ a b kσ → σ-Data.ka (σ-view γ a b kσ)
