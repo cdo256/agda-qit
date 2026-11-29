@@ -1479,8 +1479,26 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     → (kb : GA.[ b ] ≡ GA.tʰ)
     → (kb₁ : GA.ty₁ b ≡ GA.▷ γ a)
     → θ (GA.π γ a b) ≡ GB.π (θ γ) (θ a) (θ b)
-  π γʰ aʰ bʰ kγ ka ka₁ kb kb₁ = mk≡↓ pq qq val≡
+  π γʰ aʰ bʰ kγ ka ka₁ kb kb₁ =
+    θ (GA.π γʰ aʰ bʰ)
+      ≡⟨ cong θ (cong₃ GA.π γ≡return a≡return b≡return) ⟩
+    θ (GA.π (return γ!) (return a!) (return b!))
+      ≡⟨ cong θ (GA.π≡return γ! a! b! kγ! ka! ka₁! kb! kb₁!) ⟩
+    θ (return (GA.π₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!))
+      ≡⟨ map-beta θ₀ (GA.π₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!) ⟩
+    return (θ₀ (GA.π₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!))
+      ≡⟨ cong return (θ-π₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!) ⟩
+    return (GB.π₀ (θ₀ γ!) (θ₀ a!) (θ₀ b!)
+      (θ-kc γ! kγ!) (θ-ka a! ka!) (θ-ka₁ γ! a! kγ! ka! ka₁!)
+      (θ-kb b! kb!) (θ-kb₁ γ! a! b! kγ! ka! ka₁! kb! kb₁!))
+      ≡⟨ sym (GB.π≡return (θ₀ γ!) (θ₀ a!) (θ₀ b!)
+        (θ-kc γ! kγ!) (θ-ka a! ka!) (θ-ka₁ γ! a! kγ! ka! ka₁!)
+        (θ-kb b! kb!) (θ-kb₁ γ! a! b! kγ! ka! ka₁! kb! kb₁!)) ⟩
+    GB.π (return (θ₀ γ!)) (return (θ₀ a!)) (return (θ₀ b!))
+      ≡⟨ cong₃ GB.π (sym θγ≡return) (sym θa≡return) (sym θb≡return) ⟩
+    GB.π (θ γʰ) (θ aʰ) (θ bʰ) ∎
     where
+    open ≡-Reasoning
     γ! : GA.Atom
     γ! = γʰ ! (GA.con↓ γʰ kγ)
     a! : GA.Atom
@@ -1498,31 +1516,18 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     kδ = GA.k▷ γʰ aʰ kγ ka ka₁
     kb₁! : GA.ty₁₀ b! kb! ≡ GA.▷₀ γ! a! kγ! ka! ka₁!
     kb₁! = GA.getTy₁-kind (GA.▷ γʰ aʰ) bʰ kδ kb kb₁
-    qq : (GB.π (θ γʰ) (θ aʰ) (θ bʰ)) ↓
-    qq = ∧i ∧i tt* , GA.con↓ γʰ kγ ,
-         ∧i ∧i tt* , GA.ty↓ aʰ ka ,
-         ∧i ∧i tt* , GA.ty↓ bʰ kb ,
-         ∧i θ-kc γ! kγ! ,
-         ∧i θ-ka a! ka! ,
-         ∧i θ-ka₁ γ! a! kγ! ka! ka₁! ,
-         ∧i θ-kb b! kb! ,
-         ∧i θ-kb₁ γ! a! b! kγ! ka! ka₁! kb! kb₁! ,
-         tt*
-    q : (GB.π (θ γʰ) (θ aʰ) (θ bʰ)) ↓ → (θ (GA.π γʰ aʰ bʰ)) ↓
-    q _ = ∧i tt* ,
-          ∧i GA.con↓ γʰ kγ ,
-          ∧i GA.ty↓ aʰ ka ,
-          ∧i GA.ty↓ bʰ kb ,
-          ∧i kγ! ,
-          ∧i ka! ,
-          ∧i ka₁! ,
-          ∧i kb! ,
-          ∧i kb₁! ,
-          tt*
-    pq : (θ (GA.π γʰ aʰ bʰ)) ↓
-    pq = q qq
-    val≡ : θ (GA.π γʰ aʰ bʰ) ! pq ≡ GB.π (θ γʰ) (θ aʰ) (θ bʰ) ! qq
-    val≡ = θ-π₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!
+    γ≡return : γʰ ≡ return γ!
+    γ≡return = x↓→return γʰ (GA.con↓ γʰ kγ)
+    a≡return : aʰ ≡ return a!
+    a≡return = x↓→return aʰ (GA.ty↓ aʰ ka)
+    b≡return : bʰ ≡ return b!
+    b≡return = x↓→return bʰ (GA.ty↓ bʰ kb)
+    θγ≡return : θ γʰ ≡ return (θ₀ γ!)
+    θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
+    θa≡return : θ aʰ ≡ return (θ₀ a!)
+    θa≡return = trans (cong θ a≡return) (map-beta θ₀ a!)
+    θb≡return : θ bʰ ≡ return (θ₀ b!)
+    θb≡return = trans (cong θ b≡return) (map-beta θ₀ b!)
 
   π∞ : ∀ (γ : GA.CT) (X : Set) (b : X → GA.CT)
     → (kγ : GA.[ γ ] ≡ GA.cʰ)
