@@ -1184,8 +1184,8 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; ▷ = ▷
     ; k▷ = k▷
     ; ▷-γ = λ γ a k▷ → ▷-Data.kγ (▷-view γ a k▷)
-    ; ▷-a = {!▷-a!}
-    ; ▷-a₁ = {!▷-a₁!}
+     ; ▷-a = λ γ a k▷ → ▷-Data.ka (▷-view γ a k▷)
+     ; ▷-a₁ = λ γ a k▷ → ▷-Data.ka₁ (▷-view γ a k▷)
     ; u = u
     ; ku = ku
     ; u₁ = u₁
