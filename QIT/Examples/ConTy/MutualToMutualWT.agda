@@ -1153,7 +1153,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
      ; σ-b = λ γ a b kσ → σ-Data.kb (σ-view γ a b kσ)
      ; σ-b₁ = λ γ a b kσ → σ-Data.kb₁ (σ-view γ a b kσ)
     ; σ▷ = σ▷
-     ; σπ = σπ
+    ; σπ = σπ
     }
 
 G₀ : M.Algebra ℓA → W.Algebra (lsuc ℓA)
