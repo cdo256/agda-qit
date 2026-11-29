@@ -1005,16 +1005,6 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       r↓ : ▷ γ a ↓
       r↓ = δ↓
 
-  σ-γ : (γ a b : CT) → [ σ γ a b ] ≡ tʰ → [ γ ] ≡ cʰ
-  σ-γ γ a b kσ' = mk≡↓ ([]↓ γ γ↓) tt* {!!}
-    where
-      [σγab]↓ : [ σ γ a b ] ↓
-      [σγab]↓ = transp↓⁻ kσ' tt*
-      σ↓ : σ γ a b ↓
-      σ↓ = []⁻ (σ γ a b) [σγab]↓
-      γ↓ : γ ↓
-      γ↓ = con↓ _ {!!}
-
   {-
   σ-a : (γ a b : CT) → [ σ γ a b ] ≡ tʰ → [ a ] ≡ tʰ
   σ-a γ a b kσ' = mk≡↓ ([]↓ a a↓) tt* (σ⁻-ka γ a b σ↓)
@@ -1280,6 +1270,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       ka₁! : ty₁₀ a! ka! ≡ γ!
       kb! : [ b! ]₀ ≡ t̂
       kb₁! : ty₁₀ b! kb! ≡ ▷₀ γ! a! kγ! ka! ka₁!
+      σ-tag : [ σ γ a b ] ≡ tʰ
     kγ : [ γ ] ≡ cʰ
     kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
     ka : [ a ] ≡ tʰ
@@ -1291,6 +1282,54 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     kb₁ : ty₁ b ≡ ▷ γ a
     kb₁ = mk≡↓ (∧i b↓ , (∧i kb! , tt*))
       (con↓ (▷ γ a) (k▷ γ a kγ ka ka₁)) kb₁!
+    σ-ty₁ : ty₁ (σ γ a b) ≡ γ
+    σ-ty₁ = mk≡↓ l↓ r↓ val≡
+      where
+      l↓ : ty₁ (σ γ a b) ↓
+      l↓ = ∧i σ↓ , ∧i transp!⁻ σ-tag tt* , tt*
+      r↓ : γ ↓
+      r↓ = γ↓
+      val≡ : ty₁ (σ γ a b) ! l↓ ≡ γ ! r↓
+      val≡ = σ₁₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!
+
+  σ-view : (γ a b : CT) (kσ : [ σ γ a b ] ≡ tʰ) → σ-Data γ a b
+  σ-view γ a b kσ = record
+    { σ↓ = σ↓
+    ; γ↓ = σ↓ .∧e₁
+    ; a↓ = σ↓ .∧e₂ .∧e₁
+    ; b↓ = σ↓ .∧e₂ .∧e₂ .∧e₁
+    ; kγ! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; ka! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; ka₁! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; kb! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; kb₁! = σ↓ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ; σ-tag = kσ
+    }
+    where
+    σ↓ : σ γ a b ↓
+    σ↓ = ty↓ _ kσ
+
+  σ-k : (γ a b : CT)
+    → (kγ : [ γ ] ≡ cʰ)
+    → (ka : [ a ] ≡ tʰ)
+    → (ka₁ : ty₁ a ≡ γ)
+    → (kb : [ b ] ≡ tʰ)
+    → (kb₁ : ty₁ b ≡ ▷ γ a)
+    → [ σ γ a b ] ≡ tʰ
+  σ-k γ a b kγ ka ka₁ kb kb₁ = mk≡↓ l↓ tt* refl
+    where
+    σ↓ : σ γ a b ↓
+    σ↓ = ∧i con↓ γ kγ ,
+         ∧i ty↓ a ka ,
+         ∧i ty↓ b kb ,
+         ∧i conKind γ kγ ,
+         ∧i tyKind a ka ,
+         ∧i getTy₁-kind γ a kγ ka ka₁ ,
+         ∧i tyKind b kb ,
+         ∧i getTy₁-kind (▷ γ a) b (k▷ γ a kγ ka ka₁) kb kb₁ ,
+         tt*
+    l↓ : [ σ γ a b ] ↓
+    l↓ = ∧i tt* , σ↓
 
   {-
   σ-view : (γ a b : CT) (kσ : [ σ γ a b ] ≡ tʰ) → σ-Data γ a b
