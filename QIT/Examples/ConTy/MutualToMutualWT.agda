@@ -1362,20 +1362,21 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.▷ (θ γʰ) (θ aʰ) ∎
     where
     open ≡-Reasoning
+    d = GA.▷-data γʰ aʰ kγ ka ka₁
     γ! : GA.Atom
-    γ! = γʰ ! (GA.con↓ γʰ kγ)
+    γ! = GA.▷-Data.γ! d
     a! : GA.Atom
-    a! = aʰ ! (GA.ty↓ aʰ ka)
+    a! = GA.▷-Data.a! d
     kγ! : GA.[ γ! ]₀ ≡ GA.ĉ
-    kγ! = GA.conKind γʰ kγ
+    kγ! = GA.▷-Data.kγ! d
     ka! : GA.[ a! ]₀ ≡ GA.t̂
-    ka! = GA.tyKind aʰ ka
+    ka! = GA.▷-Data.ka! d
     ka₁! : GA.ty₁₀ a! ka! ≡ γ!
-    ka₁! = GA.getTy₁-kind γʰ aʰ kγ ka ka₁
+    ka₁! = GA.▷-Data.ka₁! d
     γ≡return : γʰ ≡ return γ!
-    γ≡return = x↓→return γʰ (GA.con↓ γʰ kγ)
+    γ≡return = x↓→return γʰ (GA.▷-Data.γ↓ d)
     a≡return : aʰ ≡ return a!
-    a≡return = x↓→return aʰ (GA.ty↓ aʰ ka)
+    a≡return = x↓→return aʰ (GA.▷-Data.a↓ d)
     θγ≡return : θ γʰ ≡ return (θ₀ γ!)
     θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
     θa≡return : θ aʰ ≡ return (θ₀ a!)
@@ -1400,12 +1401,13 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.u (θ γʰ) ∎
     where
     open ≡-Reasoning
+    d = GA.u-data γʰ kγ
     γ! : GA.Atom
-    γ! = γʰ ! (GA.con↓ γʰ kγ)
+    γ! = GA.u-Data.γ! d
     kγ! : GA.[ γ! ]₀ ≡ GA.ĉ
-    kγ! = GA.conKind γʰ kγ
+    kγ! = GA.u-Data.kγ! d
     γ≡return : γʰ ≡ return γ!
-    γ≡return = x↓→return γʰ (GA.con↓ γʰ kγ)
+    γ≡return = x↓→return γʰ (GA.u-Data.γ↓ d)
     θγ≡return : θ γʰ ≡ return (θ₀ γ!)
     θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
 
