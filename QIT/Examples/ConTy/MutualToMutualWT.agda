@@ -1498,20 +1498,21 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.π∞ (θ γʰ) X (λ x → θ (bʰ x)) ∎
     where
     open ≡-Reasoning
+    d = GA.π∞-view γʰ X bʰ (GA.kπ∞ γʰ X bʰ kγ kb kb₁)
     γ! : GA.Atom
-    γ! = γʰ ! (GA.con↓ γʰ kγ)
+    γ! = GA.π∞-Data.γ! d
     b! : X → GA.Atom
-    b! x = bʰ x ! (GA.ty↓ (bʰ x) (kb x))
+    b! = GA.π∞-Data.b! d
     kγ! : GA.[ γ! ]₀ ≡ GA.ĉ
-    kγ! = GA.conKind γʰ kγ
+    kγ! = GA.π∞-Data.kγ! d
     kb! : ∀ x → GA.[ b! x ]₀ ≡ GA.t̂
-    kb! x = GA.tyKind (bʰ x) (kb x)
+    kb! = GA.π∞-Data.kb! d
     kb₁! : ∀ x → GA.ty₁₀ (b! x) (kb! x) ≡ γ!
-    kb₁! x = GA.getTy₁-kind γʰ (bʰ x) kγ (kb x) (kb₁ x)
+    kb₁! = GA.π∞-Data.kb₁! d
     γ≡return : γʰ ≡ return γ!
-    γ≡return = x↓→return γʰ (GA.con↓ γʰ kγ)
+    γ≡return = x↓→return γʰ (GA.π∞-Data.γ↓ d)
     b≡return : bʰ ≡ (λ x → return (b! x))
-    b≡return = funExt λ x → x↓→return (bʰ x) (GA.ty↓ (bʰ x) (kb x))
+    b≡return = funExt λ x → x↓→return (bʰ x) (GA.π∞-Data.b↓ d x)
     θγ≡return : θ γʰ ≡ return (θ₀ γ!)
     θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
     θb≡return : (λ x → θ (bʰ x)) ≡ (λ x → return (θ₀ (b! x)))
