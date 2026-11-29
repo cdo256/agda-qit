@@ -1269,7 +1269,6 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
         (λ x → θ-kt̂ (b x) (kb x))
         λ x → θ-kt̂₁ γ (b x) kγ (kb x) (b₁ x)
   θ-π∞₀ (GA.con γ) X b kγ kb b₁ =
-    -- cong GB.ty {!f.π∞ᴿ γ X {!λ x → GA.Ty₀ (b x) (kb x)!} {!!}!} 
     θ₀ (GA.π∞₀ (GA.con γ) X b kγ kb b₁)
       ≡⟨ refl ⟩
     GB.ty (f.tyᴿ (GA.MA.π∞ (GA.Con₀ (GA.con γ) kγ) X (λ x → GA.Ty₀ (b x) (kb x))
@@ -1280,7 +1279,10 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
             (λ x →
                trans (f.ty₁ᴿ (GA.Ty₀ (b x) (kb x)))
                (cong f.conᴿ (GA.Ty₀₁ (GA.con γ) (b x) kγ (kb x) (b₁ x)))))
-      ≡⟨ cong GB.ty (dcongsp (B.π∞ (GB.Con₀ (θ₀ (GA.con γ)) (θ-kĉ (GA.con γ) kγ)) X) (funExt (λ x → trans {!!} {!!}))) ⟩
+      ≡⟨ cong GB.ty
+          (dcongsp
+            (B.π∞ (GB.Con₀ (θ₀ (GA.con γ)) (θ-kĉ (GA.con γ) kγ)) X)
+            (funExt (λ x → ty₀ (b x) (kb x)))) ⟩
     GB.ty (GB.MA.π∞ (GB.Con₀ (θ₀ (GA.con γ)) (θ-kĉ (GA.con γ) kγ)) X
             (λ x → GB.Ty₀ (θ₀ (b x)) (θ-kt̂ (b x) (kb x)))
             (λ x →
@@ -1294,22 +1296,21 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
         (λ x → θ-kt̂₁ (GA.con γ) (b x) kγ (kb x) (b₁ x)) ∎
     where
     open ≡-Reasoning
-    p : (a : GA.Atom) 
-      → (ka : GA.[ a ]₀ ≡ GA.t̂) 
-      → (a₁ : GA.ty₁₀ a ka ≡ GA.con γ)
-      → GA.con (A.ty₁ (GA.ty⁻ ka .fst))
-      ≡ GA.ty₁₀ a ka 
-    p (G₀.ty a) ka a₁ = refl
+    ty-Ty₀A : (a : GA.Atom) (ka : GA.[ a ]₀ ≡ GA.t̂)
+      → GA.ty (GA.Ty₀ a ka) ≡ a
+    ty-Ty₀A (GA.ty a) ≡.refl = ≡.refl
 
-    u : f.tyᴿ (A.π∞ γ X (λ x → GA.ty⁻ (kb x) .fst)
-              (λ x → GA.con-inj (trans (p (b x) (kb x) (b₁ x)) (b₁ x))))
-      ≡ B.π∞ (f.conᴿ γ) X
-             (λ x → f.tyᴿ {!b x!})
-             {!λ x → ≡.trans
-               (f.ty₁ᴿ {!b x!})
-               (≡.cong f.conᴿ (GA.con-inj (trans (p (b x) (kb x) (b₁ x)) (b₁ x))))!}
-    u = f.π∞ᴿ γ X {!b!}
-                  {!λ x → (GA.con-inj (trans (p (b x) (kb x) (b₁ x)) (b₁ x)))!}
+    ty-Ty₀B : (a : GB.Atom) (ka : GB.[ a ]₀ ≡ GB.t̂)
+      → GB.ty (GB.Ty₀ a ka) ≡ a
+    ty-Ty₀B (GB.ty a) ≡.refl = ≡.refl
+
+    ty₀ : (a : GA.Atom) (ka : GA.[ a ]₀ ≡ GA.t̂)
+      → f.tyᴿ (GA.Ty₀ a ka)
+      ≡ GB.Ty₀ (θ₀ a) (θ-kt̂ a ka)
+    ty₀ a ka = GB.ty-inj
+      (trans
+        (cong θ₀ (ty-Ty₀A a ka))
+        (sym (ty-Ty₀B (θ₀ a) (θ-kt̂ a ka))))
 
   θ-σ₀ : (γ a b : GA.Atom)
     → (kγ : GA.[ γ ]₀ ≡ GA.ĉ)
