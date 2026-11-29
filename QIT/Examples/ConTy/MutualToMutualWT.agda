@@ -1447,25 +1447,30 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
   u : ∀ (γ : GA.CT)
     → (kγ : GA.[ γ ] ≡ GA.cʰ)
     → θ (GA.u γ) ≡ GB.u (θ γ)
-  u γʰ kγ = mk≡↓ pq qq val≡
+  u γʰ kγ =
+    θ (GA.u γʰ)
+      ≡⟨ cong (λ γ → θ (GA.u γ)) γ≡return ⟩
+    θ (GA.u (return γ!))
+      ≡⟨ cong θ (GA.u≡return γ! kγ!) ⟩
+    θ (return (GA.u₀ γ! kγ!))
+      ≡⟨ map-beta θ₀ (GA.u₀ γ! kγ!) ⟩
+    return (θ₀ (GA.u₀ γ! kγ!))
+      ≡⟨ cong return (θ-u₀ γ! kγ!) ⟩
+    return (GB.u₀ (θ₀ γ!) (θ-kc γ! kγ!))
+      ≡⟨ sym (GB.u≡return (θ₀ γ!) (θ-kc γ! kγ!)) ⟩
+    GB.u (return (θ₀ γ!))
+      ≡⟨ cong GB.u (sym θγ≡return) ⟩
+    GB.u (θ γʰ) ∎
     where
+    open ≡-Reasoning
     γ! : GA.Atom
     γ! = γʰ ! (GA.con↓ γʰ kγ)
     kγ! : GA.[ γ! ]₀ ≡ GA.ĉ
     kγ! = GA.conKind γʰ kγ
-    qq : (GB.u (θ γʰ)) ↓
-    qq = ∧i ∧i tt* , GA.con↓ γʰ kγ ,
-         ∧i θ-kc γ! kγ! ,
-         tt*
-    q : (GB.u (θ γʰ)) ↓ → (θ (GA.u γʰ)) ↓
-    q _ = ∧i tt* ,
-          ∧i GA.con↓ γʰ kγ ,
-          ∧i kγ! ,
-          tt*
-    pq : (θ (GA.u γʰ)) ↓
-    pq = q qq
-    val≡ : θ (GA.u γʰ) ! pq ≡ GB.u (θ γʰ) ! qq
-    val≡ = θ-u₀ γ! kγ!
+    γ≡return : γʰ ≡ return γ!
+    γ≡return = x↓→return γʰ (GA.con↓ γʰ kγ)
+    θγ≡return : θ γʰ ≡ return (θ₀ γ!)
+    θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
 
   π : ∀ (γ : GA.CT) (a : GA.CT) (b : GA.CT)
     → (kγ : GA.[ γ ] ≡ GA.cʰ)
