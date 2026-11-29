@@ -1020,6 +1020,88 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     l↓ : [ σ γ a b ] ↓
     l↓ = ∧i tt* , σ↓
 
+  σ▷ : (γ a b : CT)
+    → [ γ ] ≡ cʰ
+    → [ a ] ≡ tʰ
+    → ty₁ a ≡ γ
+    → [ b ] ≡ tʰ
+    → ty₁ b ≡ ▷ γ a
+    → ▷ (▷ γ a) b ≡ ▷ γ (σ γ a b)
+  σ▷ γ a b kγ ka ka₁ kb kb₁ = mk≡↓ pq qq val≡
+    where
+    s = σ-data γ a b kγ ka ka₁ kb kb₁
+    kδ = ▷-Data.k▷ (▷-data γ a kγ ka ka₁)
+    qq : ▷ γ (σ γ a b) ↓
+    qq = ∧i con↓ γ kγ ,
+         ∧i ty↓ (σ γ a b) (σ-Data.κσ s) ,
+         ∧i conKind γ kγ ,
+         ∧i tyKind (σ γ a b) (σ-Data.κσ s) ,
+         ∧i getTy₁-kind γ (σ γ a b) kγ (σ-Data.κσ s) (σ-Data.σ-ty₁ s) ,
+         tt*
+    pq : ▷ (▷ γ a) b ↓
+    pq = ∧i con↓ (▷ γ a) kδ ,
+         ∧i ty↓ b kb ,
+         ∧i conKind (▷ γ a) kδ ,
+         ∧i tyKind b kb ,
+         ∧i getTy₁-kind (▷ γ a) b kδ kb kb₁ ,
+         tt*
+    val≡ : ▷ (▷ γ a) b ! pq ≡ ▷ γ (σ γ a b) ! qq
+    val≡ = σ▷₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!
+      where
+      γ! = γ ! con↓ γ kγ
+      a! = a ! ty↓ a ka
+      b! = b ! ty↓ b kb
+      kγ! = conKind γ kγ
+      ka! = tyKind a ka
+      ka₁! = getTy₁-kind γ a kγ ka ka₁
+      kb! = tyKind b kb
+      kb₁! = getTy₁-kind (▷ γ a) b kδ kb kb₁
+
+  σπ : (γ a b d : CT)
+    → [ γ ] ≡ cʰ
+    → [ a ] ≡ tʰ
+    → ty₁ a ≡ γ
+    → [ b ] ≡ tʰ
+    → ty₁ b ≡ ▷ γ a
+    → [ d ] ≡ tʰ
+    → ty₁ d ≡ ▷ (▷ γ a) b
+    → π γ a (π (▷ γ a) b d) ≡ π γ (σ γ a b) d
+  σπ γ a b d kγ ka ka₁ kb kb₁ kd kd₁ = mk≡↓ pq qq val≡
+    where
+    s = σ-data γ a b kγ ka ka₁ kb kb₁
+    kδ = ▷-Data.k▷ (▷-data γ a kγ ka ka₁)
+    kε = ▷-Data.k▷ (▷-data (▷ γ a) b kδ kb kb₁)
+    kπ' = π-k (▷ γ a) b d kδ kb kb₁ kd kd₁
+    π₁' = π-Data.π-ty₁ (π-view (▷ γ a) b d kπ')
+    k▷s = ▷-Data.k▷
+      (▷-data γ (σ γ a b) kγ (σ-Data.κσ s) (σ-Data.σ-ty₁ s))
+    qq : π γ (σ γ a b) d ↓
+    qq = ∧i con↓ γ kγ ,
+         ∧i ty↓ (σ γ a b) (σ-Data.κσ s) ,
+         ∧i ty↓ d kd ,
+         ∧i conKind γ kγ ,
+         ∧i tyKind (σ γ a b) (σ-Data.κσ s) ,
+         ∧i getTy₁-kind γ (σ γ a b) kγ (σ-Data.κσ s) (σ-Data.σ-ty₁ s) ,
+         ∧i tyKind d kd ,
+         ∧i getTy₁-kind (▷ γ (σ γ a b)) d k▷s kd
+           (substp (λ x → ty₁ d ≡ x) (σ▷ γ a b kγ ka ka₁ kb kb₁) kd₁) ,
+         tt*
+    pq : π γ a (π (▷ γ a) b d) ↓
+    pq = ∧i con↓ γ kγ ,
+         ∧i ty↓ a ka ,
+         ∧i ty↓ (π (▷ γ a) b d) kπ' ,
+         ∧i conKind γ kγ ,
+         ∧i tyKind a ka ,
+         ∧i getTy₁-kind γ a kγ ka ka₁ ,
+         ∧i tyKind (π (▷ γ a) b d) kπ' ,
+         ∧i getTy₁-kind (▷ γ a) (π (▷ γ a) b d) kδ kπ' π₁' ,
+         tt*
+    val≡ : π γ a (π (▷ γ a) b d) ! pq ≡ π γ (σ γ a b) d ! qq
+    val≡ = σπ₀ (γ ! con↓ γ kγ) (a ! ty↓ a ka) (b ! ty↓ b kb) (d ! ty↓ d kd)
+      (conKind γ kγ) (tyKind a ka) (getTy₁-kind γ a kγ ka ka₁)
+      (tyKind b kb) (getTy₁-kind (▷ γ a) b kδ kb kb₁)
+      (tyKind d kd) (getTy₁-kind (▷ (▷ γ a) b) d kε kd kd₁)
+
   wa : W.Algebra (lsuc ℓA)
   wa = record
     { CT = CT
@@ -1070,8 +1152,8 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
      ; σ-a₁ = λ γ a b kσ → σ-Data.ka₁ (σ-view γ a b kσ)
      ; σ-b = λ γ a b kσ → σ-Data.kb (σ-view γ a b kσ)
      ; σ-b₁ = λ γ a b kσ → σ-Data.kb₁ (σ-view γ a b kσ)
-    ; σ▷ = {!σ▷!}
-    ; σπ = {!σπ!}
+    ; σ▷ = σ▷
+     ; σπ = σπ
     }
 
 G₀ : M.Algebra ℓA → W.Algebra (lsuc ℓA)
