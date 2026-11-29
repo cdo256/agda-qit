@@ -174,6 +174,20 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
   ty₁⁻ : ∀ x* → ty₁ x* ↓ → x* ↓
   ty₁⁻ x* ty↓ = ty↓ .∧e₁
 
+  con⁻
+    : ∀ {x}
+    → [ x ]₀ ≡ ĉ
+    → ΣP MA.Con λ γ
+    → x ≡ con γ
+  con⁻ {con γ} p = γ , refl
+
+  ty⁻
+    : ∀ {x}
+    → [ x ]₀ ≡ t̂
+    → ΣP MA.Ty λ a
+    → x ≡ ty a
+  ty⁻ {ty a} p = a , refl
+
   []≡cʰ→return
     : ∀ {x*}
     → [ x* ] ≡ cʰ
@@ -955,6 +969,46 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
            (π∞⁻-kb γʰ X bʰ (ty↓ (π∞ γʰ X bʰ) kπ∞))
            (π∞⁻-kb₁ γʰ X bʰ (ty↓ (π∞ γʰ X bʰ) kπ∞))
 
+  π∞-γ : (γ : CT) (X : Set) (b : X → CT)
+    → [ π∞ γ X b ] ≡ tʰ → [ γ ] ≡ cʰ
+  π∞-γ γ X b kπ∞ = mk≡↓ ([]↓ γ γ↓) tt* (π∞⁻-kγ γ X b π↓)
+    where
+    [π∞γ]↓ : [ π∞ γ X b ] ↓
+    [π∞γ]↓ = transp↓⁻ kπ∞ tt*
+    π↓ : π∞ γ X b ↓
+    π↓ = []⁻ (π∞ γ X b) [π∞γ]↓
+    γ↓ : γ ↓
+    γ↓ = π∞⁻-γ γ X b π↓
+
+  π∞-b : (γ : CT) (X : Set) (b : X → CT)
+    → [ π∞ γ X b ] ≡ tʰ → (x : X) → [ b x ] ≡ tʰ
+  π∞-b γ X b kπ∞ x = mk≡↓ ([]↓ (b x) b↓) tt* (π∞⁻-kb γ X b π↓ x)
+    where
+    [π∞γ]↓ : [ π∞ γ X b ] ↓
+    [π∞γ]↓ = transp↓⁻ kπ∞ tt*
+    π↓ : π∞ γ X b ↓
+    π↓ = []⁻ (π∞ γ X b) [π∞γ]↓
+    b↓ : b x ↓
+    b↓ = π∞⁻-b γ X b π↓ x
+
+  π∞-b₁ : (γ : CT) (X : Set) (b : X → CT)
+    → [ π∞ γ X b ] ≡ tʰ
+    → (x : X) → ty₁ (b x) ≡ γ
+  π∞-b₁ γ X b kπ∞ x = mk≡↓ l↓ r↓ (π∞⁻-kb₁ γ X b π↓ x)
+    where
+    [π∞γ]↓ : [ π∞ γ X b ] ↓
+    [π∞γ]↓ = transp↓⁻ kπ∞ tt*
+    π↓ : π∞ γ X b ↓
+    π↓ = []⁻ (π∞ γ X b) [π∞γ]↓
+    b↓ : b x ↓
+    b↓ = π∞⁻-b γ X b π↓ x
+    γ↓ : γ ↓
+    γ↓ = π∞⁻-γ γ X b π↓
+    l↓ : ty₁ (b x) ↓
+    l↓ = ∧i b↓ , ∧i π∞⁻-kb γ X b π↓ x , tt*
+    r↓ : γ ↓
+    r↓ = γ↓
+
   kσ : (γʰ aʰ bʰ : CT)
     → [ γʰ ] ≡ cʰ
     → [ aʰ ] ≡ tʰ
@@ -1227,9 +1281,9 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; π∞ = π∞
     ; kπ∞ = kπ∞
     ; π∞₁ = π∞₁
-    ; π∞-γ = {!!}
-    ; π∞-b = {!!}
-    ; π∞-b₁ = {!!}
+    ; π∞-γ = π∞-γ
+    ; π∞-b = π∞-b
+    ; π∞-b₁ = π∞-b₁
     ; σ = σ
     ; kσ = kσ
     ; σ₁ = σ₁
@@ -1346,6 +1400,59 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
        (f.πᴿ γ a b
          (GA.con-inj ka₁)
          (GA.con-inj kb₁))
+
+  θ-π∞₀ : (γ : GA.Atom) (X : Set) (b : X → GA.Atom)
+    → (kγ : GA.[ γ ]₀ ≡ GA.ĉ)
+    → (kb : ∀ x → GA.[ b x ]₀ ≡ GA.t̂)
+    → (b₁ : ∀ x → GA.ty₁₀ (b x) (kb x) ≡ γ)
+    → θ₀ (GA.π∞₀ γ X b kγ kb b₁)
+    ≡ GB.π∞₀ (θ₀ γ) X
+        (λ x → θ₀ (b x) )
+        (θ-kc γ kγ)
+        (λ x → θ-ka (b x) (kb x))
+        λ x → θ-ka₁ γ (b x) kγ (kb x) (b₁ x)
+  θ-π∞₀ (GA.con γ) X b kγ kb b₁ =
+    -- cong GB.ty {!f.π∞ᴿ γ X {!λ x → GA.Ty₀ (b x) (kb x)!} {!!}!} 
+    θ₀ (GA.π∞₀ (GA.con γ) X b kγ kb b₁)
+      ≡⟨ refl ⟩
+    GB.ty (f.tyᴿ (GA.MA.π∞ (GA.Con₀ (GA.con γ) kγ) X (λ x → GA.Ty₀ (b x) (kb x))
+                (λ x → GA.Ty₀₁ (GA.con γ) (b x) kγ (kb x) (b₁ x))))
+      ≡⟨ cong GB.ty (f.π∞ᴿ (GA.Con₀ (GA.con γ) kγ) X (λ x → GA.Ty₀ (b x) (kb x)) λ x → GA.Ty₀₁ (GA.con γ) (b x) kγ (kb x) (b₁ x)) ⟩
+    GB.ty (GB.MA.π∞ (f.conᴿ (GA.Con₀ (GA.con γ) kγ)) X
+            (λ x → f.tyᴿ (GA.Ty₀ (b x) (kb x)))
+            (λ x →
+               trans (f.ty₁ᴿ (GA.Ty₀ (b x) (kb x)))
+               (cong f.conᴿ (GA.Ty₀₁ (GA.con γ) (b x) kγ (kb x) (b₁ x)))))
+      ≡⟨ cong GB.ty (dcongsp (B.π∞ (GB.Con₀ (θ₀ (GA.con γ)) (θ-kc (GA.con γ) kγ)) X) (funExt (λ x → trans {!!} {!!}))) ⟩
+    GB.ty (GB.MA.π∞ (GB.Con₀ (θ₀ (GA.con γ)) (θ-kc (GA.con γ) kγ)) X
+            (λ x → GB.Ty₀ (θ₀ (b x)) (θ-ka (b x) (kb x)))
+            (λ x →
+               GB.Ty₀₁ (θ₀ (GA.con γ)) (θ₀ (b x)) (θ-kc (GA.con γ) kγ)
+               (θ-ka (b x) (kb x)) (θ-ka₁ (GA.con γ) (b x) kγ (kb x) (b₁ x))))
+      ≡⟨ refl ⟩
+    GB.π∞₀ (θ₀ (GA.con γ)) X
+        (λ x → θ₀ (b x) )
+        (θ-kc (GA.con γ) kγ)
+        (λ x → θ-ka (b x) (kb x))
+        (λ x → θ-ka₁ (GA.con γ) (b x) kγ (kb x) (b₁ x)) ∎
+    where
+    open ≡-Reasoning
+    p : (a : GA.Atom) 
+      → (ka : GA.[ a ]₀ ≡ GA.t̂) 
+      → (a₁ : GA.ty₁₀ a ka ≡ GA.con γ)
+      → GA.con (A.ty₁ (GA.ty⁻ ka .fst))
+      ≡ GA.ty₁₀ a ka 
+    p (G₀.ty a) ka a₁ = refl
+
+    u : f.tyᴿ (A.π∞ γ X (λ x → GA.ty⁻ (kb x) .fst)
+              (λ x → GA.con-inj (trans (p (b x) (kb x) (b₁ x)) (b₁ x))))
+      ≡ B.π∞ (f.conᴿ γ) X
+             (λ x → f.tyᴿ {!b x!})
+             {!λ x → ≡.trans
+               (f.ty₁ᴿ {!b x!})
+               (≡.cong f.conᴿ (GA.con-inj (trans (p (b x) (kb x) (b₁ x)) (b₁ x))))!}
+    u = f.π∞ᴿ γ X {!b!}
+                  {!λ x → (GA.con-inj (trans (p (b x) (kb x) (b₁ x)) (b₁ x)))!}
 
   θ-σ₀ : (γ a b : GA.Atom)
     → (kγ : GA.[ γ ]₀ ≡ GA.ĉ)
@@ -1491,6 +1598,43 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     val≡ : θ (GA.π γʰ aʰ bʰ) ! pq ≡ GB.π (θ γʰ) (θ aʰ) (θ bʰ) ! qq
     val≡ = θ-π₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!
 
+  π∞ : ∀ (γ : GA.CT) (X : Set) (b : X → GA.CT)
+    → W.Observable (G₀ A) (GA.π∞ γ X b)
+    → θ (GA.π∞ γ X b) ≡ GB.π∞ (θ γ) X (λ x → θ (b x))
+  π∞ γʰ X bʰ observable = mk≡↓ q p val≡
+    where
+    kπ' = GA.π∞-observable γʰ X bʰ observable
+    kγ = GA.π∞-γ γʰ X bʰ kπ'
+    kb = GA.π∞-b γʰ X bʰ kπ'
+    kb₁ = GA.π∞-b₁ γʰ X bʰ kπ'
+    γ! : GA.Atom
+    γ! = γʰ ! (GA.con↓ γʰ kγ)
+    b! : X → GA.Atom
+    b! x = bʰ x ! (GA.ty↓ (bʰ x) (kb x))
+    kγ! : GA.[ γ! ]₀ ≡ GA.ĉ
+    kγ! = GA.conKind γʰ kγ
+    kb! : ∀ x → GA.[ b! x ]₀ ≡ GA.t̂
+    kb! x = GA.tyKind (bʰ x) (kb x)
+    kb₁! : ∀ x → GA.ty₁₀ (b! x) (kb! x) ≡ γ!
+    kb₁! x = GA.getTy₁-kind γʰ (bʰ x) kγ (kb x) (kb₁ x)
+    p : GB.π∞ (θ γʰ) X (λ x → θ (bʰ x)) ↓
+    p = ∧i ∧i tt* , GA.con↓ γʰ kγ ,
+        ∧i (λ x → ∧i tt* , GA.ty↓ (bʰ x) (kb x)) ,
+        ∧i θ-kc γ! kγ! ,
+        ∧i (λ x → θ-ka (b! x) (kb! x)) ,
+        ∧i (λ x → θ-ka₁ γ! (b! x) kγ! (kb! x) (kb₁! x)) ,
+        tt*
+    q : θ (GA.π∞ γʰ X bʰ) ↓
+    q = ∧i tt* ,
+          ∧i GA.con↓ γʰ kγ ,
+          ∧i (λ x → GA.ty↓ (bʰ x) (kb x)) ,
+          ∧i kγ! ,
+          ∧i (λ x → kb! x) ,
+          ∧i (λ x → kb₁! x) ,
+          tt*
+    val≡ : θ (GA.π∞ γʰ X bʰ) ! q ≡ GB.π∞ (θ γʰ) X (λ x → θ (bʰ x)) ! p
+    val≡ = θ-π∞₀ γ! X b! kγ! kb! kb₁!
+
   σ : ∀ (γ : GA.CT) (a : GA.CT) (b : GA.CT)
     → W.Observable (G₀ A) (GA.σ γ a b)
     → θ (GA.σ γ a b) ≡ GB.σ (θ γ) (θ a) (θ b)
@@ -1557,7 +1701,7 @@ G₁ f = record
   ; ▷ = G₁.▷ f
   ; u = G₁.u f
   ; π = G₁.π f
-  ; π∞ = {!!}
+  ; π∞ = G₁.π∞ f
   ; σ = G₁.σ f
   }
 

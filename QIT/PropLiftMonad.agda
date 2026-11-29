@@ -254,3 +254,18 @@ module _ {ℓP} where
     → x* ≡ return x
     → x* ↓
   return→x↓ x* ≡.refl = tt*
+
+  map-bind
+    : {X : Set ℓX} {Y : Set ℓY} {Z : Set ℓZ}
+    → (g : Y → Z)
+    → (x : PropLift ℓP X)
+    → (f : X → PropLift ℓP Y)
+    → map g (x >>= f)
+    ≡ (x >>= λ a → map g (f a))
+  map-bind g x f =
+    mk≡ l→r r→l λ _ _ → ≡.refl
+    where
+    l→r : map g (x >>= f) ↓ → (x >>= (λ a → map g (f a))) ↓
+    l→r (∧i tt* , ∧i x↓ , fx↓) = ∧i x↓ , ∧i tt* , fx↓
+    r→l : (x >>= (λ a → map g (f a))) ↓ → map g (x >>= f) ↓
+    r→l (∧i x↓ , ∧i tt* , fx↓) = ∧i tt* , ∧i x↓ , fx↓
