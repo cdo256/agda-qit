@@ -1438,29 +1438,30 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.π (θ γʰ) (θ aʰ) (θ bʰ) ∎
     where
     open ≡-Reasoning
+    d = GA.π-data γʰ aʰ bʰ kγ ka ka₁ kb kb₁
     γ! : GA.Atom
-    γ! = γʰ ! (GA.con↓ γʰ kγ)
+    γ! = GA.π-Data.γ! d
     a! : GA.Atom
-    a! = aʰ ! (GA.ty↓ aʰ ka)
+    a! = GA.π-Data.a! d
     b! : GA.Atom
-    b! = bʰ ! (GA.ty↓ bʰ kb)
+    b! = GA.π-Data.b! d
     kγ! : GA.[ γ! ]₀ ≡ GA.ĉ
-    kγ! = GA.conKind γʰ kγ
+    kγ! = GA.π-Data.kγ! d
     ka! : GA.[ a! ]₀ ≡ GA.t̂
-    ka! = GA.tyKind aʰ ka
+    ka! = GA.π-Data.ka! d
     ka₁! : GA.ty₁₀ a! ka! ≡ γ!
-    ka₁! = GA.getTy₁-kind γʰ aʰ kγ ka ka₁
+    ka₁! = GA.π-Data.ka₁! d
     kb! : GA.[ b! ]₀ ≡ GA.t̂
-    kb! = GA.tyKind bʰ kb
+    kb! = GA.π-Data.kb! d
     kδ = GA.▷-Data.k▷ (GA.▷-data γʰ aʰ kγ ka ka₁)
     kb₁! : GA.ty₁₀ b! kb! ≡ GA.▷₀ γ! a! kγ! ka! ka₁!
-    kb₁! = GA.getTy₁-kind (GA.▷ γʰ aʰ) bʰ kδ kb kb₁
+    kb₁! = GA.π-Data.kb₁! d
     γ≡return : γʰ ≡ return γ!
-    γ≡return = x↓→return γʰ (GA.con↓ γʰ kγ)
+    γ≡return = x↓→return γʰ (GA.π-Data.γ↓ d)
     a≡return : aʰ ≡ return a!
-    a≡return = x↓→return aʰ (GA.ty↓ aʰ ka)
+    a≡return = x↓→return aʰ (GA.π-Data.a↓ d)
     b≡return : bʰ ≡ return b!
-    b≡return = x↓→return bʰ (GA.ty↓ bʰ kb)
+    b≡return = x↓→return bʰ (GA.π-Data.b↓ d)
     θγ≡return : θ γʰ ≡ return (θ₀ γ!)
     θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
     θa≡return : θ aʰ ≡ return (θ₀ a!)
