@@ -1166,7 +1166,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       r↓ : ▷ γ a ↓
       r↓ = δ↓
 
-  record U-Data (γ : CT) : Prop (lsuc ℓA) where
+  record u-Data (γ : CT) : Prop (lsuc ℓA) where
     field
       u↓ : u γ ↓
       γ↓ : γ ↓
@@ -1177,7 +1177,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     kγ : [ γ ] ≡ cʰ
     kγ = mk≡↓ (∧i tt* , γ↓) tt* kγ!
 
-  u-view : (γ : CT) (ku' : [ u γ ] ≡ tʰ) → U-Data γ
+  u-view : (γ : CT) (ku' : [ u γ ] ≡ tʰ) → u-Data γ
   u-view γ ku' = record
     { u↓ = u↓
     ; γ↓ = u⁻-γ γ u↓
@@ -1187,7 +1187,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     u↓ : u γ ↓
     u↓ = []⁻ (u γ) (transp↓⁻ ku' tt*)
 
-  record Π-Data (γ a b : CT) : Prop (lsuc ℓA) where
+  record π-Data (γ a b : CT) : Prop (lsuc ℓA) where
     field
       π↓ : π γ a b ↓
       γ↓ : γ ↓
@@ -1218,7 +1218,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
       (con↓ (▷ γ a) (k▷ γ a kγ ka ka₁))
       kb₁!
 
-  π-view : (γ a b : CT) (kπ : [ π γ a b ] ≡ tʰ) → Π-Data γ a b
+  π-view : (γ a b : CT) (kπ : [ π γ a b ] ≡ tʰ) → π-Data γ a b
   π-view γ a b kπ = record
     { π↓ = π↓
     ; γ↓ = π⁻-γ γ a b π↓
@@ -1234,7 +1234,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     π↓ : π γ a b ↓
     π↓ = []⁻ (π γ a b) (transp↓⁻ kπ tt*)
 
-  record Π∞-Data (γ : CT) (X : Set) (b : X → CT) : Prop (lsuc ℓA) where
+  record π∞-Data (γ : CT) (X : Set) (b : X → CT) : Prop (lsuc ℓA) where
     field
       π∞↓ : π∞ γ X b ↓
       γ↓ : γ ↓
@@ -1255,7 +1255,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     kb₁ x = mk≡↓ (∧i b↓ x , (∧i kb! x , tt*)) γ↓ (kb₁! x)
 
   π∞-view : (γ : CT) (X : Set) (b : X → CT)
-    → [ π∞ γ X b ] ≡ tʰ → Π∞-Data γ X b
+    → [ π∞ γ X b ] ≡ tʰ → π∞-Data γ X b
   π∞-view γ X b kπ∞ = record
     { π∞↓ = π∞↓
     ; γ↓ = π∞⁻-γ γ X b π∞↓
@@ -1268,7 +1268,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     π∞↓ : π∞ γ X b ↓
     π∞↓ = []⁻ (π∞ γ X b) (transp↓⁻ kπ∞ tt*)
 
-  record Σ-Data (γ a b : CT) : Prop (lsuc ℓA) where
+  record σ-Data (γ a b : CT) : Prop (lsuc ℓA) where
     field
       σ↓ : σ γ a b ↓
       γ↓ : γ ↓
@@ -1298,7 +1298,7 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     kb₁ = mk≡↓ (∧i b↓ , (∧i kb! , tt*))
       (con↓ (▷ γ a) (k▷ γ a kγ ka ka₁)) kb₁!
 
-  σ-view : (γ a b : CT) (kσ : [ σ γ a b ] ≡ tʰ) → Σ-Data γ a b
+  σ-view : (γ a b : CT) (kσ : [ σ γ a b ] ≡ tʰ) → σ-Data γ a b
   σ-view γ a b kσ = record
     { σ↓ = σ↓
     ; γ↓ = σ⁻-γ γ a b σ↓
@@ -1337,29 +1337,29 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     ; u = u
     ; ku = ku
     ; u₁ = u₁
-     ; u-γ = λ γ ku' → U-Data.kγ (u-view γ ku')
+     ; u-γ = λ γ ku' → u-Data.kγ (u-view γ ku')
     ; π = π
     ; kπ = kπ
     ; π₁ = π₁
-     ; π-γ = λ γ a b kπ → Π-Data.kγ (π-view γ a b kπ)
-     ; π-a = λ γ a b kπ → Π-Data.ka (π-view γ a b kπ)
-     ; π-a₁ = λ γ a b kπ → Π-Data.ka₁ (π-view γ a b kπ)
-     ; π-b = λ γ a b kπ → Π-Data.kb (π-view γ a b kπ)
-     ; π-b₁ = λ γ a b kπ → Π-Data.kb₁ (π-view γ a b kπ)
+     ; π-γ = λ γ a b kπ → π-Data.kγ (π-view γ a b kπ)
+     ; π-a = λ γ a b kπ → π-Data.ka (π-view γ a b kπ)
+     ; π-a₁ = λ γ a b kπ → π-Data.ka₁ (π-view γ a b kπ)
+     ; π-b = λ γ a b kπ → π-Data.kb (π-view γ a b kπ)
+     ; π-b₁ = λ γ a b kπ → π-Data.kb₁ (π-view γ a b kπ)
     ; π∞ = π∞
     ; kπ∞ = kπ∞
     ; π∞₁ = π∞₁
-     ; π∞-γ = λ γ X b kπ∞ → Π∞-Data.kγ (π∞-view γ X b kπ∞)
-     ; π∞-b = λ γ X b kπ∞ → Π∞-Data.kb (π∞-view γ X b kπ∞)
-     ; π∞-b₁ = λ γ X b kπ∞ → Π∞-Data.kb₁ (π∞-view γ X b kπ∞)
+     ; π∞-γ = λ γ X b kπ∞ → π∞-Data.kγ (π∞-view γ X b kπ∞)
+     ; π∞-b = λ γ X b kπ∞ → π∞-Data.kb (π∞-view γ X b kπ∞)
+     ; π∞-b₁ = λ γ X b kπ∞ → π∞-Data.kb₁ (π∞-view γ X b kπ∞)
     ; σ = σ
     ; kσ = kσ
     ; σ₁ = σ₁
-     ; σ-γ = λ γ a b kσ → Σ-Data.kγ (σ-view γ a b kσ)
-     ; σ-a = λ γ a b kσ → Σ-Data.ka (σ-view γ a b kσ)
-     ; σ-a₁ = λ γ a b kσ → Σ-Data.ka₁ (σ-view γ a b kσ)
-     ; σ-b = λ γ a b kσ → Σ-Data.kb (σ-view γ a b kσ)
-     ; σ-b₁ = λ γ a b kσ → Σ-Data.kb₁ (σ-view γ a b kσ)
+     ; σ-γ = λ γ a b kσ → σ-Data.kγ (σ-view γ a b kσ)
+     ; σ-a = λ γ a b kσ → σ-Data.ka (σ-view γ a b kσ)
+     ; σ-a₁ = λ γ a b kσ → σ-Data.ka₁ (σ-view γ a b kσ)
+     ; σ-b = λ γ a b kσ → σ-Data.kb (σ-view γ a b kσ)
+     ; σ-b₁ = λ γ a b kσ → σ-Data.kb₁ (σ-view γ a b kσ)
     ; σ▷ = σ▷
     ; σπ = σπ
     }
