@@ -1534,8 +1534,30 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     → (kb : ∀ x → GA.[ b x ] ≡ GA.tʰ)
     → (kb₁ : ∀ x → GA.ty₁ (b x) ≡ γ)
     → θ (GA.π∞ γ X b) ≡ GB.π∞ (θ γ) X (λ x → θ (b x))
-  π∞ γʰ X bʰ kγ kb kb₁ = mk≡↓ q p val≡
+  π∞ γʰ X bʰ kγ kb kb₁ =
+    θ (GA.π∞ γʰ X bʰ)
+      ≡⟨ cong (λ γ → θ (GA.π∞ γ X bʰ)) γ≡return ⟩
+    θ (GA.π∞ (return γ!) X bʰ)
+      ≡⟨ cong (θ ∘ GA.π∞ (return γ!) X) b≡return ⟩
+    θ (GA.π∞ (return γ!) X (λ x → return (b! x)))
+      ≡⟨ cong θ (GA.π∞≡return γ! X b! kγ! kb! kb₁!) ⟩
+    θ (return (GA.π∞₀ γ! X b! kγ! kb! kb₁!))
+      ≡⟨ map-beta θ₀ (GA.π∞₀ γ! X b! kγ! kb! kb₁!) ⟩
+    return (θ₀ (GA.π∞₀ γ! X b! kγ! kb! kb₁!))
+      ≡⟨ cong return (θ-π∞₀ γ! X b! kγ! kb! kb₁!) ⟩
+    return (GB.π∞₀ (θ₀ γ!) X (λ x → θ₀ (b! x))
+      (θ-kc γ! kγ!) (λ x → θ-ka (b! x) (kb! x))
+      (λ x → θ-ka₁ γ! (b! x) kγ! (kb! x) (kb₁! x)))
+      ≡⟨ sym (GB.π∞≡return (θ₀ γ!) X (λ x → θ₀ (b! x))
+        (θ-kc γ! kγ!) (λ x → θ-ka (b! x) (kb! x))
+        (λ x → θ-ka₁ γ! (b! x) kγ! (kb! x) (kb₁! x))) ⟩
+    GB.π∞ (return (θ₀ γ!)) X (λ x → return (θ₀ (b! x)))
+      ≡⟨ cong (GB.π∞ (return (θ₀ γ!)) X) (sym θb≡return) ⟩
+    GB.π∞ (return (θ₀ γ!)) X (λ x → θ (bʰ x))
+      ≡⟨ cong (λ γ → GB.π∞ γ X (λ x → θ (bʰ x))) (sym θγ≡return) ⟩
+    GB.π∞ (θ γʰ) X (λ x → θ (bʰ x)) ∎
     where
+    open ≡-Reasoning
     γ! : GA.Atom
     γ! = γʰ ! (GA.con↓ γʰ kγ)
     b! : X → GA.Atom
@@ -1546,23 +1568,16 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     kb! x = GA.tyKind (bʰ x) (kb x)
     kb₁! : ∀ x → GA.ty₁₀ (b! x) (kb! x) ≡ γ!
     kb₁! x = GA.getTy₁-kind γʰ (bʰ x) kγ (kb x) (kb₁ x)
-    p : GB.π∞ (θ γʰ) X (λ x → θ (bʰ x)) ↓
-    p = ∧i ∧i tt* , GA.con↓ γʰ kγ ,
-        ∧i (λ x → ∧i tt* , GA.ty↓ (bʰ x) (kb x)) ,
-        ∧i θ-kc γ! kγ! ,
-        ∧i (λ x → θ-ka (b! x) (kb! x)) ,
-        ∧i (λ x → θ-ka₁ γ! (b! x) kγ! (kb! x) (kb₁! x)) ,
-        tt*
-    q : θ (GA.π∞ γʰ X bʰ) ↓
-    q = ∧i tt* ,
-          ∧i GA.con↓ γʰ kγ ,
-          ∧i (λ x → GA.ty↓ (bʰ x) (kb x)) ,
-          ∧i kγ! ,
-          ∧i (λ x → kb! x) ,
-          ∧i (λ x → kb₁! x) ,
-          tt*
-    val≡ : θ (GA.π∞ γʰ X bʰ) ! q ≡ GB.π∞ (θ γʰ) X (λ x → θ (bʰ x)) ! p
-    val≡ = θ-π∞₀ γ! X b! kγ! kb! kb₁!
+    γ≡return : γʰ ≡ return γ!
+    γ≡return = x↓→return γʰ (GA.con↓ γʰ kγ)
+    b≡return : bʰ ≡ (λ x → return (b! x))
+    b≡return = funExt λ x → x↓→return (bʰ x) (GA.ty↓ (bʰ x) (kb x))
+    θγ≡return : θ γʰ ≡ return (θ₀ γ!)
+    θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
+    θb≡return : (λ x → θ (bʰ x)) ≡ (λ x → return (θ₀ (b! x)))
+    θb≡return = funExt λ x →
+      trans (cong θ (x↓→return (bʰ x) (GA.ty↓ (bʰ x) (kb x))))
+        (map-beta θ₀ (b! x))
 
   σ : ∀ (γ : GA.CT) (a : GA.CT) (b : GA.CT)
     → (kγ : GA.[ γ ] ≡ GA.cʰ)
