@@ -232,6 +232,14 @@ dsubstp₂ : ∀ {ℓA ℓB ℓC} {A : Set ℓA} {B : A → Set ℓB} (C : ∀ a
        → C a1 b1 → C a2 b2
 dsubstp₂ C refl refl x = x
 
+dcong₃ : {A : Set ℓA} {B : A → Set ℓB} {C : ∀ a → B a → Set ℓC}
+       → {D : Set ℓD}
+       → (f : ∀ x y → C x y → D) → ∀ {x₁ x₂ y₁ y₂ z₁ z₂}
+       → (px : x₁ ≡ x₂) → (py : subst B px y₁ ≡ y₂)
+       → (pz : dsubst₂ C px py z₁ ≡ z₂)
+       → f x₁ y₁ z₁ ≡ f x₂ y₂ z₂
+dcong₃ f refl refl refl = refl
+
 isPropBox : ∀ {ℓ} {P : Prop ℓ} (p q : Box P) → p ≡ q
 isPropBox (box p) (box q) = refl
 
