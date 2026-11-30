@@ -6,10 +6,13 @@ open import QIT.Setoid
 
 module QIT.Examples.ConTy.InitialMutualWT {ℓI}
   ⦃ pathElim* : PathElim ⦄
+  ⦃ funExt* : FunExt ⦄
   (I : Algebra ℓI)
   (rec : ∀ {ℓA} (A : Algebra ℓA) → Hom I A)
   (recUnique : ∀ {ℓA} {A : Algebra ℓA} → (f : Hom I A) → f ≈ rec A)
   where
+
+open FunExt funExt*
 
 module I = Algebra I
 module rec {ℓA} A = Hom (rec {ℓA} A)
@@ -220,30 +223,30 @@ record DispAlgebra ℓX : Set (lsuc (ℓI ⊔ ℓX)) where
       Σ≡ (I.π-a₁ γ a b (cb kπ)) (D.π-a₁ γ a b γᴰ aᴰ (cb kπ))
   ; π-b = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) kπ →
       Σ≡ (I.π-b γ a b (cb kπ)) (D.π-b γ a b bᴰ (cb kπ))
-  ; π-b₁ = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) kπ →
-      Σ≡ (I.π-b₁ γ a b (cb kπ))
-        (D.π-b₁ γ a b γᴰ aᴰ bᴰ (cb kπ))
-  ; π∞ = λ (γ , γᴰ) X b →
-      (I.π∞ γ X (λ x → proj₁ (b x)) ,
-       D.π∞ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)))
-  ; kπ∞ = λ (γ , γᴰ) X b kγ kb b₁ →
-      Σ≡ (I.kπ∞ γ X (λ x → proj₁ (b x))
-            (cb kγ) (λ x → cb (kb x)) (λ x → cb (b₁ x)))
-        (D.kπ∞ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x))
-            (cb kγ) (λ x → cb (kb x)) (λ x → cb (b₁ x)))
-  ; π∞₁ = λ (γ , γᴰ) X b kπ∞ →
-      Σ≡ (I.π∞₁ γ X (λ x → proj₁ (b x)) (cb kπ∞))
-        (D.π∞₁ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)) (cb kπ∞))
-  ; π∞-γ = λ (γ , γᴰ) X b kπ∞ →
-      Σ≡ (I.π∞-γ γ X (λ x → proj₁ (b x)) (cb kπ∞))
-        (D.π∞-γ γ X (λ x → proj₁ (b x)) γᴰ (cb kπ∞))
-  ; π∞-b = λ (γ , γᴰ) X b kπ∞ x →
-      Σ≡ (I.π∞-b γ X (λ x → proj₁ (b x)) (cb kπ∞) x)
-        (D.π∞-b γ X (λ x → proj₁ (b x)) (λ x → proj₂ (b x)) (cb kπ∞) x)
-  ; π∞-b₁ = λ (γ , γᴰ) X b kπ∞ x →
-      Σ≡ (I.π∞-b₁ γ X (λ x → proj₁ (b x)) (cb kπ∞) x)
-        (D.π∞-b₁ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)) (cb kπ∞) x)
-  ; σ = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) →
+   ; π-b₁ = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) kπ →
+       Σ≡ (I.π-b₁ γ a b (cb kπ))
+         (D.π-b₁ γ a b γᴰ aᴰ bᴰ (cb kπ))
+   ; π∞ = λ (γ , γᴰ) X b →
+       (I.π∞ γ X (λ x → proj₁ (b x)) ,
+        D.π∞ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)))
+   ; kπ∞ = λ (γ , γᴰ) X b kγ kb b₁ →
+       Σ≡ (I.kπ∞ γ X (λ x → proj₁ (b x))
+             (cb kγ) (λ x → cb (kb x)) (λ x → cb (b₁ x)))
+         (D.kπ∞ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x))
+             (cb kγ) (λ x → cb (kb x)) (λ x → cb (b₁ x)))
+   ; π∞₁ = λ (γ , γᴰ) X b kπ∞ →
+       Σ≡ (I.π∞₁ γ X (λ x → proj₁ (b x)) (cb kπ∞))
+         (D.π∞₁ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)) (cb kπ∞))
+   ; π∞-γ = λ (γ , γᴰ) X b kπ∞ →
+       Σ≡ (I.π∞-γ γ X (λ x → proj₁ (b x)) (cb kπ∞))
+         (D.π∞-γ γ X (λ x → proj₁ (b x)) γᴰ (cb kπ∞))
+   ; π∞-b = λ (γ , γᴰ) X b kπ∞ x →
+       Σ≡ (I.π∞-b γ X (λ x → proj₁ (b x)) (cb kπ∞) x)
+         (D.π∞-b γ X (λ x → proj₁ (b x)) (λ x → proj₂ (b x)) (cb kπ∞) x)
+   ; π∞-b₁ = λ (γ , γᴰ) X b kπ∞ x →
+       Σ≡ (I.π∞-b₁ γ X (λ x → proj₁ (b x)) (cb kπ∞) x)
+         (D.π∞-b₁ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)) (cb kπ∞) x)
+   ; σ = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) →
       I.σ γ a b , D.σ γ a b γᴰ aᴰ bᴰ
   ; kσ = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) kγ ka a₁ kb b₁ →
       Σ≡ (I.kσ γ a b (cb kγ) (cb ka) (cb a₁) (cb kb) (cb b₁))
@@ -283,18 +286,20 @@ record DispAlgebra ℓX : Set (lsuc (ℓI ⊔ ℓX)) where
 projHom : ∀ {ℓX} (D : DispAlgebra ℓX) → Hom (ΣAlg D) I
 projHom D = record
   { θ = λ (x , xᴰ) → x
-  ; [_] = λ _ → ≡.refl
-  ; k̂ = ≡.refl
-  ; ĉ = ≡.refl
-  ; t̂ = ≡.refl
-  ; ty₁ = λ _ → ≡.refl
-  ; ∙ = ≡.refl
-  ; ▷ = λ _ _ _ → ≡.refl
-  ; u = λ _ _ → ≡.refl
-  ; π = λ _ _ _ _ → ≡.refl
-  ; π∞ = λ _ _ _ _ → ≡.refl
-  ; σ = λ _ _ _ _ → ≡.refl
+  ; [_] = λ _ → refl
+  ; k̂ = refl
+  ; ĉ = refl
+  ; t̂ = refl
+  ; ty₁ = λ _ → refl
+  ; ∙ = refl
+  ; ▷ = λ _ _ _ → refl
+  ; u = λ _ _ → refl
+  ; π = λ _ _ _ _ → refl
+  ; π∞ = λ _ _ _ _ → refl
+  ; σ = λ _ _ _ _ → refl
   }
+  where
+  open ≡
 
 elimHom₀ : ∀ {ℓX} (D : DispAlgebra ℓX) → Hom I (ΣAlg D)
 elimHom₀ D = rec (ΣAlg D)
@@ -379,185 +384,3 @@ runD-ty M DA x kx = subst (λ F → F x) DA.motive y
   pair = EH.θ x
   y : DD.CT x
   y = subst DD.CT (EH.fst-ty≡ x kx) (sndΣ pair)
-
-{-
-module Code where
-  open Algebra renaming ([_] to [])
-  A : Algebra (lsuc (lsuc ℓI))
-  A .CT = Algebra (lsuc ℓI)
-  A .[] x .CT = Prop ℓI
-  A .[] x .[] y = {!!}
-  A .[] x .k̂ = {!!}
-  A .[] x .ĉ = {!!}
-  A .[] x .t̂ = {!!}
-  A .[] x .ty₁ = {!!}
-  A .[] x .kty₁ = {!!}
-  A .[] x .kk̂ = {!!}
-  A .[] x .kĉ = {!!}
-  A .[] x .kt̂ = {!!}
-  A .[] x .∙ = {!!}
-  A .[] x .k∙ = {!!}
-  A .[] x .▷ = {!!}
-  A .[] x .k▷ = {!!}
-  A .[] x .▷-γ = {!!}
-  A .[] x .▷-a = {!!}
-  A .[] x .▷-a₁ = {!!}
-  A .[] x .u = {!!}
-  A .[] x .ku = {!!}
-  A .[] x .u₁ = {!!}
-  A .[] x .u-γ = {!!}
-  A .[] x .π = {!!}
-  A .[] x .kπ = {!!}
-  A .[] x .π₁ = {!!}
-  A .[] x .π-γ = {!!}
-  A .[] x .π-a = {!!}
-  A .[] x .π-a₁ = {!!}
-  A .[] x .π-b = {!!}
-  A .[] x .π-b₁ = {!!}
-  A .[] x .σ = {!!}
-  A .[] x .kσ = {!!}
-  A .[] x .σ₁ = {!!}
-  A .[] x .σ-γ = {!!}
-  A .[] x .σ-a = {!!}
-  A .[] x .σ-a₁ = {!!}
-  A .[] x .σ-b = {!!}
-  A .[] x .σ-b₁ = {!!}
-  A .[] x .σ▷ = {!!}
-  A .[] x .σπ = {!!}
-  A .k̂ = {!!}
-  A .ĉ = {!!}
-  A .t̂ = {!!}
-  A .ty₁ = {!!}
-  A .kty₁ = {!!}
-  A .kk̂ = {!!}
-  A .kĉ = {!!}
-  A .kt̂ = {!!}
-  A .∙ = {!!}
-  A .k∙ = {!!}
-  A .▷ = {!!}
-  A .k▷ = {!!}
-  A .▷-γ = {!!}
-  A .▷-a = {!!}
-  A .▷-a₁ = {!!}
-  A .u = {!!}
-  A .ku = {!!}
-  A .u₁ = {!!}
-  A .u-γ = {!!}
-  A .π = {!!}
-  A .kπ = {!!}
-  A .π₁ = {!!}
-  A .π-γ = {!!}
-  A .π-a = {!!}
-  A .π-a₁ = {!!}
-  A .π-b = {!!}
-  A .π-b₁ = {!!}
-  A .σ = {!!}
-  A .kσ = {!!}
-  A .σ₁ = {!!}
-  A .σ-γ = {!!}
-  A .σ-a = {!!}
-  A .σ-a₁ = {!!}
-  A .σ-b = {!!}
-  A .σ-b₁ = {!!}
-  A .σ▷ = {!!}
-  A .σπ = {!!}
-  ρ = rec₂ {!!} {!!} {!!}
-
-module Code2 where
-  M : I.CT → Set ℓI
-  M x = PropLift ?
-  open DispAlgebraWithMotive
-  open DispAlgebra
-  A : DispAlgebra ℓI
-  A .CT = M
-  A .[] x m pk pc = {!!}
-  A .k̂ = {!!}
-  A .ĉ = {!!}
-  A .t̂ = {!!}
-  A .kk̂ = {!!}
-  A .kĉ = {!!}
-  A .kt̂ = {!!}
-  A .ty₁ = {!!}
-  A .kty₁ = {!!}
-  A .∙ = {!!}
-  A .k∙ = {!!}
-  A .▷ = {!!}
-  A .k▷ = {!!}
-  A .▷-γ = {!!}
-  A .▷-a = {!!}
-  A .▷-a₁ = {!!}
-  A .u = {!!}
-  A .ku = {!!}
-  A .u₁ = {!!}
-  A .u-γ = {!!}
-  A .π = {!!}
-  A .kπ = {!!}
-  A .π₁ = {!!}
-  A .π-γ = {!!}
-  A .π-a = {!!}
-  A .π-a₁ = {!!}
-  A .π-b = {!!}
-  A .π-b₁ = {!!}
-  A .σ = {!!}
-  A .kσ = {!!}
-  A .σ₁ = {!!}
-  A .σ-γ = {!!}
-  A .σ-a = {!!}
-  A .σ-a₁ = {!!}
-  A .σ-b = {!!}
-  A .σ-b₁ = {!!}
-  A .σ▷ = {!!}
-  A .σπ = {!!}
-{-
-  v = elim₂ M A {!!} {!!}
--}
-
-k≢c : I.k̂ ≢ I.ĉ
-k≢c p = {!!}
-  where
-  M : I.CT → Set ℓI
-  M x = x ≡ I.k̂ → x ≡ I.ĉ → ⊥ˢ
-  open DispAlgebraWithMotive
-  open DispAlgebra
-  A : DispAlgebra ℓI
-  A .CT = M
-  A .[] x m pk pc = {!!}
-  A .k̂ = {!!}
-  A .ĉ = {!!}
-  A .t̂ = {!!}
-  A .kk̂ = {!!}
-  A .kĉ = {!!}
-  A .kt̂ = {!!}
-  A .ty₁ = {!!}
-  A .kty₁ = {!!}
-  A .∙ = {!!}
-  A .k∙ = {!!}
-  A .▷ = {!!}
-  A .k▷ = {!!}
-  A .▷-γ = {!!}
-  A .▷-a = {!!}
-  A .▷-a₁ = {!!}
-  A .u = {!!}
-  A .ku = {!!}
-  A .u₁ = {!!}
-  A .u-γ = {!!}
-  A .π = {!!}
-  A .kπ = {!!}
-  A .π₁ = {!!}
-  A .π-γ = {!!}
-  A .π-a = {!!}
-  A .π-a₁ = {!!}
-  A .π-b = {!!}
-  A .π-b₁ = {!!}
-  A .σ = {!!}
-  A .kσ = {!!}
-  A .σ₁ = {!!}
-  A .σ-γ = {!!}
-  A .σ-a = {!!}
-  A .σ-a₁ = {!!}
-  A .σ-b = {!!}
-  A .σ-b₁ = {!!}
-  A .σ▷ = {!!}
-  A .σπ = {!!}
-  v = elim₂ M A {!!} {!!}
--}
