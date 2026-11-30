@@ -10,7 +10,7 @@ module QIT.Examples.ConTy.MutualMutualWTEquiv
 import QIT.Examples.ConTy.MutualProjection as D
 import QIT.Examples.ConTy.MutualWeaklyTagged as W
 
-open import QIT.Examples.ConTy.MutualToMutualWT
+open import QIT.Examples.ConTy.MutualToMutualWT using (G₀; G₁; G)
 open import QIT.Examples.ConTy.MutualWTToMutual
 
 open import QIT.Prelude
@@ -26,7 +26,7 @@ open import QIT.Functor.Base
 open import QIT.Category.Base
 open import QIT.Functor.NatTrans 
 open import QIT.Functor.Properties
-open import QIT.PropLiftMonad
+-- open import QIT.PropLiftMonad
 open import QIT.Relation.Binary
 
 ε : ∀ {ℓA} (A : D.Algebra ℓA) → D.Hom (F₀ (G₀ A)) A
@@ -37,6 +37,7 @@ open import QIT.Relation.Binary
   ; ∙ᴿ = ≡.refl
   ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
   ; uᴿ = uᴿ
+  ; π∞ᴿ = π∞ᴿ
   ; πᴿ = λ γ a b a₁ b₁ →
       πᴿ γ a b a₁ b₁
         (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
@@ -103,6 +104,42 @@ open import QIT.Relation.Binary
   uᴿ : (γ : DFA.Con) → tyᴿ (DFA.u γ) ≡ DA.u (conᴿ γ)
   uᴿ γ = u₀ (conAtom γ) (conAtom-isCon γ)
 
+  π∞₀ : (γ : G.Atom) (X : Set) (b : X → G.Atom)
+    → (kγ : G.[ γ ]₀ ≡ G.ĉ)
+    → (kb : ∀ x → G.[ b x ]₀ ≡ G.t̂)
+    → (b₁ : ∀ x → G.ty₁₀ (b x) (kb x) ≡ γ)
+    → G.Ty₀ (G.π∞₀ γ X b kγ kb b₁)
+         (G.kπ∞₀ γ X b kγ kb b₁)
+       ≡ DA.π∞ (G.Con₀ γ kγ) X
+           (λ x → G.Ty₀ (b x) (kb x))
+           (λ x → G.Ty₀₁ γ (b x) kγ (kb x) (b₁ x))
+  π∞₀ γ X b kγ kb b₁ = refl
+
+  π∞-Ty : ∀ (γ : DFA.Con) (X : Set) (b : X → DFA.Ty)
+    → (b₁ : ∀ x → DFA.ty₁ (b x) ≡ γ)
+    → tyᴿ (DFA.π∞ γ X b b₁)
+       ≡ G.Ty₀ (G.π∞₀ (conAtom γ) X (λ x → tyAtom (b x))
+           (conAtom-isCon γ) (λ x → tyAtom-isTy (b x))
+            (λ x → G.getTy₁-kind (γ .fst) (b x .fst) (γ .snd)
+              (b x .snd) (cong fst (b₁ x))))
+           (G.kπ∞₀ (conAtom γ) X (λ x → tyAtom (b x))
+             (conAtom-isCon γ) (λ x → tyAtom-isTy (b x))
+            (λ x → G.getTy₁-kind (γ .fst) (b x .fst) (γ .snd)
+              (b x .snd) (cong fst (b₁ x))))
+  π∞-Ty γ X b b₁ = refl
+
+  π∞ᴿ : ∀ γ X (b : X → DFA.Ty)
+    → (b₁ : ∀ x → DFA.ty₁ (b x) ≡ γ)
+    → tyᴿ (DFA.π∞ γ X b b₁)
+    ≡ DA.π∞ (conᴿ γ) X (λ x → tyᴿ (b x))
+        (λ x → trans (ty₁ᴿ (b x)) (cong conᴿ (b₁ x)))
+  π∞ᴿ γ X b b₁ =
+    trans (π∞-Ty γ X b b₁)
+      (π∞₀ (conAtom γ) X (λ x → tyAtom (b x))
+        (conAtom-isCon γ) (λ x → tyAtom-isTy (b x))
+        (λ x → G.getTy₁-kind (γ .fst) (b x .fst) (γ .snd)
+          (b x .snd) (cong fst (b₁ x))))
+
   π₀ : (γ a b : G.Atom)
     → (kγ : G.[ γ ]₀ ≡ G.ĉ)
     → (ka : G.[ a ]₀ ≡ G.t̂)
@@ -130,7 +167,8 @@ open import QIT.Relation.Binary
        (conAtom-isCon (γ , kγ)) (tyAtom-isTy (a , ka))
        (G.getTy₁-kind γ a kγ ka (cong fst a₁))
        (tyAtom-isTy (b , kb))
-       (G.getTy₁-kind (G.▷ γ a) b (G.k▷ γ a kγ ka (cong fst a₁)) kb
+       (G.getTy₁-kind (G.▷ γ a) b
+         (G.▷-Data.k▷ (G.▷-data γ a kγ ka (cong fst a₁))) kb
          (cong fst b₁))
 
   σ₀ : (γ a b : G.Atom)
@@ -160,8 +198,9 @@ open import QIT.Relation.Binary
        (conAtom-isCon (γ , kγ)) (tyAtom-isTy (a , ka))
        (G.getTy₁-kind γ a kγ ka (cong fst a₁))
        (tyAtom-isTy (b , kb))
-       (G.getTy₁-kind (G.▷ γ a) b (G.k▷ γ a kγ ka (cong fst a₁)) kb
-         (cong fst b₁))
+        (G.getTy₁-kind (G.▷ γ a) b
+          (G.▷-Data.k▷ (G.▷-data γ a kγ ka (cong fst a₁))) kb
+          (cong fst b₁))
 
 ε-natural : ∀ {ℓA ℓB} {A : D.Algebra ℓA} {B : D.Algebra ℓB}
   → (f : D.Hom A B)
@@ -178,11 +217,11 @@ open import QIT.Relation.Binary
 
   con₀ : (γ : GA.Atom) (kγ : GA.[ γ ]₀ ≡ GA.ĉ)
     → f.conᴿ (GA.Con₀ γ kγ)
-    ≡ GB.Con₀ (Gf.θ₀ γ) (Gf.θ-kc γ kγ)
+    ≡ GB.Con₀ (Gf.θ₀ γ) (Gf.θ-kĉ γ kγ)
   con₀ γ kγ = GB.con-inj
     (≡.trans
       (≡.cong Gf.θ₀ (GA.con-Con₀ γ kγ))
-      (≡.sym (GB.con-Con₀ (Gf.θ₀ γ) (Gf.θ-kc γ kγ))))
+      (≡.sym (GB.con-Con₀ (Gf.θ₀ γ) (Gf.θ-kĉ γ kγ))))
 
   ty-Ty₀A : (a : GA.Atom) (ka : GA.[ a ]₀ ≡ GA.t̂)
     → GA.ty (GA.Ty₀ a ka) ≡ a
@@ -194,11 +233,11 @@ open import QIT.Relation.Binary
 
   ty₀ : (a : GA.Atom) (ka : GA.[ a ]₀ ≡ GA.t̂)
     → f.tyᴿ (GA.Ty₀ a ka)
-    ≡ GB.Ty₀ (Gf.θ₀ a) (Gf.θ-ka a ka)
+    ≡ GB.Ty₀ (Gf.θ₀ a) (Gf.θ-kt̂ a ka)
   ty₀ a ka = GB.ty-inj
     (≡.trans
       (≡.cong Gf.θ₀ (ty-Ty₀A a ka))
-      (≡.sym (ty-Ty₀B (Gf.θ₀ a) (Gf.θ-ka a ka))))
+      (≡.sym (ty-Ty₀B (Gf.θ₀ a) (Gf.θ-kt̂ a ka))))
 
   con≡ : ∀ γ → (f D.∘ ε A) .D.conᴿ γ
     ≡ (ε B D.∘ F₁ (G₁ f)) .D.conᴿ γ
@@ -600,6 +639,8 @@ module _ {ℓA}
     absurdBeta ¬c ¬t = mkBeta
         (λ kx → ⊥e (¬c (θ-con↓ kx) (θ-con-kind kx)))
         (λ kx → ⊥e (¬t (θ-ty↓ kx) (θ-ty-kind kx)))
+
+
 
     ▷≢t : ∀ γ a → I.[ I.▷ γ a ] ≡ I.t̂ → ⊥
     ▷≢t γ a p = G₀FI.cʰ≢tʰ (trans (sym kc) q)
