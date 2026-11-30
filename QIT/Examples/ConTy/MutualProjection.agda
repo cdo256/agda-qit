@@ -63,6 +63,8 @@ record Algebra ℓA : Set (lsuc ℓA) where
             (σ₁ γ a b a₁ b₁)
             (≡.trans c₁ (σ▷ γ a b a₁ b₁))
 
+
+
 open Algebra public
 
 LiftAlgebra : ∀ {ℓA} ℓB → Algebra ℓA → Algebra (ℓA ⊔ ℓB)
@@ -95,6 +97,8 @@ LiftAlgebra ℓB A = record
   }
   where
   module A = Algebra A
+
+
 
 record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB) where
   private
