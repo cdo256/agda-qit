@@ -93,6 +93,31 @@ record DispAlgebra ℓX : Set (lsuc (ℓI ⊔ ℓX)) where
       → subst CT (I.π-b₁ γ a b kπ) (ty₁ b bᴰ)
       ≡ ▷ γ a γᴰ aᴰ
 
+    π∞ : ∀ γ (X : Set) (b : X → I.CT)
+      → CT γ → (∀ x → CT (b x)) → CT (I.π∞ γ X b)
+    kπ∞ : ∀ γ (X : Set) (b : X → I.CT)
+      → (γᴰ : CT γ) → (bᴰ : ∀ x → CT (b x))
+      → (kγ : I.[ γ ] ≡ I.ĉ)
+      → (kb : ∀ x → I.[ b x ] ≡ I.t̂)
+      → (b₁ : ∀ x → I.ty₁ (b x) ≡ γ)
+      → subst CT (I.kπ∞ γ X b kγ kb b₁)
+          ([] (I.π∞ γ X b) (π∞ γ X b γᴰ bᴰ)) ≡ t̂
+    π∞₁ : ∀ γ (X : Set) (b : X → I.CT)
+      → (γᴰ : CT γ) → (bᴰ : ∀ x → CT (b x))
+      → (kπ∞ : I.[ I.π∞ γ X b ] ≡ I.t̂)
+      → subst CT (I.π∞₁ γ X b kπ∞)
+          (ty₁ (I.π∞ γ X b) (π∞ γ X b γᴰ bᴰ)) ≡ γᴰ
+    π∞-γ : ∀ γ (X : Set) (b : X → I.CT) (γᴰ : CT γ)
+      → (kπ∞ : I.[ I.π∞ γ X b ] ≡ I.t̂)
+      → subst CT (I.π∞-γ γ X b kπ∞) ([] γ γᴰ) ≡ ĉ
+    π∞-b : ∀ γ (X : Set) (b : X → I.CT) (bᴰ : ∀ x → CT (b x))
+      → (kπ∞ : I.[ I.π∞ γ X b ] ≡ I.t̂)
+      → (x : X) → subst CT (I.π∞-b γ X b kπ∞ x) ([] (b x) (bᴰ x)) ≡ t̂
+    π∞-b₁ : ∀ γ (X : Set) (b : X → I.CT)
+      → (γᴰ : CT γ) → (bᴰ : ∀ x → CT (b x))
+      → (kπ∞ : I.[ I.π∞ γ X b ] ≡ I.t̂)
+      → (x : X) → subst CT (I.π∞-b₁ γ X b kπ∞ x) (ty₁ (b x) (bᴰ x)) ≡ γᴰ
+
     σ : ∀ γ a b → CT γ → CT a → CT b → CT (I.σ γ a b)
     kσ : ∀ γ a b (γᴰ : CT γ) (aᴰ : CT a) (bᴰ : CT b)
       → (kγ : I.[ γ ] ≡ I.ĉ)
@@ -198,6 +223,26 @@ record DispAlgebra ℓX : Set (lsuc (ℓI ⊔ ℓX)) where
   ; π-b₁ = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) kπ →
       Σ≡ (I.π-b₁ γ a b (cb kπ))
         (D.π-b₁ γ a b γᴰ aᴰ bᴰ (cb kπ))
+  ; π∞ = λ (γ , γᴰ) X b →
+      (I.π∞ γ X (λ x → proj₁ (b x)) ,
+       D.π∞ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)))
+  ; kπ∞ = λ (γ , γᴰ) X b kγ kb b₁ →
+      Σ≡ (I.kπ∞ γ X (λ x → proj₁ (b x))
+            (cb kγ) (λ x → cb (kb x)) (λ x → cb (b₁ x)))
+        (D.kπ∞ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x))
+            (cb kγ) (λ x → cb (kb x)) (λ x → cb (b₁ x)))
+  ; π∞₁ = λ (γ , γᴰ) X b kπ∞ →
+      Σ≡ (I.π∞₁ γ X (λ x → proj₁ (b x)) (cb kπ∞))
+        (D.π∞₁ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)) (cb kπ∞))
+  ; π∞-γ = λ (γ , γᴰ) X b kπ∞ →
+      Σ≡ (I.π∞-γ γ X (λ x → proj₁ (b x)) (cb kπ∞))
+        (D.π∞-γ γ X (λ x → proj₁ (b x)) γᴰ (cb kπ∞))
+  ; π∞-b = λ (γ , γᴰ) X b kπ∞ x →
+      Σ≡ (I.π∞-b γ X (λ x → proj₁ (b x)) (cb kπ∞) x)
+        (D.π∞-b γ X (λ x → proj₁ (b x)) (λ x → proj₂ (b x)) (cb kπ∞) x)
+  ; π∞-b₁ = λ (γ , γᴰ) X b kπ∞ x →
+      Σ≡ (I.π∞-b₁ γ X (λ x → proj₁ (b x)) (cb kπ∞) x)
+        (D.π∞-b₁ γ X (λ x → proj₁ (b x)) γᴰ (λ x → proj₂ (b x)) (cb kπ∞) x)
   ; σ = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) →
       I.σ γ a b , D.σ γ a b γᴰ aᴰ bᴰ
   ; kσ = λ (γ , γᴰ) (a , aᴰ) (b , bᴰ) kγ ka a₁ kb b₁ →
@@ -247,6 +292,7 @@ projHom D = record
   ; ▷ = λ _ _ _ → ≡.refl
   ; u = λ _ _ → ≡.refl
   ; π = λ _ _ _ _ → ≡.refl
+  ; π∞ = λ _ _ _ _ → ≡.refl
   ; σ = λ _ _ _ _ → ≡.refl
   }
 
