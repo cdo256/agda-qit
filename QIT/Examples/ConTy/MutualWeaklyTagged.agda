@@ -152,6 +152,11 @@ record Algebra ℓX : Set (lsuc ℓX) where
       → π γ a (π (▷ γ a) b c)
       ≡ π γ (σ γ a b) c
 
+  data Observable (x : CT) : Prop ℓX where
+    conᵒ : [ x ] ≡ ĉ → Observable x
+    tyᵒ : [ x ] ≡ t̂ → Observable x
+
+
 record AlgebraWithMotive  (M : Set ℓA) : Set (lsuc ℓA) where
   field
     DA : Algebra ℓA
@@ -164,6 +169,7 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB)
   private
     module A = Algebra A
     module B = Algebra B
+    open ≡
   field
     θ : A.CT → B.CT
     [_] : ∀ (x : A.CT) → θ (A.[ x ]) ≡ B.[ θ x ]
@@ -173,20 +179,23 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB)
     ty₁ : ∀ x → θ (A.ty₁ x) ≡ B.ty₁ (θ x)
     ∙ : θ A.∙ ≡ B.∙
     ▷ : ∀ (γ : A.CT) (a : A.CT)
-      → (k▷ : A.[ A.▷ γ a ] ≡ A.ĉ)
+      → A.Observable (A.▷ γ a)
       → θ (A.▷ γ a) ≡ B.▷ (θ γ) (θ a)
     u : ∀ (γ : A.CT)
-      → (ku : A.[ A.u γ ] ≡ A.t̂)
+      → A.Observable (A.u γ)
       → θ (A.u γ) ≡ B.u (θ γ)
     π : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
-      → (kπ : A.[ A.π γ a b ] ≡ A.t̂)
+      → A.Observable (A.π γ a b)
       → θ (A.π γ a b) ≡ B.π (θ γ) (θ a) (θ b)
     π∞ : ∀ (γ : A.CT) (X : Set) (b : X → A.CT)
-      → (kπ∞ : A.[ A.π∞ γ X b ] ≡ A.t̂)
+      → A.Observable (A.π∞ γ X b)
       → θ (A.π∞ γ X b) ≡ B.π∞ (θ γ) X (λ x → θ (b x))
     σ : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
-      → (kσ : A.[ A.σ γ a b ] ≡ A.t̂)
+      → A.Observable (A.σ γ a b)
       → θ (A.σ γ a b) ≡ B.σ (θ γ) (θ a) (θ b)
+  obs : ∀ x → A.Observable x → B.Observable (θ x)
+  obs x (A.conᵒ p) = B.conᵒ (trans (sym [ x ]) (trans (cong θ p) ĉ))
+  obs x (A.tyᵒ p) = B.tyᵒ (trans (sym [ x ]) (trans (cong θ p) t̂))
 
 id : ∀ {ℓA} {A : Algebra ℓA} → Hom A A
 id = record
@@ -226,70 +235,15 @@ ty-tag {A = A} {B} h x kx =
   module B = Algebra B
   module h = Hom h
 
-▷-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
-  → (h : Hom A B) → ∀ γ a
-  → Algebra.[_] A (Algebra.▷ A γ a) ≡ Algebra.ĉ A
-  → Algebra.[_] B (Algebra.▷ B (Hom.θ h γ) (Hom.θ h a)) ≡ Algebra.ĉ B
-▷-tag {A = A} {B} h γ a k▷ =
-  substp (λ x → B.[ x ] ≡ B.ĉ) (h.▷ γ a k▷)
-    (≡.trans (≡.sym (h.[ A.▷ γ a ]))
-      (≡.trans (≡.cong h.θ k▷) h.ĉ))
-  where
-  module A = Algebra A
-  module B = Algebra B
-  module h = Hom h
+observable-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
+  → (h : Hom A B) → ∀ x → Algebra.Observable A x → Algebra.Observable B (Hom.θ h x)
+observable-tag h x (Algebra.conᵒ kx) = Algebra.conᵒ (con-tag h x kx)
+observable-tag h x (Algebra.tyᵒ kx) = Algebra.tyᵒ (ty-tag h x kx)
 
-u-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
-  → (h : Hom A B) → ∀ γ
-  → Algebra.[_] A (Algebra.u A γ) ≡ Algebra.t̂ A
-  → Algebra.[_] B (Algebra.u B (Hom.θ h γ)) ≡ Algebra.t̂ B
-u-tag {A = A} {B} h γ ku =
-  substp (λ x → B.[ x ] ≡ B.t̂) (h.u γ ku)
-    (≡.trans (≡.sym (h.[ A.u γ ]))
-      (≡.trans (≡.cong h.θ ku) h.t̂))
-  where
-  module A = Algebra A
-  module B = Algebra B
-  module h = Hom h
-
-π-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
-  → (h : Hom A B) → ∀ γ a b
-  → Algebra.[_] A (Algebra.π A γ a b) ≡ Algebra.t̂ A
-  → Algebra.[_] B (Algebra.π B (Hom.θ h γ) (Hom.θ h a) (Hom.θ h b)) ≡ Algebra.t̂ B
-π-tag {A = A} {B} h γ a b kπ =
-  substp (λ x → B.[ x ] ≡ B.t̂) (h.π γ a b kπ)
-    (≡.trans (≡.sym (h.[ A.π γ a b ]))
-      (≡.trans (≡.cong h.θ kπ) h.t̂))
-  where
-  module A = Algebra A
-  module B = Algebra B
-  module h = Hom h
-
-π∞-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
-  → (h : Hom A B) → ∀ γ X b
-  → Algebra.[_] A (Algebra.π∞ A γ X b) ≡ Algebra.t̂ A
-  → Algebra.[_] B (Algebra.π∞ B (Hom.θ h γ) X (λ x → Hom.θ h (b x))) ≡ Algebra.t̂ B
-π∞-tag {A = A} {B} h γ X b kπ∞ =
-  substp (λ x → B.[ x ] ≡ B.t̂) (h.π∞ γ X b kπ∞)
-    (≡.trans (≡.sym (h.[ A.π∞ γ X b ]))
-      (≡.trans (≡.cong h.θ kπ∞) h.t̂))
-  where
-  module A = Algebra A
-  module B = Algebra B
-  module h = Hom h
-
-σ-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
-  → (h : Hom A B) → ∀ γ a b
-  → Algebra.[_] A (Algebra.σ A γ a b) ≡ Algebra.t̂ A
-  → Algebra.[_] B (Algebra.σ B (Hom.θ h γ) (Hom.θ h a) (Hom.θ h b)) ≡ Algebra.t̂ B
-σ-tag {A = A} {B} h γ a b kσ =
-  substp (λ x → B.[ x ] ≡ B.t̂) (h.σ γ a b kσ)
-    (≡.trans (≡.sym (h.[ A.σ γ a b ]))
-      (≡.trans (≡.cong h.θ kσ) h.t̂))
-  where
-  module A = Algebra A
-  module B = Algebra B
-  module h = Hom h
+observable-subst : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
+  → (h : Hom A B) → ∀ x y
+  → Hom.θ h x ≡ y → Algebra.Observable A x → Algebra.Observable B y
+observable-subst {B = B} h x y p kx = substp (Algebra.Observable B) p (observable-tag h x kx)
 
 _∘_ : ∀ {ℓA ℓB ℓC} {A : Algebra ℓA} {B : Algebra ℓB} {C : Algebra ℓC} → Hom B C → Hom A B → Hom A C
 _∘_ {A = A} {B} {C} g f = record
@@ -300,22 +254,31 @@ _∘_ {A = A} {B} {C} g f = record
   ; t̂ = ≡.trans (≡.cong g.θ f.t̂) g.t̂
   ; ty₁ = λ x → ≡.trans (≡.cong g.θ (f.ty₁ x)) (g.ty₁ (f.θ x))
   ; ∙ = ≡.trans (≡.cong g.θ f.∙) g.∙
-  ; ▷ = λ x a k▷ →
-      ≡.trans (≡.cong g.θ (f.▷ x a k▷))
-        (g.▷ (f.θ x) (f.θ a) (▷-tag f x a k▷))
-  ; u = λ x ku →
-      ≡.trans (≡.cong g.θ (f.u x ku))
-        (g.u (f.θ x) (u-tag f x ku))
-  ; π = λ x a b kπ →
-      ≡.trans (≡.cong g.θ (f.π x a b kπ))
-        (g.π (f.θ x) (f.θ a) (f.θ b) (π-tag f x a b kπ))
-  ; π∞ = λ x X b kπ∞ →
-      ≡.trans (≡.cong g.θ (f.π∞ x X b kπ∞))
+  ; ▷ = λ x a kx →
+      ≡.trans (≡.cong g.θ (f.▷ x a kx))
+        (g.▷ (f.θ x) (f.θ a)
+          (observable-subst f (A.▷ x a) (B.▷ (f.θ x) (f.θ a))
+            (f.▷ x a kx) kx))
+  ; u = λ x kx →
+      ≡.trans (≡.cong g.θ (f.u x kx))
+        (g.u (f.θ x)
+          (observable-subst f (A.u x) (B.u (f.θ x)) (f.u x kx) kx))
+  ; π = λ x a b kx →
+      ≡.trans (≡.cong g.θ (f.π x a b kx))
+        (g.π (f.θ x) (f.θ a) (f.θ b)
+          (observable-subst f (A.π x a b)
+            (B.π (f.θ x) (f.θ a) (f.θ b)) (f.π x a b kx) kx))
+  ; π∞ = λ x X b kx →
+      ≡.trans (≡.cong g.θ (f.π∞ x X b kx))
         (g.π∞ (f.θ x) X (λ y → f.θ (b y))
-          (π∞-tag f x X b kπ∞))
-  ; σ = λ x a b kσ →
-      ≡.trans (≡.cong g.θ (f.σ x a b kσ))
-        (g.σ (f.θ x) (f.θ a) (f.θ b) (σ-tag f x a b kσ))
+          (observable-subst f (A.π∞ x X b)
+            (B.π∞ (f.θ x) X (λ y → f.θ (b y)))
+            (f.π∞ x X b kx) kx))
+  ; σ = λ x a b kx →
+      ≡.trans (≡.cong g.θ (f.σ x a b kx))
+        (g.σ (f.θ x) (f.θ a) (f.θ b)
+          (observable-subst f (A.σ x a b)
+            (B.σ (f.θ x) (f.θ a) (f.θ b)) (f.σ x a b kx) kx))
   }
   where
   module A = Algebra A

@@ -926,6 +926,90 @@ module G₀ {ℓA} (da : M.Algebra ℓA) where
     l↓ : [ π∞ γʰ X bʰ ] ↓
     l↓ = ∧i tt* , π∞↓
 
+  ▷-observable : ∀ γ a
+    → ([ ▷ γ a ] ≡ cʰ ∨ [ ▷ γ a ] ≡ tʰ)
+    → [ ▷ γ a ] ≡ cʰ
+  ▷-observable γ a (∨i₁ k▷) = k▷
+  ▷-observable γ a (∨i₂ k▷) = ⊥e (cʰ≢tʰ (trans (sym kc) k▷))
+    where
+    d : ▷ γ a ↓
+    d = []⁻ (▷ γ a) (transp↓⁻ k▷ tt*)
+    kc : [ ▷ γ a ] ≡ cʰ
+    kc = mk≡↓ (∧i tt* , d) tt*
+      (k▷₀ (γ ! d .∧e₁)
+        (a ! d .∧e₂ .∧e₁)
+        (d .∧e₂ .∧e₂ .∧e₁)
+        (d .∧e₂ .∧e₂ .∧e₂ .∧e₁)
+         (d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁))
+
+  u-observable : ∀ γ
+    → ([ u γ ] ≡ cʰ ∨ [ u γ ] ≡ tʰ)
+    → [ u γ ] ≡ tʰ
+  u-observable γ (∨i₂ ku) = ku
+  u-observable γ (∨i₁ ku) = ⊥e (cʰ≢tʰ (trans (sym ku) kt))
+    where
+    d : u γ ↓
+    d = []⁻ (u γ) (transp↓⁻ ku tt*)
+    kt : [ u γ ] ≡ tʰ
+    kt = mk≡↓ (∧i tt* , d) tt* (ku₀ (γ ! d .∧e₁) (d .∧e₂ .∧e₁))
+
+  π-observable : ∀ γ a b
+    → ([ π γ a b ] ≡ cʰ ∨ [ π γ a b ] ≡ tʰ)
+    → [ π γ a b ] ≡ tʰ
+  π-observable γ a b (∨i₂ kπ) = kπ
+  π-observable γ a b (∨i₁ kπ) = ⊥e (cʰ≢tʰ (trans (sym kπ) kt))
+    where
+    d : π γ a b ↓
+    d = []⁻ (π γ a b) (transp↓⁻ kπ tt*)
+    γ! = γ ! d .∧e₁
+    a! = a ! d .∧e₂ .∧e₁
+    b! = b ! d .∧e₂ .∧e₂ .∧e₁
+    kγ! = d .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ka! = d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    ka₁! = d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    kb! = d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    kb₁! = d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁
+    kt : [ π γ a b ] ≡ tʰ
+    kt = mk≡↓ (∧i tt* , d) tt* (kπ₀ γ! a! b! kγ! ka! ka₁! kb! kb₁!)
+
+  π∞-observable : ∀ γ X (b : X → CT)
+    → ([ π∞ γ X b ] ≡ cʰ ∨ [ π∞ γ X b ] ≡ tʰ)
+    → [ π∞ γ X b ] ≡ tʰ
+  π∞-observable γ X b (∨i₂ kπ∞) = kπ∞
+  π∞-observable γ X b (∨i₁ kπ∞) = ⊥e (cʰ≢tʰ (trans (sym kπ∞) kt))
+    where
+    d : π∞ γ X b ↓
+    d = []⁻ (π∞ γ X b) (transp↓⁻ kπ∞ tt*)
+    γ! = γ ! d .∧e₁
+    b! : X → Atom
+    b! x = b x ! (d .∧e₂ .∧e₁) x
+    kγ! = d .∧e₂ .∧e₂ .∧e₁
+    kb! : ∀ x → [ b! x ]₀ ≡ t̂
+    kb! x = (d .∧e₂ .∧e₂ .∧e₂ .∧e₁) x
+    kb₁! : ∀ x → ty₁₀ (b! x) (kb! x) ≡ γ!
+    kb₁! x = (d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁) x
+    kt : [ π∞ γ X b ] ≡ tʰ
+    kt = mk≡↓ (∧i tt* , d) tt* (kπ∞₀ γ! X b! kγ! kb! kb₁!)
+
+  σ-observable : ∀ γ a b
+    → ([ σ γ a b ] ≡ cʰ ∨ [ σ γ a b ] ≡ tʰ)
+    → [ σ γ a b ] ≡ tʰ
+  σ-observable γ a b (∨i₂ kσ) = kσ
+  σ-observable γ a b (∨i₁ kσ) = ⊥e (cʰ≢tʰ (trans (sym kσ) kt))
+    where
+    d : σ γ a b ↓
+    d = []⁻ (σ γ a b) (transp↓⁻ kσ tt*)
+    kt : [ σ γ a b ] ≡ tʰ
+    kt = mk≡↓ (∧i tt* , d) tt* (kσ₀
+      (γ ! d .∧e₁)
+      (a ! d .∧e₂ .∧e₁)
+      (b ! d .∧e₂ .∧e₂ .∧e₁)
+      (d .∧e₂ .∧e₂ .∧e₂ .∧e₁)
+      (d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁)
+      (d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁)
+      (d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁)
+      (d .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₂ .∧e₁))
+
   record σ-Data (γ a b : CT) : Prop (lsuc ℓA) where
     field
       σ↓ : σ γ a b ↓
@@ -1340,10 +1424,36 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
   ∙ : θ GA.∙ ≡ GB.∙
   ∙ = mk≡↓ (∧i tt* , tt*) tt* (≡.cong GB.con f.∙ᴿ)
 
+  ▷-obs : (γ a : GA.CT) → W.Algebra.Observable (G₀ A) (GA.▷ γ a)
+    → GA.[ GA.▷ γ a ] ≡ GA.cʰ
+  ▷-obs γ a (W.Algebra.conᵒ k) = k
+  ▷-obs γ a (W.Algebra.tyᵒ k) = GA.▷-observable γ a (∨i₂ k)
+
+  u-obs : (γ : GA.CT) → W.Algebra.Observable (G₀ A) (GA.u γ)
+    → GA.[ GA.u γ ] ≡ GA.tʰ
+  u-obs γ (W.Algebra.conᵒ k) = GA.u-observable γ (∨i₁ k)
+  u-obs γ (W.Algebra.tyᵒ k) = k
+
+  π-obs : (γ a b : GA.CT) → W.Algebra.Observable (G₀ A) (GA.π γ a b)
+    → GA.[ GA.π γ a b ] ≡ GA.tʰ
+  π-obs γ a b (W.Algebra.conᵒ k) = GA.π-observable γ a b (∨i₁ k)
+  π-obs γ a b (W.Algebra.tyᵒ k) = k
+
+  σ-obs : (γ a b : GA.CT) → W.Algebra.Observable (G₀ A) (GA.σ γ a b)
+    → GA.[ GA.σ γ a b ] ≡ GA.tʰ
+  σ-obs γ a b (W.Algebra.conᵒ k) = GA.σ-observable γ a b (∨i₁ k)
+  σ-obs γ a b (W.Algebra.tyᵒ k) = k
+
+  π∞-obs : (γ : GA.CT) (X : Set) (b : X → GA.CT)
+    → W.Algebra.Observable (G₀ A) (GA.π∞ γ X b)
+    → GA.[ GA.π∞ γ X b ] ≡ GA.tʰ
+  π∞-obs γ X b (W.Algebra.conᵒ k) = GA.π∞-observable γ X b (∨i₁ k)
+  π∞-obs γ X b (W.Algebra.tyᵒ k) = k
+
   ▷ : ∀ (γ : GA.CT) (a : GA.CT)
-    → (k▷ : GA.[ GA.▷ γ a ] ≡ GA.cʰ)
+    → W.Algebra.Observable (G₀ A) (GA.▷ γ a)
     → θ (GA.▷ γ a) ≡ GB.▷ (θ γ) (θ a)
-  ▷ γʰ aʰ k▷ =
+  ▷ γʰ aʰ observable =
     θ (GA.▷ γʰ aʰ)
       ≡⟨ cong θ (cong₂ GA.▷ γ≡return a≡return) ⟩
     θ (GA.▷ (return γ!) (return a!))
@@ -1361,6 +1471,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.▷ (θ γʰ) (θ aʰ) ∎
     where
     open ≡-Reasoning
+    k▷ = ▷-obs γʰ aʰ observable
     d = GA.▷-view γʰ aʰ k▷
     γ! : GA.Atom
     γ! = GA.▷-Data.γ! d
@@ -1382,9 +1493,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     θa≡return = trans (cong θ a≡return) (map-beta θ₀ a!)
 
   u : ∀ (γ : GA.CT)
-    → (ku : GA.[ GA.u γ ] ≡ GA.tʰ)
+    → W.Algebra.Observable (G₀ A) (GA.u γ)
     → θ (GA.u γ) ≡ GB.u (θ γ)
-  u γʰ ku =
+  u γʰ observable =
     θ (GA.u γʰ)
       ≡⟨ cong (λ γ → θ (GA.u γ)) γ≡return ⟩
     θ (GA.u (return γ!))
@@ -1400,6 +1511,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.u (θ γʰ) ∎
     where
     open ≡-Reasoning
+    ku = u-obs γʰ observable
     d = GA.u-view γʰ ku
     γ! : GA.Atom
     γ! = GA.u-Data.γ! d
@@ -1411,9 +1523,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
 
   π : ∀ (γ : GA.CT) (a : GA.CT) (b : GA.CT)
-    → (kπ : GA.[ GA.π γ a b ] ≡ GA.tʰ)
+    → W.Algebra.Observable (G₀ A) (GA.π γ a b)
     → θ (GA.π γ a b) ≡ GB.π (θ γ) (θ a) (θ b)
-  π γʰ aʰ bʰ kπ =
+  π γʰ aʰ bʰ observable =
     θ (GA.π γʰ aʰ bʰ)
       ≡⟨ cong θ (cong₃ GA.π γ≡return a≡return b≡return) ⟩
     θ (GA.π (return γ!) (return a!) (return b!))
@@ -1433,6 +1545,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.π (θ γʰ) (θ aʰ) (θ bʰ) ∎
     where
     open ≡-Reasoning
+    kπ = π-obs γʰ aʰ bʰ observable
     d = GA.π-view γʰ aʰ bʰ kπ
     kγ = GA.π-Data.kγ d
     ka = GA.π-Data.ka d
@@ -1470,9 +1583,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     θb≡return = trans (cong θ b≡return) (map-beta θ₀ b!)
 
   π∞ : ∀ (γ : GA.CT) (X : Set) (b : X → GA.CT)
-    → (kπ∞ : GA.[ GA.π∞ γ X b ] ≡ GA.tʰ)
+    → W.Algebra.Observable (G₀ A) (GA.π∞ γ X b)
     → θ (GA.π∞ γ X b) ≡ GB.π∞ (θ γ) X (λ x → θ (b x))
-  π∞ γʰ X bʰ kπ∞ =
+  π∞ γʰ X bʰ observable =
     θ (GA.π∞ γʰ X bʰ)
       ≡⟨ cong (λ γ → θ (GA.π∞ γ X bʰ)) γ≡return ⟩
     θ (GA.π∞ (return γ!) X bʰ)
@@ -1496,6 +1609,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.π∞ (θ γʰ) X (λ x → θ (bʰ x)) ∎
     where
     open ≡-Reasoning
+    kπ∞ = π∞-obs γʰ X bʰ observable
     d = GA.π∞-view γʰ X bʰ kπ∞
     γ! : GA.Atom
     γ! = GA.π∞-Data.γ! d
@@ -1519,9 +1633,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
         (map-beta θ₀ (b! x))
 
   σ : ∀ (γ : GA.CT) (a : GA.CT) (b : GA.CT)
-    → (kσ : GA.[ GA.σ γ a b ] ≡ GA.tʰ)
+    → W.Algebra.Observable (G₀ A) (GA.σ γ a b)
     → θ (GA.σ γ a b) ≡ GB.σ (θ γ) (θ a) (θ b)
-  σ γʰ aʰ bʰ kσ =
+  σ γʰ aʰ bʰ observable =
     θ (GA.σ γʰ aʰ bʰ)
       ≡⟨ cong θ (cong₃ GA.σ γ≡return a≡return b≡return) ⟩
     θ (GA.σ (return γ!) (return a!) (return b!))
@@ -1541,6 +1655,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.σ (θ γʰ) (θ aʰ) (θ bʰ) ∎
     where
     open ≡-Reasoning
+    kσ = σ-obs γʰ aʰ bʰ observable
     d = GA.σ-view γʰ aʰ bʰ kσ
     kγ = GA.σ-Data.kγ d
     ka = GA.σ-Data.ka d
