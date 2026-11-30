@@ -98,7 +98,7 @@ F₀ {ℓA} wa = da
           a₁ (π₁ (▷ γ a a₁) b c b₁ c₁)
     ≡ π γ (σ γ a b a₁ b₁) c
           (σ₁ γ a b a₁ b₁)
-          (≡.trans c₁ (σ▷ γ a b a₁ b₁))
+          (trans c₁ (σ▷ γ a b a₁ b₁))
   σπ (γ , kγ) (a , ka) (b , kb) (c , kc) a₁ b₁ c₁ =
     ΣP≡ _ _ (WA.σπ γ a b c kγ ka (cong fst a₁) kb (cong fst b₁) kc (cong fst c₁))
 
@@ -128,103 +128,97 @@ F₁ {A = A} {B} f = record
   ; tyᴿ = tyᴿ
   ; ty₁ᴿ = ty₁ᴿ
   ; ∙ᴿ = ∙ᴿ
-  ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+  ; ▷ᴿ = ▷ᴿ
   ; uᴿ = uᴿ
-  ; π∞ᴿ = λ γ X b b₁ → π∞ᴿ γ X b b₁
-  ; πᴿ = λ γ a b a₁ b₁ →
-      πᴿ γ a b a₁ b₁
-        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-        (≡.trans (ty₁ᴿ b)
-          (≡.trans (≡.cong conᴿ b₁) (▷ᴿ γ a a₁
-            (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
-  ; σᴿ = λ γ a b a₁ b₁ →
-      σᴿ γ a b a₁ b₁
-        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-        (≡.trans (ty₁ᴿ b)
-          (≡.trans (≡.cong conᴿ b₁) (▷ᴿ γ a a₁
-            (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))))) }
+  ; πᴿ = πᴿ
+  ; π∞ᴿ = π∞ᴿ
+  ; σᴿ = σᴿ
+  }
   module F₁ where
+  open ≡
   module A = W.Algebra A
   module B = W.Algebra B 
   module f = W.Hom f
 
   conᴿ : F₀.Con A → F₀.Con B
   conᴿ (γ , kγ) =
-    f.θ γ , ≡.trans (≡.sym (f.[_] γ)) (≡.trans (≡.cong f.θ kγ) f.ĉ)
+    f.θ γ , trans (sym (f.[_] γ)) (trans (cong f.θ kγ) f.ĉ)
 
   tyᴿ : F₀.Ty A → F₀.Ty B
   tyᴿ (a , ka) =
-    f.θ a , ≡.trans (≡.sym (f.[_] a)) (≡.trans (≡.cong f.θ ka) f.t̂)
+    f.θ a , trans (sym (f.[_] a)) (trans (cong f.θ ka) f.t̂)
 
   ty₁ᴿ : ∀ a → F₀.ty₁ B (tyᴿ a) ≡ conᴿ (F₀.ty₁ A a)
-  ty₁ᴿ (a , ka) = ΣP≡ _ _ (≡.sym (f.ty₁ a))
+  ty₁ᴿ (a , ka) = ΣP≡ _ _ (sym (f.ty₁ a))
+
+  fty : ∀ γ a → (a₁ : F₀.ty₁ A a ≡ γ) → F₀.ty₁ B (tyᴿ a) ≡ conᴿ γ
+  fty γ a a₁ = trans (ty₁ᴿ a) (cong conᴿ a₁)
 
   ∙ᴿ : conᴿ (F₀.∙ A) ≡ F₀.∙ B
   ∙ᴿ = ΣP≡ _ _ f.∙
 
   ▷ᴿ : ∀ γ a
     → (a₁ : F₀.ty₁ A a ≡ γ)
-    → (a₁' : F₀.ty₁ B (tyᴿ a) ≡ conᴿ γ)
-    → conᴿ (F₀.▷ A γ a a₁) ≡ F₀.▷ B (conᴿ γ) (tyᴿ a) a₁'
-  ▷ᴿ (γ , kγ) (a , ka) a₁ a₁' =
-    ΣP≡ _ _ (f.▷ γ a (∨i₁ (A.k▷ γ a kγ ka (≡.cong fst a₁))))
+    → conᴿ (F₀.▷ A γ a a₁) ≡ F₀.▷ B (conᴿ γ) (tyᴿ a) (fty γ a a₁)
+  ▷ᴿ (γ , kγ) (a , ka) a₁ =
+    ΣP≡ _ _ (f.▷ γ a kγ ka (cong fst a₁))
 
   uᴿ : (γ : F₀.Con A) → tyᴿ (F₀.u A γ) ≡ F₀.u B (conᴿ γ)
-  uᴿ (γ , kγ) = ΣP≡ _ _ (f.u γ (∨i₂ (A.ku γ kγ)))
+  uᴿ (γ , kγ) = ΣP≡ _ _ (f.u γ kγ)
 
   πᴿ : ∀ γ a b
     → (a₁ : F₀.ty₁ A a ≡ γ)
     → (b₁ : F₀.ty₁ A b ≡ F₀.▷ A γ a a₁)
-    → (a₁' : F₀.ty₁ B (tyᴿ a) ≡ conᴿ γ)
-    → (b₁' : F₀.ty₁ B (tyᴿ b) ≡ F₀.▷ B (conᴿ γ) (tyᴿ a) a₁')
     → tyᴿ (F₀.π A γ a b a₁ b₁)
-    ≡ F₀.π B (conᴿ γ) (tyᴿ a) (tyᴿ b) a₁' b₁'
-  πᴿ (γ , kγ) (a , ka) (b , kb) a₁ b₁ a₁' b₁' =
-    ΣP≡ _ _
-      (f.π γ a b (∨i₂ (A.kπ γ a b kγ ka (≡.cong fst a₁) kb (≡.cong fst b₁))))
+    ≡ F₀.π B (conᴿ γ) (tyᴿ a) (tyᴿ b)
+             (fty γ a a₁)
+             (trans (fty (F₀.▷ A γ a a₁) b b₁)
+                         (▷ᴿ γ a a₁))
+  πᴿ (γ , kγ) (a , ka) (b , kb) a₁ b₁ =
+    ΣP≡ _ _ (f.π γ a b kγ ka (cong fst a₁) kb (cong fst b₁))
 
   π∞ᴿ : ∀ γ X (b : X → F₀.Ty A)
     → (b₁ : ∀ x → F₀.ty₁ A (b x) ≡ γ)
     → tyᴿ (F₀.π∞ A γ X b b₁)
     ≡ F₀.π∞ B (conᴿ γ) X (λ x → tyᴿ (b x))
-      (λ x → ≡.trans (ty₁ᴿ (b x)) (≡.cong conᴿ (b₁ x)))
+      (λ x → trans (ty₁ᴿ (b x)) (cong conᴿ (b₁ x)))
   π∞ᴿ (γ , kγ) X b b₁ =
     ΣP≡ _ _
       (f.π∞ γ X (λ x → b x .fst)
-        (∨i₂ (A.kπ∞ γ X (λ x → b x .fst) kγ
-          (λ x → b x .snd) (λ x → ≡.cong fst (b₁ x)))))
+        kγ (λ x → b x .snd) λ x → cong fst (b₁ x))
 
   σᴿ : ∀ γ a b
     → (a₁ : F₀.ty₁ A a ≡ γ)
     → (b₁ : F₀.ty₁ A b ≡ F₀.▷ A γ a a₁)
-    → (a₁' : F₀.ty₁ B (tyᴿ a) ≡ conᴿ γ)
-    → (b₁' : F₀.ty₁ B (tyᴿ b) ≡ F₀.▷ B (conᴿ γ) (tyᴿ a) a₁')
     → tyᴿ (F₀.σ A γ a b a₁ b₁)
-    ≡ F₀.σ B (conᴿ γ) (tyᴿ a) (tyᴿ b) a₁' b₁'
-  σᴿ (γ , kγ) (a , ka) (b , kb) a₁ b₁ a₁' b₁' =
-    ΣP≡ _ _
-      (f.σ γ a b (∨i₂ (A.kσ γ a b kγ ka (≡.cong fst a₁) kb (≡.cong fst b₁))))
+    ≡ F₀.σ B (conᴿ γ) (tyᴿ a) (tyᴿ b)
+           (fty γ a a₁)
+           (trans (fty (F₀.▷ A γ a a₁) b b₁) (▷ᴿ γ a a₁))
+  σᴿ (γ , kγ) (a , ka) (b , kb) a₁ b₁ =
+    ΣP≡ _ _ (f.σ γ a b kγ ka (cong fst a₁) kb (cong fst b₁))
 
 F : ∀ ℓA → Functor (W.Cat ℓA) (M.Cat ℓA) 
 F ℓA = record
   { ob = F₀
   ; hom = F₁
-  ; id = λ {A} → id {A}
+  ; id = id
   ; comp = comp
   ; resp = resp }
   where
+  open ≡
   id : ∀ {A : W.Algebra ℓA} → F₁ (W.id {ℓA} {A}) M.≈ M.id
-  id = M.mk≈ (λ _ → ≡.refl) (λ _ → ≡.refl)
+  id = M.mk≈ (λ _ → refl) (λ _ → refl)
 
   comp : ∀ {A₁ A₂ A₃ : W.Algebra ℓA}
        → (f : W.Hom A₁ A₂) (g : W.Hom A₂ A₃)  → F₁ (g W.∘ f) M.≈ (F₁ g M.∘ F₁ f)
-  comp f g = M.mk≈ (λ _ → ≡.refl) (λ _ → ≡.refl)
+  comp f g = M.mk≈ (λ _ → refl) (λ _ → refl)
 
   resp : ∀ {A B : W.Algebra ℓA} {f g : W.Hom A B}
        → f W.≈ g → F₁ f M.≈ F₁ g
   resp {A} {B} {f} {g} p = M.mk≈ q r
     where
-    open ≡.≡-Reasoning
+    open ≡
+    open ≡-Reasoning
     module A = W.Algebra A
     module B = W.Algebra B
     module f = W.Hom f
