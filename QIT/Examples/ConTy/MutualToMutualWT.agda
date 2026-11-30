@@ -1341,11 +1341,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
   ∙ = mk≡↓ (∧i tt* , tt*) tt* (≡.cong GB.con f.∙ᴿ)
 
   ▷ : ∀ (γ : GA.CT) (a : GA.CT)
-    → (kγ : GA.[ γ ] ≡ GA.cʰ)
-    → (ka : GA.[ a ] ≡ GA.tʰ)
-    → (ka₁ : GA.ty₁ a ≡ γ)
+    → (k▷ : GA.[ GA.▷ γ a ] ≡ GA.cʰ)
     → θ (GA.▷ γ a) ≡ GB.▷ (θ γ) (θ a)
-  ▷ γʰ aʰ kγ ka ka₁ =
+  ▷ γʰ aʰ k▷ =
     θ (GA.▷ γʰ aʰ)
       ≡⟨ cong θ (cong₂ GA.▷ γ≡return a≡return) ⟩
     θ (GA.▷ (return γ!) (return a!))
@@ -1363,7 +1361,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.▷ (θ γʰ) (θ aʰ) ∎
     where
     open ≡-Reasoning
-    d = GA.▷-data γʰ aʰ kγ ka ka₁
+    d = GA.▷-view γʰ aʰ k▷
     γ! : GA.Atom
     γ! = GA.▷-Data.γ! d
     a! : GA.Atom
@@ -1384,9 +1382,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     θa≡return = trans (cong θ a≡return) (map-beta θ₀ a!)
 
   u : ∀ (γ : GA.CT)
-    → (kγ : GA.[ γ ] ≡ GA.cʰ)
+    → (ku : GA.[ GA.u γ ] ≡ GA.tʰ)
     → θ (GA.u γ) ≡ GB.u (θ γ)
-  u γʰ kγ =
+  u γʰ ku =
     θ (GA.u γʰ)
       ≡⟨ cong (λ γ → θ (GA.u γ)) γ≡return ⟩
     θ (GA.u (return γ!))
@@ -1402,7 +1400,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.u (θ γʰ) ∎
     where
     open ≡-Reasoning
-    d = GA.u-data γʰ kγ
+    d = GA.u-view γʰ ku
     γ! : GA.Atom
     γ! = GA.u-Data.γ! d
     kγ! : GA.[ γ! ]₀ ≡ GA.ĉ
@@ -1413,13 +1411,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
 
   π : ∀ (γ : GA.CT) (a : GA.CT) (b : GA.CT)
-    → (kγ : GA.[ γ ] ≡ GA.cʰ)
-    → (ka : GA.[ a ] ≡ GA.tʰ)
-    → (ka₁ : GA.ty₁ a ≡ γ)
-    → (kb : GA.[ b ] ≡ GA.tʰ)
-    → (kb₁ : GA.ty₁ b ≡ GA.▷ γ a)
+    → (kπ : GA.[ GA.π γ a b ] ≡ GA.tʰ)
     → θ (GA.π γ a b) ≡ GB.π (θ γ) (θ a) (θ b)
-  π γʰ aʰ bʰ kγ ka ka₁ kb kb₁ =
+  π γʰ aʰ bʰ kπ =
     θ (GA.π γʰ aʰ bʰ)
       ≡⟨ cong θ (cong₃ GA.π γ≡return a≡return b≡return) ⟩
     θ (GA.π (return γ!) (return a!) (return b!))
@@ -1439,7 +1433,12 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.π (θ γʰ) (θ aʰ) (θ bʰ) ∎
     where
     open ≡-Reasoning
-    d = GA.π-data γʰ aʰ bʰ kγ ka ka₁ kb kb₁
+    d = GA.π-view γʰ aʰ bʰ kπ
+    kγ = GA.π-Data.kγ d
+    ka = GA.π-Data.ka d
+    ka₁ = GA.π-Data.ka₁ d
+    kb = GA.π-Data.kb d
+    kb₁ = GA.π-Data.kb₁ d
     γ! : GA.Atom
     γ! = GA.π-Data.γ! d
     a! : GA.Atom
@@ -1471,11 +1470,9 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     θb≡return = trans (cong θ b≡return) (map-beta θ₀ b!)
 
   π∞ : ∀ (γ : GA.CT) (X : Set) (b : X → GA.CT)
-    → (kγ : GA.[ γ ] ≡ GA.cʰ)
-    → (kb : ∀ x → GA.[ b x ] ≡ GA.tʰ)
-    → (kb₁ : ∀ x → GA.ty₁ (b x) ≡ γ)
+    → (kπ∞ : GA.[ GA.π∞ γ X b ] ≡ GA.tʰ)
     → θ (GA.π∞ γ X b) ≡ GB.π∞ (θ γ) X (λ x → θ (b x))
-  π∞ γʰ X bʰ kγ kb kb₁ =
+  π∞ γʰ X bʰ kπ∞ =
     θ (GA.π∞ γʰ X bʰ)
       ≡⟨ cong (λ γ → θ (GA.π∞ γ X bʰ)) γ≡return ⟩
     θ (GA.π∞ (return γ!) X bʰ)
@@ -1499,7 +1496,7 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.π∞ (θ γʰ) X (λ x → θ (bʰ x)) ∎
     where
     open ≡-Reasoning
-    d = GA.π∞-view γʰ X bʰ (GA.kπ∞ γʰ X bʰ kγ kb kb₁)
+    d = GA.π∞-view γʰ X bʰ kπ∞
     γ! : GA.Atom
     γ! = GA.π∞-Data.γ! d
     b! : X → GA.Atom
@@ -1518,17 +1515,13 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     θγ≡return = trans (cong θ γ≡return) (map-beta θ₀ γ!)
     θb≡return : (λ x → θ (bʰ x)) ≡ (λ x → return (θ₀ (b! x)))
     θb≡return = funExt λ x →
-      trans (cong θ (x↓→return (bʰ x) (GA.ty↓ (bʰ x) (kb x))))
+      trans (cong θ (x↓→return (bʰ x) (GA.π∞-Data.b↓ d x)))
         (map-beta θ₀ (b! x))
 
   σ : ∀ (γ : GA.CT) (a : GA.CT) (b : GA.CT)
-    → (kγ : GA.[ γ ] ≡ GA.cʰ)
-    → (ka : GA.[ a ] ≡ GA.tʰ)
-    → (ka₁ : GA.ty₁ a ≡ γ)
-    → (kb : GA.[ b ] ≡ GA.tʰ)
-    → (kb₁ : GA.ty₁ b ≡ GA.▷ γ a)
+    → (kσ : GA.[ GA.σ γ a b ] ≡ GA.tʰ)
     → θ (GA.σ γ a b) ≡ GB.σ (θ γ) (θ a) (θ b)
-  σ γʰ aʰ bʰ kγ ka ka₁ kb kb₁ =
+  σ γʰ aʰ bʰ kσ =
     θ (GA.σ γʰ aʰ bʰ)
       ≡⟨ cong θ (cong₃ GA.σ γ≡return a≡return b≡return) ⟩
     θ (GA.σ (return γ!) (return a!) (return b!))
@@ -1548,7 +1541,12 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
     GB.σ (θ γʰ) (θ aʰ) (θ bʰ) ∎
     where
     open ≡-Reasoning
-    d = GA.σ-data γʰ aʰ bʰ kγ ka ka₁ kb kb₁
+    d = GA.σ-view γʰ aʰ bʰ kσ
+    kγ = GA.σ-Data.kγ d
+    ka = GA.σ-Data.ka d
+    ka₁ = GA.σ-Data.ka₁ d
+    kb = GA.σ-Data.kb d
+    kb₁ = GA.σ-Data.kb₁ d
     γ! : GA.Atom
     γ! = GA.σ-Data.γ! d
     a! : GA.Atom

@@ -173,31 +173,19 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB)
     ty₁ : ∀ x → θ (A.ty₁ x) ≡ B.ty₁ (θ x)
     ∙ : θ A.∙ ≡ B.∙
     ▷ : ∀ (γ : A.CT) (a : A.CT)
-      → (kγ : A.[ γ ] ≡ A.ĉ)
-      → (ka : A.[ a ] ≡ A.t̂)
-      → (a₁ : A.ty₁ a ≡ γ)
+      → (k▷ : A.[ A.▷ γ a ] ≡ A.ĉ)
       → θ (A.▷ γ a) ≡ B.▷ (θ γ) (θ a)
     u : ∀ (γ : A.CT)
-      → (kγ : A.[ γ ] ≡ A.ĉ)
+      → (ku : A.[ A.u γ ] ≡ A.t̂)
       → θ (A.u γ) ≡ B.u (θ γ)
     π : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
-      → (kγ : A.[ γ ] ≡ A.ĉ)
-      → (ka : A.[ a ] ≡ A.t̂)
-      → (a₁ : A.ty₁ a ≡ γ)
-      → (kb : A.[ b ] ≡ A.t̂)
-      → (b₁ : A.ty₁ b ≡ A.▷ γ a)
+      → (kπ : A.[ A.π γ a b ] ≡ A.t̂)
       → θ (A.π γ a b) ≡ B.π (θ γ) (θ a) (θ b)
     π∞ : ∀ (γ : A.CT) (X : Set) (b : X → A.CT)
-      → (kγ : A.[ γ ] ≡ A.ĉ)
-      → (kb : ∀ x → A.[ b x ] ≡ A.t̂)
-      → (b₁ : ∀ x → A.ty₁ (b x) ≡ γ)
+      → (kπ∞ : A.[ A.π∞ γ X b ] ≡ A.t̂)
       → θ (A.π∞ γ X b) ≡ B.π∞ (θ γ) X (λ x → θ (b x))
     σ : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
-      → (kγ : A.[ γ ] ≡ A.ĉ)
-      → (ka : A.[ a ] ≡ A.t̂)
-      → (a₁ : A.ty₁ a ≡ γ)
-      → (kb : A.[ b ] ≡ A.t̂)
-      → (b₁ : A.ty₁ b ≡ A.▷ γ a)
+      → (kσ : A.[ A.σ γ a b ] ≡ A.t̂)
       → θ (A.σ γ a b) ≡ B.σ (θ γ) (θ a) (θ b)
 
 id : ∀ {ℓA} {A : Algebra ℓA} → Hom A A
@@ -209,11 +197,11 @@ id = record
   ; t̂ = ≡.refl
   ; ty₁ = λ _ → ≡.refl
   ; ∙ = ≡.refl
-  ; ▷ = λ _ _ _ _ _ → ≡.refl
+  ; ▷ = λ _ _ _ → ≡.refl
   ; u = λ _ _ → ≡.refl
-  ; π = λ _ _ _ _ _ _ _ _ → ≡.refl
-  ; π∞ = λ _ _ _ _ _ _ → ≡.refl
-  ; σ = λ _ _ _ _ _ _ _ _ → ≡.refl
+  ; π = λ _ _ _ _ → ≡.refl
+  ; π∞ = λ _ _ _ _ → ≡.refl
+  ; σ = λ _ _ _ _ → ≡.refl
   }
 
 con-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
@@ -238,6 +226,71 @@ ty-tag {A = A} {B} h x kx =
   module B = Algebra B
   module h = Hom h
 
+▷-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
+  → (h : Hom A B) → ∀ γ a
+  → Algebra.[_] A (Algebra.▷ A γ a) ≡ Algebra.ĉ A
+  → Algebra.[_] B (Algebra.▷ B (Hom.θ h γ) (Hom.θ h a)) ≡ Algebra.ĉ B
+▷-tag {A = A} {B} h γ a k▷ =
+  substp (λ x → B.[ x ] ≡ B.ĉ) (h.▷ γ a k▷)
+    (≡.trans (≡.sym (h.[ A.▷ γ a ]))
+      (≡.trans (≡.cong h.θ k▷) h.ĉ))
+  where
+  module A = Algebra A
+  module B = Algebra B
+  module h = Hom h
+
+u-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
+  → (h : Hom A B) → ∀ γ
+  → Algebra.[_] A (Algebra.u A γ) ≡ Algebra.t̂ A
+  → Algebra.[_] B (Algebra.u B (Hom.θ h γ)) ≡ Algebra.t̂ B
+u-tag {A = A} {B} h γ ku =
+  substp (λ x → B.[ x ] ≡ B.t̂) (h.u γ ku)
+    (≡.trans (≡.sym (h.[ A.u γ ]))
+      (≡.trans (≡.cong h.θ ku) h.t̂))
+  where
+  module A = Algebra A
+  module B = Algebra B
+  module h = Hom h
+
+π-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
+  → (h : Hom A B) → ∀ γ a b
+  → Algebra.[_] A (Algebra.π A γ a b) ≡ Algebra.t̂ A
+  → Algebra.[_] B (Algebra.π B (Hom.θ h γ) (Hom.θ h a) (Hom.θ h b)) ≡ Algebra.t̂ B
+π-tag {A = A} {B} h γ a b kπ =
+  substp (λ x → B.[ x ] ≡ B.t̂) (h.π γ a b kπ)
+    (≡.trans (≡.sym (h.[ A.π γ a b ]))
+      (≡.trans (≡.cong h.θ kπ) h.t̂))
+  where
+  module A = Algebra A
+  module B = Algebra B
+  module h = Hom h
+
+π∞-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
+  → (h : Hom A B) → ∀ γ X b
+  → Algebra.[_] A (Algebra.π∞ A γ X b) ≡ Algebra.t̂ A
+  → Algebra.[_] B (Algebra.π∞ B (Hom.θ h γ) X (λ x → Hom.θ h (b x))) ≡ Algebra.t̂ B
+π∞-tag {A = A} {B} h γ X b kπ∞ =
+  substp (λ x → B.[ x ] ≡ B.t̂) (h.π∞ γ X b kπ∞)
+    (≡.trans (≡.sym (h.[ A.π∞ γ X b ]))
+      (≡.trans (≡.cong h.θ kπ∞) h.t̂))
+  where
+  module A = Algebra A
+  module B = Algebra B
+  module h = Hom h
+
+σ-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
+  → (h : Hom A B) → ∀ γ a b
+  → Algebra.[_] A (Algebra.σ A γ a b) ≡ Algebra.t̂ A
+  → Algebra.[_] B (Algebra.σ B (Hom.θ h γ) (Hom.θ h a) (Hom.θ h b)) ≡ Algebra.t̂ B
+σ-tag {A = A} {B} h γ a b kσ =
+  substp (λ x → B.[ x ] ≡ B.t̂) (h.σ γ a b kσ)
+    (≡.trans (≡.sym (h.[ A.σ γ a b ]))
+      (≡.trans (≡.cong h.θ kσ) h.t̂))
+  where
+  module A = Algebra A
+  module B = Algebra B
+  module h = Hom h
+
 _∘_ : ∀ {ℓA ℓB ℓC} {A : Algebra ℓA} {B : Algebra ℓB} {C : Algebra ℓC} → Hom B C → Hom A B → Hom A C
 _∘_ {A = A} {B} {C} g f = record
   { θ = λ x → g.θ (f.θ x)
@@ -247,37 +300,22 @@ _∘_ {A = A} {B} {C} g f = record
   ; t̂ = ≡.trans (≡.cong g.θ f.t̂) g.t̂
   ; ty₁ = λ x → ≡.trans (≡.cong g.θ (f.ty₁ x)) (g.ty₁ (f.θ x))
   ; ∙ = ≡.trans (≡.cong g.θ f.∙) g.∙
-  ; ▷ = λ x a kγ ka a₁ →
-      ≡.trans (≡.cong g.θ (f.▷ x a kγ ka a₁))
-      (g.▷ (f.θ x) (f.θ a)
-        (con-tag f x kγ) (ty-tag f a ka)
-        (≡.trans (≡.sym (f.ty₁ a)) (≡.cong f.θ a₁)))
-  ; u = λ x kγ →
-      ≡.trans (≡.cong g.θ (f.u x kγ))
-        (g.u (f.θ x) (con-tag f x kγ))
-  ; π = λ x a b kγ ka a₁ kb b₁ →
-      ≡.trans (≡.cong g.θ (f.π x a b kγ ka a₁ kb b₁))
-        (g.π (f.θ x) (f.θ a) (f.θ b)
-          (con-tag f x kγ) (ty-tag f a ka)
-          (≡.trans (≡.sym (f.ty₁ a)) (≡.cong f.θ a₁))
-          (ty-tag f b kb)
-          (≡.trans (≡.sym (f.ty₁ b))
-            (≡.trans (≡.cong f.θ b₁) (f.▷ x a kγ ka a₁))))
-  ; π∞ = λ x X b kγ kb b₁ →
-      ≡.trans (≡.cong g.θ (f.π∞ x X b kγ kb b₁))
+  ; ▷ = λ x a k▷ →
+      ≡.trans (≡.cong g.θ (f.▷ x a k▷))
+        (g.▷ (f.θ x) (f.θ a) (▷-tag f x a k▷))
+  ; u = λ x ku →
+      ≡.trans (≡.cong g.θ (f.u x ku))
+        (g.u (f.θ x) (u-tag f x ku))
+  ; π = λ x a b kπ →
+      ≡.trans (≡.cong g.θ (f.π x a b kπ))
+        (g.π (f.θ x) (f.θ a) (f.θ b) (π-tag f x a b kπ))
+  ; π∞ = λ x X b kπ∞ →
+      ≡.trans (≡.cong g.θ (f.π∞ x X b kπ∞))
         (g.π∞ (f.θ x) X (λ y → f.θ (b y))
-          (con-tag f x kγ)
-          (λ y → ty-tag f (b y) (kb y))
-          (λ y → ≡.trans (≡.sym (f.ty₁ (b y)))
-            (≡.cong f.θ (b₁ y))))
-  ; σ = λ x a b kγ ka a₁ kb b₁ →
-      ≡.trans (≡.cong g.θ (f.σ x a b kγ ka a₁ kb b₁))
-        (g.σ (f.θ x) (f.θ a) (f.θ b)
-          (con-tag f x kγ) (ty-tag f a ka)
-          (≡.trans (≡.sym (f.ty₁ a)) (≡.cong f.θ a₁))
-          (ty-tag f b kb)
-          (≡.trans (≡.sym (f.ty₁ b))
-            (≡.trans (≡.cong f.θ b₁) (f.▷ x a kγ ka a₁))))
+          (π∞-tag f x X b kπ∞))
+  ; σ = λ x a b kσ →
+      ≡.trans (≡.cong g.θ (f.σ x a b kσ))
+        (g.σ (f.θ x) (f.θ a) (f.θ b) (σ-tag f x a b kσ))
   }
   where
   module A = Algebra A
