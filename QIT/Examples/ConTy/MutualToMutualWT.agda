@@ -1731,7 +1731,7 @@ G = record
       (λ p q → id-θ₀ (x q))
 
   id : ∀ {ℓA} {A : M.Algebra ℓA} → G₁ (M.id {A = A}) W.≈ W.id {A = G₀ A}
-  id = W.mk≈ (λ x _ → id-θ x) (λ x _ → id-θ x)
+  id = W.mk≈ (λ x _ → id-θ x)
 
   comp-θ₀ : ∀ {ℓA} {A B C : M.Algebra ℓA} (f : M.Hom A B) (g : M.Hom B C) (x : G₀.Atom A)
     → G₁.θ₀ (g M.∘ f) x ≡ G₁.θ₀ g (G₁.θ₀ f x)
@@ -1750,12 +1750,12 @@ G = record
 
   comp : ∀ {ℓA} {A B C : M.Algebra ℓA} (f : M.Hom A B) (g : M.Hom B C)
     → G₁ (g M.∘ f) W.≈ (G₁ g W.∘ G₁ f)
-  comp f g = W.mk≈ (λ x _ → comp-θ f g x) (λ x _ → comp-θ f g x)
+  comp f g = W.mk≈ (λ x _ → comp-θ f g x)
 
   resp-θ₀ : ∀ {ℓA} {A B : M.Algebra ℓA} {f g : M.Hom A B} → f M.≈ g → (x : G₀.Atom A)
     → G₁.θ₀ f x ≡ G₁.θ₀ g x
-  resp-θ₀ {f = f} {g} p (G₀.con γ) = ≡.cong G₀.con (p .M.con≡ γ)
-  resp-θ₀ {f = f} {g} p (G₀.ty a) = ≡.cong G₀.ty (p .M.ty≡ a)
+  resp-θ₀ p (G₀.con γ) = ≡.cong G₀.con (p .M.con≡ γ)
+  resp-θ₀ p (G₀.ty a) = ≡.cong G₀.ty (p .M.ty≡ a)
   resp-θ₀ p G₀.k̂ = ≡.refl
   resp-θ₀ p G₀.ĉ = ≡.refl
   resp-θ₀ p G₀.t̂ = ≡.refl
@@ -1767,4 +1767,4 @@ G = record
       (λ q r → resp-θ₀ p (x (q .∧e₂)))
 
   resp : ∀ {ℓA} {A B : M.Algebra ℓA} {f g : M.Hom A B} → f M.≈ g → G₁ f W.≈ G₁ g
-  resp p = W.mk≈ (λ x _ → resp-θ p x) (λ x _ → resp-θ p x)
+  resp p = W.mk≈ (λ x _ → resp-θ p x)

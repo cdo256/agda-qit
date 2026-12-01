@@ -193,9 +193,16 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB)
     σ : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
       → A.Observable (A.σ γ a b)
       → θ (A.σ γ a b) ≡ B.σ (θ γ) (θ a) (θ b)
+
   obs : ∀ x → A.Observable x → B.Observable (θ x)
   obs x (A.conᵒ p) = B.conᵒ (trans (sym [ x ]) (trans (cong θ p) ĉ))
   obs x (A.tyᵒ p) = B.tyᵒ (trans (sym [ x ]) (trans (cong θ p) t̂))
+
+  obs-subst : ∀ x y
+    → θ x ≡ y
+    → A.Observable x
+    → B.Observable y
+  obs-subst x y refl p = obs x p
 
 id : ∀ {ℓA} {A : Algebra ℓA} → Hom A A
 id = record
@@ -235,16 +242,6 @@ ty-tag {A = A} {B} h x kx =
   module B = Algebra B
   module h = Hom h
 
-observable-tag : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
-  → (h : Hom A B) → ∀ x → Algebra.Observable A x → Algebra.Observable B (Hom.θ h x)
-observable-tag h x (Algebra.conᵒ kx) = Algebra.conᵒ (con-tag h x kx)
-observable-tag h x (Algebra.tyᵒ kx) = Algebra.tyᵒ (ty-tag h x kx)
-
-observable-subst : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB}
-  → (h : Hom A B) → ∀ x y
-  → Hom.θ h x ≡ y → Algebra.Observable A x → Algebra.Observable B y
-observable-subst {B = B} h x y p kx = substp (Algebra.Observable B) p (observable-tag h x kx)
-
 _∘_ : ∀ {ℓA ℓB ℓC} {A : Algebra ℓA} {B : Algebra ℓB} {C : Algebra ℓC} → Hom B C → Hom A B → Hom A C
 _∘_ {A = A} {B} {C} g f = record
   { θ = λ x → g.θ (f.θ x)
@@ -257,27 +254,27 @@ _∘_ {A = A} {B} {C} g f = record
   ; ▷ = λ x a kx →
       ≡.trans (≡.cong g.θ (f.▷ x a kx))
         (g.▷ (f.θ x) (f.θ a)
-          (observable-subst f (A.▷ x a) (B.▷ (f.θ x) (f.θ a))
+          (f.obs-subst (A.▷ x a) (B.▷ (f.θ x) (f.θ a))
             (f.▷ x a kx) kx))
   ; u = λ x kx →
       ≡.trans (≡.cong g.θ (f.u x kx))
         (g.u (f.θ x)
-          (observable-subst f (A.u x) (B.u (f.θ x)) (f.u x kx) kx))
+          (f.obs-subst (A.u x) (B.u (f.θ x)) (f.u x kx) kx))
   ; π = λ x a b kx →
       ≡.trans (≡.cong g.θ (f.π x a b kx))
         (g.π (f.θ x) (f.θ a) (f.θ b)
-          (observable-subst f (A.π x a b)
+          (f.obs-subst (A.π x a b)
             (B.π (f.θ x) (f.θ a) (f.θ b)) (f.π x a b kx) kx))
   ; π∞ = λ x X b kx →
       ≡.trans (≡.cong g.θ (f.π∞ x X b kx))
         (g.π∞ (f.θ x) X (λ y → f.θ (b y))
-          (observable-subst f (A.π∞ x X b)
+          (f.obs-subst (A.π∞ x X b)
             (B.π∞ (f.θ x) X (λ y → f.θ (b y)))
             (f.π∞ x X b kx) kx))
   ; σ = λ x a b kx →
       ≡.trans (≡.cong g.θ (f.σ x a b kx))
         (g.σ (f.θ x) (f.θ a) (f.θ b)
-          (observable-subst f (A.σ x a b)
+          (f.obs-subst (A.σ x a b)
             (B.σ (f.θ x) (f.θ a) (f.θ b)) (f.σ x a b kx) kx))
   }
   where
@@ -289,20 +286,27 @@ _∘_ {A = A} {B} {C} g f = record
 
 record _≈_ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB} (f g : Hom A B) : Prop (ℓA ⊔ ℓB) where
   constructor mk≈
-  private module A = Algebra A
-  module f = Hom f
-  module g = Hom g
+  private
+    module A = Algebra A
+    module f = Hom f
+    module g = Hom g
   field
-    con≡ : ∀ x → A.[ x ] ≡ A.ĉ → f.θ x ≡ g.θ x
-    ty≡ : ∀ x → A.[ x ] ≡ A.t̂ → f.θ x ≡ g.θ x
+    obs≡ : ∀ x → A.Observable x → f.θ x ≡ g.θ x
+
+  con≡ : ∀ x → A.[ x ] ≡ A.ĉ → f.θ x ≡ g.θ x
+  con≡ x kx = obs≡ x (A.conᵒ kx)
+  ty≡ : ∀ x → A.[ x ] ≡ A.t̂ → f.θ x ≡ g.θ x
+  ty≡ x kx = obs≡ x (A.tyᵒ kx)
+
+open _≈_
+
 
 isEquiv≈ : ∀ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB} → IsEquivalence (_≈_ {A = A} {B})
 isEquiv≈ = record
-  { refl = mk≈ (λ _ _ → ≡.refl) (λ _ _ → ≡.refl)
-  ; sym = λ (mk≈ pc pt) → mk≈ (λ x kx → ≡.sym (pc x kx)) (λ x kx → ≡.sym (pt x kx))
-  ; trans = λ (mk≈ pc pt) (mk≈ qc qt) →
-      mk≈ (λ x kx → ≡.trans (pc x kx) (qc x kx))
-          (λ x kx → ≡.trans (pt x kx) (qt x kx))
+  { refl = mk≈ λ _ _ → ≡.refl
+  ; sym = λ {f g} (mk≈ p) → mk≈ (λ x q → ≡.sym (p x q))
+  ; trans = λ (mk≈ p) (mk≈ q) →
+      mk≈ λ x r → ≡.trans (p x r) (q x r)
   }
 
 open import QIT.Setoid
@@ -315,10 +319,9 @@ HomSetoid A B = record
 
 ∘-resp-≈ : ∀ {ℓA ℓB ℓC} {A : Algebra ℓA} {B : Algebra ℓB} {C : Algebra ℓC} {f h : Hom B C} {g i : Hom A B}
   → f ≈ h → g ≈ i → (f ∘ g) ≈ (h ∘ i)
-∘-resp-≈ {A = A} {B} {f = f} {h} {g} {i} (mk≈ pc pt) (mk≈ qc qt) =
+∘-resp-≈ {A = A} {B} {f = f} {h} {g} {i} (mk≈ p) (mk≈ q) =
   mk≈
-    (λ x kx → ≡.trans (≡.cong f.θ (qc x kx)) (pc (i.θ x) (con-tag i x kx)))
-    (λ x kx → ≡.trans (≡.cong f.θ (qt x kx)) (pt (i.θ x) (ty-tag i x kx)))
+    λ x ox → ≡.trans (≡.cong f.θ (q x ox)) (p (i.θ x) (i.obs x ox))
   where
   module f = Hom f
   module g = Hom g
@@ -332,11 +335,11 @@ Cat ℓX = record
   ; _≈_ = _≈_
   ; id = id
   ; _∘_ = _∘_
-  ; assoc = mk≈ (λ _ _ → ≡.refl) (λ _ _ → ≡.refl)
-  ; sym-assoc = mk≈ (λ _ _ → ≡.refl) (λ _ _ → ≡.refl)
-  ; identityˡ = mk≈ (λ _ _ → ≡.refl) (λ _ _ → ≡.refl)
-  ; identityʳ = mk≈ (λ _ _ → ≡.refl) (λ _ _ → ≡.refl)
-  ; identity² = mk≈ (λ _ _ → ≡.refl) (λ _ _ → ≡.refl)
+  ; assoc = mk≈ (λ _ _ → ≡.refl)
+  ; sym-assoc = mk≈ (λ _ _ → ≡.refl)
+  ; identityˡ = mk≈ (λ _ _ → ≡.refl)
+  ; identityʳ = mk≈ (λ _ _ → ≡.refl)
+  ; identity² = mk≈ (λ _ _ → ≡.refl)
   ; equiv = isEquiv≈
   ; ∘-resp-≈ = ∘-resp-≈
   }
