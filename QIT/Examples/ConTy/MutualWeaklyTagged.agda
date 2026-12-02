@@ -15,6 +15,20 @@ open import QIT.Category.Base
 infix  4 _≈_
 infixr 9 _∘_
 
+
+record ObservableStr ℓX : Set (lsuc ℓX) where
+  no-eta-equality
+  field
+    CT : Set ℓX
+    [_] : CT → CT
+    ĉ t̂ : CT
+
+data Observable {ℓX} (S : ObservableStr ℓX)
+    (x : ObservableStr.CT S) : Prop ℓX where
+  conᵒ : ObservableStr.[_] S x ≡ ObservableStr.ĉ S → Observable S x
+  tyᵒ : ObservableStr.[_] S x ≡ ObservableStr.t̂ S → Observable S x
+
+
 record Algebra ℓX : Set (lsuc ℓX) where
   no-eta-equality
   field
@@ -150,12 +164,15 @@ record Algebra ℓX : Set (lsuc ℓX) where
       → [ c ] ≡ t̂
       → ty₁ c ≡ ▷ (▷ γ a) b
       → π γ a (π (▷ γ a) b c)
-      ≡ π γ (σ γ a b) c
+       ≡ π γ (σ γ a b) c
 
-  data Observable (x : CT) : Prop ℓX where
-    conᵒ : [ x ] ≡ ĉ → Observable x
-    tyᵒ : [ x ] ≡ t̂ → Observable x
-
+observableStr : Algebra ℓX → ObservableStr ℓX
+observableStr A = record
+  { CT = Algebra.CT A
+  ; [_] = Algebra.[_] A
+  ; ĉ = Algebra.ĉ A
+  ; t̂ = Algebra.t̂ A
+  }
 
 record AlgebraWithMotive  (M : Set ℓA) : Set (lsuc ℓA) where
   field
@@ -179,29 +196,29 @@ record Hom (A : Algebra ℓA) (B : Algebra ℓB) : Set (lsuc ℓA ⊔ lsuc ℓB)
     ty₁ : ∀ x → θ (A.ty₁ x) ≡ B.ty₁ (θ x)
     ∙ : θ A.∙ ≡ B.∙
     ▷ : ∀ (γ : A.CT) (a : A.CT)
-      → A.Observable (A.▷ γ a)
+      → Observable (observableStr A) (A.▷ γ a)
       → θ (A.▷ γ a) ≡ B.▷ (θ γ) (θ a)
     u : ∀ (γ : A.CT)
-      → A.Observable (A.u γ)
+      → Observable (observableStr A) (A.u γ)
       → θ (A.u γ) ≡ B.u (θ γ)
     π : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
-      → A.Observable (A.π γ a b)
+      → Observable (observableStr A) (A.π γ a b)
       → θ (A.π γ a b) ≡ B.π (θ γ) (θ a) (θ b)
     π∞ : ∀ (γ : A.CT) (X : Set) (b : X → A.CT)
-      → A.Observable (A.π∞ γ X b)
+      → Observable (observableStr A) (A.π∞ γ X b)
       → θ (A.π∞ γ X b) ≡ B.π∞ (θ γ) X (λ x → θ (b x))
     σ : ∀ (γ : A.CT) (a : A.CT) (b : A.CT)
-      → A.Observable (A.σ γ a b)
+      → Observable (observableStr A) (A.σ γ a b)
       → θ (A.σ γ a b) ≡ B.σ (θ γ) (θ a) (θ b)
 
-  obs : ∀ x → A.Observable x → B.Observable (θ x)
-  obs x (A.conᵒ p) = B.conᵒ (trans (sym [ x ]) (trans (cong θ p) ĉ))
-  obs x (A.tyᵒ p) = B.tyᵒ (trans (sym [ x ]) (trans (cong θ p) t̂))
+  obs : ∀ x → Observable (observableStr A) x → Observable (observableStr B) (θ x)
+  obs x (conᵒ p) = conᵒ (trans (sym [ x ]) (trans (cong θ p) ĉ))
+  obs x (tyᵒ p) = tyᵒ (trans (sym [ x ]) (trans (cong θ p) t̂))
 
   obs-subst : ∀ x y
     → θ x ≡ y
-    → A.Observable x
-    → B.Observable y
+    → Observable (observableStr A) x
+    → Observable (observableStr B) y
   obs-subst x y refl p = obs x p
 
 id : ∀ {ℓA} {A : Algebra ℓA} → Hom A A
@@ -291,12 +308,12 @@ record _≈_ {ℓA ℓB} {A : Algebra ℓA} {B : Algebra ℓB} (f g : Hom A B) :
     module f = Hom f
     module g = Hom g
   field
-    obs≡ : ∀ x → A.Observable x → f.θ x ≡ g.θ x
+    obs≡ : ∀ x → Observable (observableStr A) x → f.θ x ≡ g.θ x
 
   con≡ : ∀ x → A.[ x ] ≡ A.ĉ → f.θ x ≡ g.θ x
-  con≡ x kx = obs≡ x (A.conᵒ kx)
+  con≡ x kx = obs≡ x (conᵒ kx)
   ty≡ : ∀ x → A.[ x ] ≡ A.t̂ → f.θ x ≡ g.θ x
-  ty≡ x kx = obs≡ x (A.tyᵒ kx)
+  ty≡ x kx = obs≡ x (tyᵒ kx)
 
 open _≈_
 

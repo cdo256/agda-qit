@@ -26,7 +26,7 @@ open import QIT.Functor.Base
 open import QIT.Category.Base
 open import QIT.Functor.NatTrans 
 open import QIT.Functor.Properties
--- open import QIT.PropLiftMonad
+open import QIT.PropLiftMonad
 open import QIT.Relation.Binary
 
 ε : ∀ {ℓA} (A : D.Algebra ℓA) → D.Hom (F₀ (G₀ A)) A
@@ -249,24 +249,26 @@ open import QIT.Relation.Binary
 
 ε⁻ : ∀ {ℓA} (A : D.Algebra ℓA) → D.Hom A (F₀ (G₀ A))
 ε⁻ A = record
-  { conᴿ = conᴿ
-  ; tyᴿ = tyᴿ
-  ; ty₁ᴿ = ty₁ᴿ
-  ; ∙ᴿ = ∙ᴿ
-  ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-  ; uᴿ = uᴿ
-  ; πᴿ = λ γ a b a₁ b₁ →
-      πᴿ γ a b a₁ b₁
-        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-        (≡.trans (ty₁ᴿ b)
-          (≡.trans (≡.cong conᴿ b₁)
-            (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
-  ; σᴿ = λ γ a b a₁ b₁ →
-      σᴿ γ a b a₁ b₁
-        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-        (≡.trans (ty₁ᴿ b)
-          (≡.trans (≡.cong conᴿ b₁)
-            (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))))) }
+  {
+  --   conᴿ = conᴿ
+  -- ; tyᴿ = tyᴿ
+  -- ; ty₁ᴿ = ty₁ᴿ
+  -- ; ∙ᴿ = ∙ᴿ
+  -- ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+  -- ; uᴿ = uᴿ
+  -- ; πᴿ = λ γ a b a₁ b₁ →
+  --     πᴿ γ a b a₁ b₁
+  --       (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+  --       (≡.trans (ty₁ᴿ b)
+  --         (≡.trans (≡.cong conᴿ b₁)
+  --           (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+  -- ; σᴿ = λ γ a b a₁ b₁ →
+  --     σᴿ γ a b a₁ b₁
+  --       (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+  --       (≡.trans (ty₁ᴿ b)
+  --         (≡.trans (≡.cong conᴿ b₁)
+  --           (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+  }
   module ε⁻ where
   open ≡
   module DA = D.Algebra A
@@ -274,6 +276,7 @@ open import QIT.Relation.Binary
   module DFA = D.Algebra (F₀ (G₀ A))
   module FGA = F₀ (G₀ A)
 
+{-
   ι : G.Atom → G.CT
   ι x = return x
 
@@ -323,7 +326,18 @@ open import QIT.Relation.Binary
     q = ∧i tt* , ∧i tt* , ∧i tt* ,
         ∧i refl , ∧i refl , ∧i cong G.con a₁ ,
         ∧i refl , ∧i cong G.con b₁ , tt*
+  -}
 
+  conᴿ : DA.Con → DFA.Con
+  conᴿ γ =
+    let
+      u : ΣP G.Atom (λ γ₁ → G.[ γ₁ ]₀ ≡ G.ĉ)
+      u = G.Con→ConΣ γ
+    in return {!!} , {!!}
+
+  --return (G.con γ) , {!mk≡↓ (∧i tt* , tt*) tt* refl!}
+
+  {-
   conᴿ : DA.Con → DFA.Con
   conᴿ γ = ι (G.con γ) , kcon γ
 
@@ -851,3 +865,4 @@ module _ {ℓA}
       ≈.≈syntax._∎ {S = D.HomSetoid FI A} (ε A D.∘ F₁ (recᵂ (G₀ A)))
       where
       open ≈.≈syntax {S = D.HomSetoid FI A}
+-}
