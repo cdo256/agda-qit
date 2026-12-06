@@ -208,7 +208,8 @@ dcongsp : ∀ {a b c} {A : Set a} {B : A → Prop b} {C : Set c}
 dcongsp f refl = refl
 
 dcongsspp : ∀ {ℓA ℓB ℓC ℓD ℓE}
-  → {A : Set ℓA} {B : A → Set ℓB}
+  → {A : Set ℓA}
+  → {B : A → Set ℓB}
   → {C : (a : A) → (b : B a) → Prop ℓC}
   → {D : (a : A) → (b : B a) → (c : C a b) → Prop ℓD}
   → {E : Set ℓE}
@@ -218,6 +219,43 @@ dcongsspp : ∀ {ℓA ℓB ℓC ℓD ℓE}
   → (pb : subst B pa b₁ ≡ b₂)
   → f a₁ b₁ c₁ d₁ ≡ f a₂ b₂ c₂ d₂
 dcongsspp f refl refl = refl
+
+dcongssppp : ∀ {ℓA ℓB ℓC ℓD ℓE ℓF}
+  → {A : Set ℓA}
+  → {B : A → Set ℓB}
+  → {C : (a : A) → (b : B a) → Prop ℓC}
+  → {D : (a : A) → (b : B a) → (c : C a b) → Prop ℓD}
+  → {E : (a : A) → (b : B a) → (c : C a b) → (d : D a b c) → Prop ℓE}
+  → {F : Set ℓF}
+  → (f : (a : A) → (b : B a) → (c : C a b) → (d : D a b c) → E a b c d → F)
+  → ∀ {a₁ a₂ b₁ b₂ c₁ c₂ d₁ d₂ e₁ e₂}
+  → (pa : a₁ ≡ a₂)
+  → (pb : subst B pa b₁ ≡ b₂)
+  → f a₁ b₁ c₁ d₁ e₁ ≡ f a₂ b₂ c₂ d₂ e₂
+dcongssppp f refl refl = refl
+
+dcongspp : ∀ {ℓA ℓB ℓC ℓD}
+  → {A : Set ℓA}
+  → {B : A → Prop ℓB}
+  → {C : (a : A) → (b : B a) → Prop ℓC}
+  → {D : Set ℓD}
+  → (f : (a : A) → (b : B a) → (c : C a b) → D)
+  → ∀ {a₁ a₂ b₁ b₂ c₁ c₂}
+  → (pa : a₁ ≡ a₂)
+  → f a₁ b₁ c₁ ≡ f a₂ b₂ c₂
+dcongspp f refl = refl
+
+dcongsppp : ∀ {ℓA ℓB ℓC ℓD ℓE}
+  → {A : Set ℓA}
+  → {B : A → Prop ℓB}
+  → {C : (a : A) → (b : B a) → Prop ℓC}
+  → {D : (a : A) → (b : B a) → (c : C a b) → Prop ℓD}
+  → {E : Set ℓE}
+  → (f : (a : A) → (b : B a) → (c : C a b) → D a b c → E)
+  → ∀ {a₁ a₂ b₁ b₂ c₁ c₂ d₁ d₂}
+  → (pa : a₁ ≡ a₂)
+  → f a₁ b₁ c₁ d₁ ≡ f a₂ b₂ c₂ d₂
+dcongsppp f refl = refl
 
 dsubst₂ : ∀ {ℓA ℓB ℓC} {A : Set ℓA} {B : A → Set ℓB} (C : ∀ a → B a → Set ℓC)
        → {a1 a2 : A} {b1 : B a1} {b2 : B a2}

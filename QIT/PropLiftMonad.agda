@@ -103,6 +103,28 @@ module _ {ℓP} where
     → (qy : y* ↓) → x* ↓
   transp↓⁻ ≡.refl qy = qy
 
+  subst↓ : ∀ {A : Set ℓA} {B : Set ℓB} (C : PropLift ℓP A → PropLift ℓP B)
+    → {a₁ a₂ : PropLift ℓP A}
+    → a₁ ≡ a₂ → C a₁ ↓ → C a₂ ↓
+  subst↓ C ≡.refl x = x
+
+  subst↓₂ : ∀ {A : Set ℓA} {B : Set ℓB} {C : Set ℓC} 
+    → (D : PropLift ℓP A → PropLift ℓP B → PropLift ℓP C)
+    → {a₁ a₂ : PropLift ℓP A}
+    → {b₁ b₂ : PropLift ℓP B}
+    → a₁ ≡ a₂ → b₁ ≡ b₂
+    → D a₁ b₁ ↓ → D a₂ b₂ ↓
+  subst↓₂ C ≡.refl ≡.refl x = x
+  
+  subst↓₃ : ∀ {A : Set ℓA} {B : Set ℓB} {C : Set ℓC} {D : Set ℓD}
+    → (E : PropLift ℓP A → PropLift ℓP B → PropLift ℓP C → PropLift ℓP D)
+    → {a₁ a₂ : PropLift ℓP A}
+    → {b₁ b₂ : PropLift ℓP B}
+    → {c₁ c₂ : PropLift ℓP C}
+    → a₁ ≡ a₂ → b₁ ≡ b₂ → c₁ ≡ c₂
+    → E a₁ b₁ c₁ ↓ → E a₂ b₂ c₂ ↓
+  subst↓₃ C ≡.refl ≡.refl ≡.refl x = x
+  
   transp! : {X : Set ℓA} → {x* y* : PropLift ℓP X} → (p : x* ≡ y*)
     → (x↓ : x* ↓)
     → x* ! x↓ ≡ y* ! (transp↓ p x↓)
