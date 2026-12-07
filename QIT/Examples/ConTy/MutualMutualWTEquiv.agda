@@ -7,6 +7,8 @@ module QIT.Examples.ConTy.MutualMutualWTEquiv
   ⦃ funExt* : FunExt ⦄
   where
 
+open FunExt funExt*
+
 import QIT.Examples.ConTy.MutualProjection as D
 import QIT.Examples.ConTy.MutualWeaklyTagged as W
 
@@ -425,7 +427,6 @@ open import QIT.Relation.Binary
           (Ty₀-η (ε.tyAtom A a) (ε.tyAtom-isTy A a)))
         (sym (ι-β a₀ a↓))
 
-{-
 ε' : ∀ {ℓA} (A : D.Algebra ℓA) → D.Hom (F₀ (G₀ A)) (D.LiftAlgebra (lsuc ℓA) A)
 ε' {ℓA} A = D.Lift⇒ (lsuc ℓA) A D.∘ ε A
 
@@ -572,6 +573,7 @@ module _ {ℓA}
           ▷ : ∀ γ a → M γ → M a → M (I.▷ γ a)
           u : ∀ γ → M γ → M (I.u γ)
           π : ∀ γ a b → M γ → M a → M b → M (I.π γ a b)
+          π∞ : ∀ γ X b → M γ → (∀ x → M (b x)) → M (I.π∞ γ X b)
           σ : ∀ γ a b → M γ → M a → M b → M (I.σ γ a b)
 
     PropDispAlgebra→DispAlgebra : ∀ {M : I.CT → Set ℓA'}
@@ -610,6 +612,12 @@ module _ {ℓA}
         DA .DispAlgebra.π-a₁ = λ _ _ _ _ _ _ → P.isPropM _ _
         DA .DispAlgebra.π-b = λ _ _ _ _ _ → P.isPropM _ _
         DA .DispAlgebra.π-b₁ = λ _ _ _ _ _ _ _ → P.isPropM _ _
+        DA .DispAlgebra.π∞ = P.π∞
+        DA .DispAlgebra.kπ∞ = λ _ _ _ _ _ _ _ _ → P.isPropM _ _
+        DA .DispAlgebra.π∞₁ = λ _ _ _ _ _ _ → P.isPropM _ _
+        DA .DispAlgebra.π∞-γ = λ _ _ _ _ _ → P.isPropM _ _
+        DA .DispAlgebra.π∞-b = λ _ _ _ _ _ _ → P.isPropM _ _
+        DA .DispAlgebra.π∞-b₁ = λ _ _ _ _ _ _ _ → P.isPropM _ _
         DA .DispAlgebra.σ = P.σ
         DA .DispAlgebra.kσ = λ _ _ _ _ _ _ _ _ _ _ _ → P.isPropM _ _
         DA .DispAlgebra.σ₁ = λ _ _ _ _ _ _ _ → P.isPropM _ _
@@ -637,6 +645,16 @@ module _ {ℓA}
     θ-ty↓ : ∀ {x} (kx : I.[ x ] ≡ I.t̂) → ι.θ x ↓
     θ-ty↓ kx = G₀FI.ty↓ (ι.θ _) (θ-ty-kind kx)
 
+    [[x]]₀≡k̂ : ∀ x → G₀FI.[ G₀FI.[ x ]₀ ]₀ ≡ G₀FI.k̂
+    [[x]]₀≡k̂ (G₀FI.con _) = refl
+    [[x]]₀≡k̂ (G₀FI.ty _) = refl
+    [[x]]₀≡k̂ G₀FI.k̂ = refl
+    [[x]]₀≡k̂ G₀FI.ĉ = refl
+    [[x]]₀≡k̂ G₀FI.t̂ = refl
+
+    [[x]]≡kʰ : ∀ x → (x↓ : x ↓) → G₀FI.[ G₀FI.[ x ] ] ≡ G₀FI.kʰ
+    [[x]]≡kʰ x x↓ = mk≡↓ (∧i tt* , ∧i tt* , x↓) tt* ([[x]]₀≡k̂ (x ! x↓))
+
     conBeta : ∀ {x}
         → (ι.θ x ↓ → G₀FI.[ ι.θ x ] ≡ G₀FI.cʰ)
         → ((kx : I.[ x ] ≡ I.ĉ)
@@ -663,7 +681,7 @@ module _ {ℓA}
       q : G₀FI.[ G₀FI.▷ (ι.θ γ) (ι.θ a) ] ≡ G₀FI.tʰ
       q =
         G₀FI.[ G₀FI.▷ (ι.θ γ) (ι.θ a) ]
-          ≡⟨ cong G₀FI.[_] (sym (ι.▷ γ a (∨i₂ p))) ⟩
+          ≡⟨ cong G₀FI.[_] (sym (ι.▷ γ a (I.tyᵒ p))) ⟩
         G₀FI.[ ι.θ (I.▷ γ a) ]
           ≡⟨ sym (ι.[ I.▷ γ a ]) ⟩
         ι.θ I.[ I.▷ γ a ]
@@ -672,34 +690,43 @@ module _ {ℓA}
           ≡⟨ ι.t̂ ⟩
         G₀FI.tʰ ∎
       kc : G₀FI.[ G₀FI.▷ (ι.θ γ) (ι.θ a) ] ≡ G₀FI.cʰ
-      kc = G₀FI.▷.k▷ (G₀FI.▷.dat (ι.θ γ) (ι.θ a) (∨i₂ q))
+      kc = G₀FI.▷.Obs→k▷ (GFI.tyᵒ q)
 
     u≢c : ∀ γ → I.[ I.u γ ] ≡ I.ĉ → ⊥
     u≢c γ p = G₀FI.cʰ≢tʰ (trans (sym q) kt)
       where
       q : G₀FI.[ G₀FI.u (ι.θ γ) ] ≡ G₀FI.cʰ
-      q = trans (cong G₀FI.[_] (sym (ι.u γ (∨i₁ p))))
+      q = trans (cong G₀FI.[_] (sym (ι.u γ (I.conᵒ p))))
         (trans (sym (ι.[ I.u γ ])) (trans (cong ι.θ p) ι.ĉ))
       kt : G₀FI.[ G₀FI.u (ι.θ γ) ] ≡ G₀FI.tʰ
-      kt = G₀FI.u-observable (ι.θ γ) (∨i₁ q)
+      kt = G₀FI.u.Obs→ku (GFI.conᵒ q)
 
     π≢c : ∀ γ a b → I.[ I.π γ a b ] ≡ I.ĉ → ⊥
     π≢c γ a b p = G₀FI.cʰ≢tʰ (trans (sym q) kt)
       where
       q : G₀FI.[ G₀FI.π (ι.θ γ) (ι.θ a) (ι.θ b) ] ≡ G₀FI.cʰ
-      q = trans (cong G₀FI.[_] (sym (ι.π γ a b (∨i₁ p))))
+      q = trans (cong G₀FI.[_] (sym (ι.π γ a b (I.conᵒ p))))
         (trans (sym (ι.[ I.π γ a b ])) (trans (cong ι.θ p) ι.ĉ))
       kt : G₀FI.[ G₀FI.π (ι.θ γ) (ι.θ a) (ι.θ b) ] ≡ G₀FI.tʰ
-      kt = G₀FI.π-observable (ι.θ γ) (ι.θ a) (ι.θ b) (∨i₁ q)
+      kt = G₀FI.π.Obs→kπ (GFI.conᵒ q)
+
+    π∞≢c : ∀ γ X b → I.[ I.π∞ γ X b ] ≡ I.ĉ → ⊥
+    π∞≢c γ X b p = G₀FI.cʰ≢tʰ (trans (sym q) kt)
+      where
+      q : G₀FI.[ G₀FI.π∞ (ι.θ γ) X (λ x → ι.θ (b x)) ] ≡ G₀FI.cʰ
+      q = trans (cong G₀FI.[_] (sym (ι.π∞ γ X b (I.conᵒ p))))
+        (trans (sym (ι.[ I.π∞ γ X b ])) (trans (cong ι.θ p) ι.ĉ))
+      kt : G₀FI.[ G₀FI.π∞ (ι.θ γ) X (λ x → ι.θ (b x)) ] ≡ G₀FI.tʰ
+      kt = G₀FI.π∞.Obs→kπ∞ (GFI.conᵒ q)
 
     σ≢c : ∀ γ a b → I.[ I.σ γ a b ] ≡ I.ĉ → ⊥
     σ≢c γ a b p = G₀FI.cʰ≢tʰ (trans (sym q) kt)
       where
       q : G₀FI.[ G₀FI.σ (ι.θ γ) (ι.θ a) (ι.θ b) ] ≡ G₀FI.cʰ
-      q = trans (cong G₀FI.[_] (sym (ι.σ γ a b (∨i₁ p))))
+      q = trans (cong G₀FI.[_] (sym (ι.σ γ a b (I.conᵒ p))))
         (trans (sym (ι.[ I.σ γ a b ])) (trans (cong ι.θ p) ι.ĉ))
       kt : G₀FI.[ G₀FI.σ (ι.θ γ) (ι.θ a) (ι.θ b) ] ≡ G₀FI.tʰ
-      kt = G₀FI.σ-observable (ι.θ γ) (ι.θ a) (ι.θ b) (∨i₁ q)
+      kt = G₀FI.σ.Obs→kσ (GFI.conᵒ q)
 
     βP : PropDispAlgebra Beta
     βP .PropDispAlgebra.isPropM _ _ = refl
@@ -709,7 +736,7 @@ module _ {ℓA}
         θx↓ θ[x]↓ = G₀FI.[]⁻ (ι.θ x) (transp↓ ι.[ x ] θ[x]↓)
         kind : ι.θ I.[ x ] ↓ → G₀FI.[ ι.θ I.[ x ] ] ≡ G₀FI.kʰ
         kind q = trans (cong G₀FI.[_] ι.[ x ])
-          (G₀FI.[[x]]≡kʰ (ι.θ x) (θx↓ q))
+          ([[x]]≡kʰ (ι.θ x) (θx↓ q))
         ¬c : ι.θ I.[ x ] ↓ → G₀FI.[ ι.θ I.[ x ] ] ≡ G₀FI.cʰ → ⊥
         ¬c q kc = G₀FI.kʰ≢cʰ (trans (sym (kind q)) kc)
         ¬t : ι.θ I.[ x ] ↓ → G₀FI.[ ι.θ I.[ x ] ] ≡ G₀FI.tʰ → ⊥
@@ -750,14 +777,14 @@ module _ {ℓA}
             (mk≡↓ (∧i tt* , ∧i refl , tt*) tt*
               (cong G₀FI.con (ΣP≡ _ _ refl))))
     βP .PropDispAlgebra.∙ = conBeta
-        (λ _ → trans (cong G₀FI.[_] ι.∙) G₀FI.k∙)
+        (λ _ → trans (cong G₀FI.[_] ι.∙) (G₀FI.∙.k∙ G₀FI.∙.dat))
         (λ _ → ι.∙)
     βP .PropDispAlgebra.▷ γ a γβ aβ = mkBeta cβ λ k → ⊥e (▷≢t γ a k)
         where
         cβ : ∀ k▷ → ι.θ (I.▷ γ a) ≡ return (G₀FI.con (I.▷ γ a , k▷))
-        cβ k▷ = trans (ι.▷ γ a (∨i₁ k▷))
+        cβ k▷ = trans (ι.▷ γ a (I.conᵒ k▷))
           (trans (cong₂ G₀FI.▷ (γβ .conβ kγ) (aβ .tyβ ka))
-            (G₀FI.▷≡return (G₀FI.con (γ , kγ)) (G₀FI.ty (a , ka))
+            (G₀FI.▷η (G₀FI.con (γ , kγ)) (G₀FI.ty (a , ka))
               refl refl (cong G₀FI.con (ΣP≡ _ _ a₁))))
           where
           kγ = I.▷-γ γ a k▷
@@ -766,16 +793,17 @@ module _ {ℓA}
     βP .PropDispAlgebra.u γ γβ = mkBeta (λ k → ⊥e (u≢c γ k)) tβ
         where
         tβ : ∀ ku → ι.θ (I.u γ) ≡ return (G₀FI.ty (I.u γ , ku))
-        tβ ku = trans (ι.u γ (∨i₂ ku))
+        tβ ku = trans (ι.u γ (I.tyᵒ ku))
           (trans (cong G₀FI.u (γβ .conβ kγ))
-            (G₀FI.u≡return (G₀FI.con (γ , kγ)) refl))
+            (G₀FI.u.Data.η
+              (G₀FI.u.dat (return (G₀FI.con (γ , kγ))) (G₀FI.kcon (γ , kγ)))))
           where kγ = I.u-γ γ ku
     βP .PropDispAlgebra.π γ a b γβ aβ bβ = mkBeta (λ k → ⊥e (π≢c γ a b k)) tβ
         where
         tβ : ∀ kπ → ι.θ (I.π γ a b) ≡ return (G₀FI.ty (I.π γ a b , kπ))
-        tβ kπ = trans (ι.π γ a b (∨i₂ kπ))
+        tβ kπ = trans (ι.π γ a b (I.tyᵒ kπ))
           (trans (cong₃ G₀FI.π (γβ .conβ kγ) (aβ .tyβ ka) (bβ .tyβ kb))
-            (G₀FI.π≡return (G₀FI.con (γ , kγ)) (G₀FI.ty (a , ka))
+            (G₀FI.πη (G₀FI.con (γ , kγ)) (G₀FI.ty (a , ka))
               (G₀FI.ty (b , kb)) refl refl (cong G₀FI.con (ΣP≡ _ _ a₁))
               refl (cong G₀FI.con (ΣP≡ _ _ b₁))))
           where
@@ -784,12 +812,29 @@ module _ {ℓA}
           a₁ = I.π-a₁ γ a b kπ
           kb = I.π-b γ a b kπ
           b₁ = I.π-b₁ γ a b kπ
+    βP .PropDispAlgebra.π∞ γ X b γβ bβ =
+      mkBeta (λ k → ⊥e (π∞≢c γ X b k)) tβ
+        where
+        tβ : ∀ kπ∞ → ι.θ (I.π∞ γ X b) ≡ return (G₀FI.ty (I.π∞ γ X b , kπ∞))
+        tβ kπ∞ = trans (ι.π∞ γ X b (I.tyᵒ kπ∞))
+          (trans
+            (cong₂ (λ γ' b' → G₀FI.π∞ γ' X b')
+              (γβ .conβ kγ) (funExt λ x → bβ x .tyβ (kb x)))
+            (G₀FI.π∞η (G₀FI.con (γ , kγ)) X
+              (λ x → G₀FI.ty (b x , kb x)) refl (λ _ → refl)
+              (λ x → cong G₀FI.con (ΣP≡ _ _ (kb₁ x)))))
+          where
+          kγ = I.π∞-γ γ X b kπ∞
+          kb : ∀ x → I.[ b x ] ≡ I.t̂
+          kb x = I.π∞-b γ X b kπ∞ x
+          kb₁ : ∀ x → I.ty₁ (b x) ≡ γ
+          kb₁ x = I.π∞-b₁ γ X b kπ∞ x
     βP .PropDispAlgebra.σ γ a b γβ aβ bβ = mkBeta (λ k → ⊥e (σ≢c γ a b k)) tβ
         where
         tβ : ∀ kσ → ι.θ (I.σ γ a b) ≡ return (G₀FI.ty (I.σ γ a b , kσ))
-        tβ kσ = trans (ι.σ γ a b (∨i₂ kσ))
+        tβ kσ = trans (ι.σ γ a b (I.tyᵒ kσ))
           (trans (cong₃ G₀FI.σ (γβ .conβ kγ) (aβ .tyβ ka) (bβ .tyβ kb))
-            (G₀FI.σ≡return (G₀FI.con (γ , kγ)) (G₀FI.ty (a , ka))
+            (G₀FI.ση (G₀FI.con (γ , kγ)) (G₀FI.ty (a , ka))
               (G₀FI.ty (b , kb)) refl refl (cong G₀FI.con (ΣP≡ _ _ a₁))
               refl (cong G₀FI.con (ΣP≡ _ _ b₁))))
           where
@@ -865,4 +910,3 @@ module _ {ℓA}
       ≈.≈syntax._∎ {S = D.HomSetoid FI A} (ε A D.∘ F₁ (recᵂ (G₀ A)))
       where
       open ≈.≈syntax {S = D.HomSetoid FI A}
--}
