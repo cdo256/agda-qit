@@ -234,7 +234,6 @@ open import QIT.Relation.Binary
           (G.▷.k▷ (G.▷.dat γ a kγ ka (cong fst a₁))) kb
           (cong fst b₁))
 
-{-
 ε-natural : ∀ {ℓA ℓB} {A : D.Algebra ℓA} {B : D.Algebra ℓB}
   → (f : D.Hom A B)
   → (f D.∘ ε A) D.≈ (ε B D.∘ F₁ (G₁ f))
@@ -282,25 +281,15 @@ open import QIT.Relation.Binary
 
 ε⁻ : ∀ {ℓA} (A : D.Algebra ℓA) → D.Hom A (F₀ (G₀ A))
 ε⁻ A = record
-  {
-  --   conᴿ = conᴿ
-  -- ; tyᴿ = tyᴿ
-  -- ; ty₁ᴿ = ty₁ᴿ
-  -- ; ∙ᴿ = ∙ᴿ
-  -- ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-  -- ; uᴿ = uᴿ
-  -- ; πᴿ = λ γ a b a₁ b₁ →
-  --     πᴿ γ a b a₁ b₁
-  --       (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-  --       (≡.trans (ty₁ᴿ b)
-  --         (≡.trans (≡.cong conᴿ b₁)
-  --           (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
-  -- ; σᴿ = λ γ a b a₁ b₁ →
-  --     σᴿ γ a b a₁ b₁
-  --       (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-  --       (≡.trans (ty₁ᴿ b)
-  --         (≡.trans (≡.cong conᴿ b₁)
-  --           (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+  { conᴿ = conᴿ
+  ; tyᴿ = tyᴿ
+  ; ty₁ᴿ = ty₁ᴿ
+  ; ∙ᴿ = ∙ᴿ
+  ; ▷ᴿ = ▷ᴿ
+  ; uᴿ = uᴿ
+  ; πᴿ = πᴿ
+  ; π∞ᴿ = π∞ᴿ
+  ; σᴿ = σᴿ
   }
   module ε⁻ where
   open ≡
@@ -327,88 +316,67 @@ open import QIT.Relation.Binary
     → (a₁ : DA.ty₁ a ≡ γ)
     → conᴿ (DA.▷ γ a a₁) ≡ FGA.▷ (conᴿ γ) (tyᴿ a)
            (ΣP≡ _ _ (G.ty₁≡return γ a a₁))
-  ▷ᴿ γ a a₁ = ΣP≡ _ _ let u = G.▷.η (G.con γ) (G.ty a) refl refl (cong G.con a₁) in {!!}
+  ▷ᴿ γ a a₁ = ΣP≡ _ _ (sym (G.▷.η d))
     where
-    a₁' : G.ty₁₀ (G.ty a) refl ≡ G.con γ
-    a₁' = cong G.con a₁
-    open G.▷.Data (G.▷.dat (ι (G.con γ)) (ι (G.ty a)) (G.kcon γ) (G.kty a) (mk≡↓ (∧i tt* , ∧i refl , tt*) tt* a₁'))
-  
-{-
-  ty₁ι : (a : DA.Ty) → G.ty₁ (ι (G.ty a)) ≡ ι (G.con (DA.ty₁ a))
-  ty₁ι a = mk≡↓ (∧i tt* , ∧i refl , tt*) tt* refl
-
-  ▷ι : (γ : DA.Con) (a : DA.Ty)
-    → (a₁ : DA.ty₁ a ≡ γ)
-    → G.▷ (ι (G.con γ)) (ι (G.ty a)) ≡ ι (G.con (DA.▷ γ a a₁))
-  ▷ι γ a a₁ = mk≡↓ q tt* refl
-    where
-    q : G.▷ (ι (G.con γ)) (ι (G.ty a)) ↓
-    q = ∧i tt* , ∧i tt* , ∧i refl , ∧i refl , ∧i cong G.con a₁ , tt*
-
-  uι : (γ : DA.Con) → G.u (ι (G.con γ)) ≡ ι (G.ty (DA.u γ))
-  uι γ = mk≡↓ q tt* refl
-    where
-    q : G.u (ι (G.con γ)) .Cond
-    q = ∧i tt* , ∧i refl , tt*
-
-  πι : (γ : DA.Con) (a b : DA.Ty)
-    → (a₁ : DA.ty₁ a ≡ γ)
-    → (b₁ : DA.ty₁ b ≡ DA.▷ γ a a₁)
-    → G.π (ι (G.con γ)) (ι (G.ty a)) (ι (G.ty b))
-    ≡ ι (G.ty (DA.π γ a b a₁ b₁))
-  πι γ a b a₁ b₁ = mk≡↓ q tt* refl
-    where
-    q : G.π (ι (G.con γ)) (ι (G.ty a)) (ι (G.ty b)) .Cond
-    q = ∧i tt* , ∧i tt* , ∧i tt* ,
-        ∧i refl , ∧i refl , ∧i cong G.con a₁ ,
-        ∧i refl , ∧i cong G.con b₁ , tt*
-
-  σι : (γ : DA.Con) (a b : DA.Ty)
-    → (a₁ : DA.ty₁ a ≡ γ)
-    → (b₁ : DA.ty₁ b ≡ DA.▷ γ a a₁)
-    → G.σ (ι (G.con γ)) (ι (G.ty a)) (ι (G.ty b))
-    ≡ ι (G.ty (DA.σ γ a b a₁ b₁))
-  σι γ a b a₁ b₁ = mk≡↓ q tt* refl
-    where
-    q : G.σ (ι (G.con γ)) (ι (G.ty a)) (ι (G.ty b)) .Cond
-    q = ∧i tt* , ∧i tt* , ∧i tt* ,
-        ∧i refl , ∧i refl , ∧i cong G.con a₁ ,
-        ∧i refl , ∧i cong G.con b₁ , tt*
-  -}
-
-{-
-  conᴿ : DA.Con → DFGA.Con
-  conᴿ γ =
-    let
-      u : ΣP G.Atom (λ γ₁ → G.[ γ₁ ]₀ ≡ G.ĉ)
-      u = G.Con→ConΣ γ
-    in return {!!} , {!!}
-
-  --return (G.con γ) , {!mk≡↓ (∧i tt* , tt*) tt* refl!}
-
-  -}
+    γ₀ = G.con γ
+    a₀ = G.ty a
+    kγ₀ : G.[ ι γ₀ ] ≡ G.cʰ
+    kγ₀ = mk≡↓ (G.[]↓ (ι γ₀) tt*) tt* refl
+    ka₀ : G.[ ι a₀ ] ≡ G.tʰ
+    ka₀ = mk≡↓ (G.[]↓ (ι a₀) tt*) tt* refl
+    a₁₀ : G.ty₁ (ι a₀) ≡ ι γ₀
+    a₁₀ = mk≡↓ (G.ty₁↓ (ι a₀) ka₀) tt* (cong G.con a₁)
+    d : G.▷.Data (ι γ₀) (ι a₀)
+    d = G.▷.dat (ι γ₀) (ι a₀) kγ₀ ka₀ a₁₀
 
   uᴿ : ∀ γ → tyᴿ (DA.u γ) ≡ DFGA.u (conᴿ γ)
-  uᴿ γ = ΣP≡ _ _ (sym (uι γ))
+  uᴿ γ = ΣP≡ _ _ (sym (G.u.η d))
+    where
+    γ₀ = G.con γ
+    kγ₀ : G.[ ι γ₀ ] ≡ G.cʰ
+    kγ₀ = mk≡↓ (G.[]↓ (ι γ₀) tt*) tt* refl
+    d : G.u.Data (ι γ₀)
+    d = G.u.dat (ι γ₀) kγ₀
 
-  πᴿ : ∀ γ a b
-    → (a₁ : DA.ty₁ a ≡ γ)
-    → (b₁ : DA.ty₁ b ≡ DA.▷ γ a a₁)
-    → (a₁' : DFGA.ty₁ (tyᴿ a) ≡ conᴿ γ)
-    → (b₁' : DFGA.ty₁ (tyᴿ b) ≡ DFGA.▷ (conᴿ γ) (tyᴿ a) a₁')
+  πᴿ : ∀ γ a b a₁ b₁
     → tyᴿ (DA.π γ a b a₁ b₁)
-    ≡ DFGA.π (conᴿ γ) (tyᴿ a) (tyᴿ b) a₁' b₁'
-  πᴿ γ a b a₁ b₁ a₁' b₁' = ΣP≡ _ _ (sym (πι γ a b a₁ b₁))
+    ≡ DFGA.π (conᴿ γ) (tyᴿ a) (tyᴿ b)
+        (trans (ty₁ᴿ a) (cong conᴿ a₁))
+        (trans (ty₁ᴿ b)
+          (trans (cong conᴿ b₁) (▷ᴿ γ a a₁)))
+  πᴿ γ a b a₁ b₁ = ΣP≡ _ _ (sym (G.π.η d))
+    where
+    ka₁ = G.ty₁≡return γ a a₁
+    kb₁ = trans (G.ty₁≡return (DA.▷ γ a a₁) b b₁)
+      (sym (G.▷η (G.con γ) (G.ty a) refl refl (cong G.con a₁)))
+    d = G.π.dat (ι (G.con γ)) (ι (G.ty a)) (ι (G.ty b))
+      (G.kcon γ) (G.kty a) ka₁ (G.kty b) kb₁
 
-  σᴿ : ∀ γ a b
-    → (a₁ : DA.ty₁ a ≡ γ)
-    → (b₁ : DA.ty₁ b ≡ DA.▷ γ a a₁)
-    → (a₁' : DFGA.ty₁ (tyᴿ a) ≡ conᴿ γ)
-    → (b₁' : DFGA.ty₁ (tyᴿ b) ≡ DFGA.▷ (conᴿ γ) (tyᴿ a) a₁')
+  π∞ᴿ : ∀ γ X b b₁
+    → tyᴿ (DA.π∞ γ X b b₁)
+    ≡ DFGA.π∞ (conᴿ γ) X (λ x → tyᴿ (b x))
+        (λ x → trans (ty₁ᴿ (b x)) (cong conᴿ (b₁ x)))
+  π∞ᴿ γ X b b₁ = ΣP≡ _ _ (sym (G.π∞.η d))
+    where
+    d = G.π∞.dat (ι (G.con γ)) X (λ x → ι (G.ty (b x)))
+      (G.kcon γ) (λ x → G.kty (b x))
+      (λ x → G.ty₁≡return γ (b x) (b₁ x))
+
+  σᴿ : ∀ γ a b a₁ b₁
     → tyᴿ (DA.σ γ a b a₁ b₁)
-    ≡ DFGA.σ (conᴿ γ) (tyᴿ a) (tyᴿ b) a₁' b₁'
-  σᴿ γ a b a₁ b₁ a₁' b₁' = ΣP≡ _ _ (sym (σι γ a b a₁ b₁))
+    ≡ DFGA.σ (conᴿ γ) (tyᴿ a) (tyᴿ b)
+        (trans (ty₁ᴿ a) (cong conᴿ a₁))
+        (trans (ty₁ᴿ b)
+          (trans (cong conᴿ b₁) (▷ᴿ γ a a₁)))
+  σᴿ γ a b a₁ b₁ = ΣP≡ _ _ (sym (G.σ.η d))
+    where
+    ka₁ = G.ty₁≡return γ a a₁
+    kb₁ = trans (G.ty₁≡return (DA.▷ γ a a₁) b b₁)
+      (sym (G.▷η (G.con γ) (G.ty a) refl refl (cong G.con a₁)))
+    d = G.σ.dat (ι (G.con γ)) (ι (G.ty a)) (ι (G.ty b))
+      (G.kcon γ) (G.kty a) ka₁ (G.kty b) kb₁
 
+{-
 εε⁻ : ∀ {ℓA} (A : D.Algebra ℓA) → (ε A D.∘ ε⁻ A) D.≈ D.id
 εε⁻ A = D.mk≈ (λ γ → ≡.refl) (λ a → ≡.refl)
 
