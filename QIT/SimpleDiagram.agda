@@ -20,7 +20,7 @@ module <p = IsWeakPreorder (<p .proj₂)
 open FunExt funExt*
 
 open import QIT.Setoid
-open import QIT.Setoid.Quotient
+open import QIT.Setoid.Quotient hiding (map)
 open import QIT.Setoid.Hom 
 
 open SQ
@@ -41,6 +41,45 @@ record Diagram ℓD : Set (ℓA ⊔ ℓ< ⊔ lsuc ℓD) where
     edge : ∀ {x y} → x < y → ob x → ob y
     nat : ∀ {x y z} → (p : x < y) → (q : y < z)
       → ∀ a → edge (<p.trans p q) a ≡ edge q (edge p a)
+
+-- A morphism of setoid-valued diagrams consists of a component homomorphism
+-- at every index, compatible with every edge of the diagrams.
+record DiagramMorphism≈
+  {ℓD ℓD' ℓE ℓE'}
+  (D : Diagram≈ ℓD ℓD') (E : Diagram≈ ℓE ℓE')
+  : Set (ℓA ⊔ ℓ< ⊔ ℓD ⊔ ℓD' ⊔ ℓE ⊔ ℓE') where
+  open ≈
+  module D = Diagram≈ D
+  module E = Diagram≈ E
+  field
+    ob : ∀ i → Hom (D.ob i) (E.ob i)
+    commutes : ∀ {i j} (p : i < j)
+      → (E.edge p ∘ ob i) ≈h (ob j ∘ D.edge p)
+
+-- A morphism of set-valued diagrams is the strict version of the same
+-- naturality condition.
+record DiagramMorphism
+  {ℓD ℓE}
+  (D : Diagram ℓD) (E : Diagram ℓE)
+  : Set (ℓA ⊔ ℓ< ⊔ ℓD ⊔ ℓE) where
+  module D = Diagram D
+  module E = Diagram E
+  field
+    ob : ∀ i → D.ob i → E.ob i
+    commutes : ∀ {i j} (p : i < j) (a : D.ob i)
+      → ob j (D.edge p a) ≡ E.edge p (ob i a)
+
+-- Extract the underlying component map from a setoid diagram morphism.
+map≈ : ∀ {ℓD ℓD' ℓE ℓE'}
+     {D : Diagram≈ ℓD ℓD'} {E : Diagram≈ ℓE ℓE'}
+     → DiagramMorphism≈ D E
+     → (i : A) → ⟨ Diagram≈.ob D i ⟩ → ⟨ Diagram≈.ob E i ⟩
+map≈ m i = m .DiagramMorphism≈.ob i .Hom.to
+
+-- Extract the underlying component map from a strict diagram morphism.
+map : ∀ {ℓD ℓE} {D : Diagram ℓD} {E : Diagram ℓE}
+    → DiagramMorphism D E → (i : A) → Diagram.ob D i → Diagram.ob E i
+map m i = m .DiagramMorphism.ob i
 
 _/≈ᴰ : ∀ {ℓD ℓD'}
      → Diagram≈ ℓD ℓD'
