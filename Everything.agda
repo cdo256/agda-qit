@@ -88,8 +88,8 @@ import QIT.Category.FamilyOfSetoids
 import QIT.Functor.Base
 import QIT.Functor.Properties
 import QIT.Functor.NatTrans
-import QIT.Functor.Diagram
 import QIT.Functor.Quotient
+import QIT.SimpleDiagram
 
 -- Container
 import QIT.Container.Base
@@ -109,8 +109,10 @@ import QIT.QW.Equation
 import QIT.QW.Signature
 import QIT.QW.Subclasses
 import QIT.QW.Algebra
-import QIT.QW.Stage
-import QIT.QW.Diagram
+import QIT.QW.Stage.DepthBounded
+import QIT.QW.Stage.DepthBounded.Diagram
+import QIT.QW.Stage.IteratedMonad
+import QIT.QW.Stage.IteratedMonad.Diagram
 import QIT.QW.Locality
 import QIT.QW.Cocontinuity
 import QIT.QW.Cocontinuity.FromDepthPreservation

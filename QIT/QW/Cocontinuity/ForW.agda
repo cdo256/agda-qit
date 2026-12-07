@@ -26,7 +26,7 @@ module QIT.QW.Cocontinuity.ForW
   ⦃ propExt* : PropExt ⦄ 
   ⦃ sq* : SetQuotients ⦄
   {ℓS ℓP} (S : Set ℓS) (P : S → Set ℓP)
-  ⦃ epo* : ExtensionalPlumpOrdinals ⦄
+  ⦃ epo* : InitialExtensionalPlumpOrdinals S P ⦄
   where
 
 private

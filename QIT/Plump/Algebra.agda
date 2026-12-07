@@ -1,15 +1,15 @@
 open import QIT.Prelude
 open import QIT.Prop hiding (⊥; _∨_)
 open import QIT.Container.Base as W using (⟦_◁_⟧)
-open import QIT.Relation.Binary using (WellFounded)
+open import QIT.Relation.Binary
 open import QIT.Relation.Subset
 
 module QIT.Plump.Algebra
   ⦃ pathElim* : PathElim ⦄       
+  {ℓS ℓP} (S : Set ℓS) (P : S → Set ℓP)
   where
 
 record PlumpAlgebra
-  {ℓS ℓP} (S : Set ℓS) (P : S → Set ℓP)
   : Set (lsuc ℓS ⊔ lsuc ℓP) where
 
   infix 4 _≤_ _<_
@@ -49,63 +49,134 @@ record PlumpAlgebra
     ⊥ᶻ : Z
     ⊥ᶻ≤ : ∀ {α} → ⊥ᶻ ≤ α
 
-    -- iswf< : WellFounded _<_
+    iswf< : WellFounded _<_
+
+  <wp : WeakPreorder Z _
+  <wp = _<_ , record { trans = λ p q → << q p }
 
 record ExtensionalPlumpAlgebra
-  {ℓS ℓP} (S : Set ℓS) (P : S → Set ℓP)
   : Set (lsuc ℓS ⊔ lsuc ℓP) where
   field
-    Zᴬ : PlumpAlgebra S P
+    Zᴬ : PlumpAlgebra
 
   open PlumpAlgebra Zᴬ public
 
   field
     antisym : ∀ {α β} → α ≤ β → β ≤ α → α ≡ β
 
-  -- [_]ᶻ : Z₀.Z → Z
-  -- [ W.sup (Z₀.⊥ₛ , f) ]ᶻ = ⊥ᶻ
-  -- [ W.sup (Z₀.∨ₛ , f) ]ᶻ =
-  --      [ f (inj₁ tt*) ]ᶻ
-  --   ∨ᶻ [ f (inj₂ tt*) ]ᶻ
-  -- [ W.sup (Z₀.ιₛ s , f) ]ᶻ =
-  --   sup (s , λ i → [ f i ]ᶻ)
-  -- ιᶻ-factors : ∀ x → [ Z₀Prop.ιᶻ x ]ᶻ ≡ ιᶻ x
-  -- ιᶻ-factors (W.sup (s , f)) =
-  --   ≡.cong (λ ○ → sup (s , ○))
-  --          (funExt λ i → ιᶻ-factors (f i))
-  -- ≤[_]ᶻ : ∀ {α β : Z₀.Z}
-  --       → α Z₀.≤ β → [ α ]ᶻ ≤ [ β ]ᶻ
-  -- <[_]ᶻ : ∀ {α β : Z₀.Z}
-  --       → α Z₀.< β → [ α ]ᶻ < [ β ]ᶻ
-  -- <[_]ᶻ {α} {W.sup (Z₀.⊥ₛ , ξ)} (Z₀.<sup () α≤ξi)
-  -- <[_]ᶻ {α} {W.sup (Z₀.∨ₛ , ξ)} (Z₀.<sup (inj₁ tt*) α≤ξ₁) =
-  --   <≤ ∨ᶻ-l< ≤[ α≤ξ₁ ]ᶻ
-  -- <[_]ᶻ {α} {W.sup (Z₀.∨ₛ , ξ)} (Z₀.<sup (inj₂ tt*) α≤ξ₂) =
-  --   <≤ ∨ᶻ-r< ≤[ α≤ξ₂ ]ᶻ
-  -- <[_]ᶻ {α} {W.sup (Z₀.ιₛ s , ξ)} (Z₀.<sup i α≤ξi) =
-  --   <sup i ≤[ α≤ξi ]ᶻ
-  -- ≤[_]ᶻ {W.sup (Z₀.⊥ₛ , ξ)} {β} _ = ⊥ᶻ≤
-  -- ≤[_]ᶻ {W.sup (Z₀.∨ₛ , ξ)} {β} (Z₀.sup≤ ξ<β) =
-  --   ∨ᶻ≤ <[ ξ<β (inj₁ tt*) ]ᶻ <[ ξ<β (inj₂ tt*) ]ᶻ
-  -- ≤[_]ᶻ {W.sup (Z₀.ιₛ s , ξ)} {β} (Z₀.sup≤ ξ<β) =
-  --   sup≤ (λ i → <[ ξ<β i ]ᶻ)
 
-  -- ιᶻ≤ιᶻ : ∀ x y
-  --   → Z₀Prop.ιᶻ x Z₀.≤ Z₀Prop.ιᶻ y 
-  --   → ιᶻ x ≤ ιᶻ y
-  -- ιᶻ≤ιᶻ x y p =
-  --   ≡.substp₂ _≤_
-  --     (ιᶻ-factors x)
-  --     (ιᶻ-factors y)
-  --     ≤[ p ]ᶻ
-
-  -- ιᶻ≤≥ιᶻ : ∀ x y
-  --   → Z₀Prop.ιᶻ x Z₀.≤≥ Z₀Prop.ιᶻ y 
-  --   → ιᶻ x ≤ ιᶻ y ∧ ιᶻ y ≤ ιᶻ x
-  -- ιᶻ≤≥ιᶻ x y (∧i p , q) = ∧i ιᶻ≤ιᶻ x y p , ιᶻ≤ιᶻ y x q
-
-record ExtensionalPlumpOrdinals : Setω where
+record PlumpHom
+  (A B : PlumpAlgebra)
+  : Set (lsuc ℓS ⊔ lsuc ℓP) where
+  module A = PlumpAlgebra A
+  module B = PlumpAlgebra B
   field
-    Zᴬe : ∀ {ℓS ℓP} (S : Set ℓS) (P : S → Set ℓP)
-        → ExtensionalPlumpAlgebra S P
-  
+    Z : A.Z → B.Z
+    sup : (s : S)
+      → (f : P s → A.Z)
+      → Z (A.sup (s , f)) ≡ B.sup (s , λ i → Z (f i))
+    _<_ : ∀ {α β} → α A.< β → Z α B.< Z β
+    _≤_ : ∀ {α β} → α A.≤ β → Z α B.≤ Z β
+
+
+record _≈ᵖ_
+  {A B : PlumpAlgebra}
+  (f g : PlumpHom A B)
+  : Set (lsuc ℓS ⊔ lsuc ℓP) where
+  module f = PlumpHom f
+  module g = PlumpHom g
+  field
+    Z : ∀ α → f.Z α ≡ g.Z α
+
+record InitialExtensionalPlumpOrdinals
+  : Set (lsuc ℓS ⊔ lsuc ℓP) where
+  field
+    Zᴬe : ExtensionalPlumpAlgebra
+    recZᴬ
+      : (Zᴬ' : ExtensionalPlumpAlgebra)
+      → PlumpHom (ExtensionalPlumpAlgebra.Zᴬ Zᴬe)
+                (ExtensionalPlumpAlgebra.Zᴬ Zᴬ')
+    rec!Zᴬ
+      : (Zᴬ' : ExtensionalPlumpAlgebra)
+      → (f : PlumpHom (ExtensionalPlumpAlgebra.Zᴬ Zᴬe)
+                      (ExtensionalPlumpAlgebra.Zᴬ Zᴬ'))
+      → f ≈ᵖ recZᴬ Zᴬ'
+  open ExtensionalPlumpAlgebra Zᴬe
+
+  open import QIT.Relation.Binary
+
+  private
+    A : (δ : Z) → PlumpAlgebra
+    A δ = record
+      { Z = ΣP Z (λ α → (∀ γ → γ < α → γ < δ) → α ≤ δ)
+      ; sup = λ (s , f)
+        → (sup (s , (λ i → f i .fst)))
+        , λ p → sup≤ λ i → p (f i .fst) (<sup i (≤refl _))
+      ; _<_ = λ (α , _) (β , _) → α < β
+      ; _≤_ = λ (α , _) (β , _) → α ≤ β
+      ; sup≤ = sup≤
+      ; <sup = λ i p → <sup i p
+      ; ≤≤ = ≤≤
+      ; ≤< = ≤<
+      ; <≤ = <≤
+      ; << = <<
+      ; <→≤ = <→≤
+      ; ≤refl = λ (α , _) → ≤refl α
+      ; _∨ᶻ_ = λ (α , pα) (β , pβ) → α ∨ᶻ β , λ p → ∨ᶻ≤ (p α ∨ᶻ-l<) (p β ∨ᶻ-r<)
+      ; ∨ᶻ-l< = ∨ᶻ-l<
+      ; ∨ᶻ-r< = ∨ᶻ-r<
+      ; ∨ᶻ≤ = ∨ᶻ≤
+      ; ∨ᶻ-flip = ∨ᶻ-flip
+      ; ⊥ᶻ = ⊥ᶻ , λ _ → ⊥ᶻ≤
+      ; ⊥ᶻ≤ = ⊥ᶻ≤
+      ; iswf< = wfProj _<_ fst (ExtensionalPlumpAlgebra.iswf< Zᴬe)
+      }
+
+    Ae : (δ : Z) → ExtensionalPlumpAlgebra
+    Ae δ = record { Zᴬ = A δ ; antisym = λ p q → ΣP≡ _ _ (antisym p q) }
+
+  -- Quasi-extensionality
+  qext : ∀ {α β} → (∀ γ → γ < α → γ < β) → α ≤ β  
+  qext {α} {β} = u
+    where
+    r : PlumpHom (ExtensionalPlumpAlgebra.Zᴬ Zᴬe)
+                (ExtensionalPlumpAlgebra.Zᴬ (Ae β))
+    r = recZᴬ (Ae β)
+    module r = PlumpHom r
+    ι : PlumpHom (ExtensionalPlumpAlgebra.Zᴬ Zᴬe)
+                (ExtensionalPlumpAlgebra.Zᴬ Zᴬe)
+    ι = record
+      { Z = λ α → α
+      ; sup = λ s f → ≡.refl
+      ; _<_ = λ p → p
+      ; _≤_ = λ p → p
+      }
+    k : PlumpHom (ExtensionalPlumpAlgebra.Zᴬ Zᴬe)
+                (ExtensionalPlumpAlgebra.Zᴬ Zᴬe)
+    k = record
+      { Z = λ α → r.Z α .fst
+      ; sup = λ s f → ≡.cong fst (r.sup s f)
+      ; _<_ = r._<_
+      ; _≤_ = r._≤_
+      }
+    module uk = _≈ᵖ_ (rec!Zᴬ Zᴬe k)
+    module ui = _≈ᵖ_ (rec!Zᴬ Zᴬe ι)
+    q : r.Z α .fst ≡ α
+    q = ≡.trans
+      (uk.Z α)
+      (≡.sym (ui.Z α))
+    u : ((γ : Z) → γ < α → γ < β) → α ≤ β
+    u = substp (λ α → ((γ : Z) → γ < α → γ < β) → α ≤ β) q (r.Z α .snd)
+
+  ext : ∀ {α β} → (∀ γ → γ < α ⇔ γ < β) → α ≡ β  
+  ext p =
+    antisym (qext (λ γ → p γ .∧e₁))
+            (qext (λ γ → p γ .∧e₂))
+
+
+{-
+record ExtensionalPlumpOrdinals : Setω where
+field
+  Zᴬe : ∀ {ℓS ℓP} (S : Set ℓS) (P : S → Set ℓP)
+      → InitialExtensionalPlumpOrdinals S P
+-}

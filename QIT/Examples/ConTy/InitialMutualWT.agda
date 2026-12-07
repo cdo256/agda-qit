@@ -390,10 +390,6 @@ Class→Tag = map Class₀→Tag₀
 Class₀→CT : Class₀ → I.CT
 Class₀→CT g = Tag→CT (Class₀→Tag₀ g)
 
--- # -> nothing
--- []k̂ _ -> I.k̂
--- []ĉ -> I.ĉ
--- []t̂ -> I.t̂
 Class→CT : Class → Maybe I.CT
 Class→CT = map Class₀→CT
 

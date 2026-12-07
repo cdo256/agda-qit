@@ -181,6 +181,17 @@ subst-inv : ∀ {ℓA ℓP} {A : Set ℓA} (P : A → Set ℓP) {x y : A}
 subst-inv P refl {u} =
   subst-subst P refl refl u
 
+transport-transport : ∀ {ℓA} {A B C : Set ℓA}
+            → (A≡B : A ≡ B) (B≡C : B ≡ C) (x : A)
+            → transport B≡C (transport A≡B x) ≡ transport (trans A≡B B≡C) x
+transport-transport refl refl p = refl
+
+transport-inv : ∀ {ℓA} {A B : Set ℓA}
+            → (p : A ≡ B) {x : A}
+            → transport (sym p) (transport p x) ≡ x
+transport-inv refl {u} =
+  transport-transport refl refl u
+
 dcong : {A : Set ℓA} {B : A → Set ℓB} (f : (x : A) → B x)
       → ∀ {x y} → (p : x ≡ y) → subst B p (f x) ≡ f y
 dcong f {x = x} refl = refl
@@ -239,9 +250,17 @@ funExt⁻ : ∀ {ℓA ℓB} → {A : Set ℓA} {B : A → Set ℓB} {f g : ∀ x
        → f ≡ g → (∀ x → f x ≡ g x)
 funExt⁻ refl _ = refl
 
+funExti⁻ : ∀ {ℓA ℓB} → {A : Set ℓA} {B : A → Set ℓB} {f g : ∀ {x} → B x}
+       → _≡_ {A = ∀ {x} → B x} f g → (∀ x → f {x} ≡ g {x})
+funExti⁻ refl _ = refl
+
 funExtp⁻ : ∀ {ℓA ℓB} → {A : Prop ℓA} {B : A → Set ℓB} {f g : ∀ x → B x}
        → f ≡ g → (∀ x → f x ≡ g x)
 funExtp⁻ refl _ = refl
+
+funExtip⁻ : ∀ {ℓA ℓB} → {A : Prop ℓA} {B : A → Set ℓB} {f g : ∀ {x} → B x}
+       → _≡_ {A = ∀ {x} → B x} f g → (∀ x → f {x} ≡ g {x})
+funExtip⁻ refl _ = refl
 
 -- Commutation of subst with function composition
 subst-∘ : ∀ {ℓA ℓB ℓC} {A : Set ℓA} {B : Set ℓB} {C : B → Set ℓC}
@@ -343,3 +362,36 @@ subst-cong
   → subst (λ x → C (f x)) p c
   ≡ subst C (cong f p) c
 subst-cong C f refl c = refl
+
+record _≡ʰ_
+  {ℓA} {A B : Set ℓA}
+  (x : A) (y : B) : Prop (lsuc ℓA) where
+  constructor mk≡ʰ
+  field
+    ty≡ʰ : A ≡ B
+    tm≡ʰ : transport ty≡ʰ x ≡ y
+
+open _≡ʰ_ public
+
+reflʰ : ∀ {ℓA} {A : Set ℓA} (x : A) → x ≡ʰ x
+reflʰ x = mk≡ʰ refl refl
+symʰ : ∀ {ℓA} {A B : Set ℓA} {x : A} {y : B} → x ≡ʰ y → y ≡ʰ x
+symʰ (mk≡ʰ p₁ p₂) = mk≡ʰ (sym p₁) (dsym (λ X → X) p₁ p₂)
+transʰ : ∀ {ℓA} {A B C : Set ℓA} {x : A} {y : B} {z : C} → x ≡ʰ y → y ≡ʰ z → x ≡ʰ z
+transʰ (mk≡ʰ p₁ p₂) (mk≡ʰ q₁ q₂) = mk≡ʰ (trans p₁ q₁) (dtrans (λ X → X) p₁ q₁ p₂ q₂)
+
+transport≡ʰ : ∀ {ℓA} {A B : Set ℓA} → (p : A ≡ B) → (x : A)
+  → transport p x ≡ʰ x
+transport≡ʰ p x = record
+  { ty≡ʰ = sym p
+  ; tm≡ʰ = transport-inv p }
+
+subst≡ʰ : ∀ {ℓA ℓB} {A : Set ℓA} (B : A → Set ℓB)
+  {a₁ a₂ : A} (p : a₁ ≡ a₂) (x : B a₁)
+  → subst B p x ≡ʰ x
+subst≡ʰ B p x = record
+  { ty≡ʰ = sym (cong B p)
+  ; tm≡ʰ = trans
+      (cong (transport (sym (cong B p)))
+        (subst-cong (λ X → X) B p x))
+      (transport-inv (cong B p)) }
