@@ -9,7 +9,7 @@ open import QIT.Relation.Binary
 open import QIT.Relation.SetQuotient
 
 -- The strict size-indexed diagram associated to an iterated-monad fixed point.
-module QIT.QW.Stage.IteratedDiagram
+module QIT.QW.Stage.IteratedFreeMonadDiagram
   ⦃ pathElim* : PathElim ⦄
   ⦃ a!c* : A!C ⦄
   ⦃ funExt* : FunExt ⦄
