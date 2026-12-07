@@ -369,6 +369,21 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
       where
       p = (prev j {j<i}) .proj₂ .stage k {k<j}
 
+    pair-transport : ∀ (j : Size) (k : Size) {k<j}
+      {X Y : IdxStructᵇ j}
+      (p : X ≡ Y)
+      (e : Dᵇ X k {k<j} ≡ Dᵇ Y k {k<j})
+      (t : Expr (Dᵇ Y k {k<j}))
+      → subst Wᵇ p (pairᵇ k (subst (λ (X : Set ℓV) → Expr X) (≡.sym e) t))
+      ≡ pairᵇ k t
+    pair-transport j k {k<j} ≡.refl e t =
+      ≡.trans
+        (subst-refl (pairᵇ k (subst (λ (X : Set ℓV) → Expr X) (≡.sym e) t)))
+        (≡.cong (pairᵇ k)
+          (≡.trans
+            (subst-irrel (≡.sym e) ≡.refl t)
+            (subst-refl t)))
+
     τi : τᵇ-type i domi
     τi j {j<i} k {k<j} t =
       Q.[ pairᵇ k {k<j}
@@ -399,7 +414,45 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
     δi = record
       { stage = λ j {j<i} →
           box (≡.cong ◇ (≡.sym (Di↓ᵇ j {j<i})))
-      ; beta = λ j {j<i} k {k<j} t → {!!} }
+      ; beta = beta-i }
+      where
+      open ≡.≡-Reasoning
+
+      beta-i : ∀ j {j<i} k {k<j} (t : Expr (Dᵇ Di k {<ᵇ<ᵇ j<i k<j}))
+        → subst (λ (X : Set ℓV) → X)
+            (≡.cong ◇ (≡.sym (Di↓ᵇ j {j<i})))
+            (τᵇ Di j {j<i} k {k<j} t)
+          ≡ Q.[ pairᵇ k {k<j} t ]
+      beta-i j {j<i} k {k<j} t =
+        subst (λ (X : Set ℓV) → X)
+          (≡.cong ◇ (≡.sym (Di↓ᵇ j {j<i})))
+          (τᵇ Di j {j<i} k {k<j} t)
+          ≡⟨ subst-irrel
+               (≡.cong ◇ (≡.sym (Di↓ᵇ j {j<i})))
+               (≡.cong ◇ (≡.sym (Di↓ᵇ j {j<i})))
+               (τᵇ Di j {j<i} k {k<j} t) ⟩
+        subst (λ (X : Set ℓV) → X)
+          (≡.cong ◇ (≡.sym (Di↓ᵇ j {j<i})))
+          Q.[ pairᵇ k {k<j}
+            (subst (λ (X : Set ℓV) → Expr X)
+              (domi< j {j<i} k {k<j}) t) ]
+          ≡⟨ ≡.sym (subst-cong (λ (X : Set ℓV) → X) ◇
+               (≡.sym (Di↓ᵇ j {j<i})) _ ) ⟩
+        subst (λ (X : IdxStructᵇ j) → ◇ X)
+          (≡.sym (Di↓ᵇ j {j<i}))
+          Q.[ pairᵇ k {k<j}
+            (subst (λ (X : Set ℓV) → Expr X)
+              (domi< j {j<i} k {k<j}) t) ]
+          ≡⟨ quotient-transport (≡.sym (Di↓ᵇ j {j<i})) _ ⟩
+        Q.[ subst Wᵇ (≡.sym (Di↓ᵇ j {j<i}))
+          (pairᵇ k {k<j}
+            (subst (λ (X : Set ℓV) → Expr X)
+              (domi< j {j<i} k {k<j}) t)) ]
+          ≡⟨ ≡.cong Q.[_]
+               (pair-transport j k {k<j}
+                 (≡.sym (Di↓ᵇ j {j<i}))
+                 (≡.sym (domi< j {j<i} k {k<j})) t) ⟩
+        Q.[ pairᵇ k {k<j} t ] ∎
 
     -- Construct the quotient stage from the canonical fixed points below i.
     candidate : FixSizeStructᵇ i
