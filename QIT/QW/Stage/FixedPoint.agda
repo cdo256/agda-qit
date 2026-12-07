@@ -646,7 +646,27 @@ Q< i j {j<i} = box
         (FixSizeStructᵇ-uniq j
           (initᵇ j)
           (FixSizeStructᵇ↓ᵇ (initᵇ i) j {j<i}))))
-    (≡.sym ((initᵇ i) .proj₂ .stage j {j<i} .unbox)))
+     (≡.sym ((initᵇ i) .proj₂ .stage j {j<i} .unbox)))
+
+pair-transport-global : ∀ (j : Size) (k : Size) {k<j : k <ᵇ j} {X Y : IdxStructᵇ j}
+  (p : X ≡ Y)
+  (a : Expr (Dᵇ X k {k<j}))
+  (b : Expr (Dᵇ Y k {k<j}))
+  → a ≡ʰ b
+  → transport (≡.cong Wᵇ p) (pairᵇ {α = j} k {k<j} a)
+    ≡ pairᵇ {α = j} k {k<j} b
+pair-transport-global j k {k<j} {X = X} {Y = Y} ≡.refl a b (mk≡ʰ q r) =
+  ≡.cong (λ (z : Expr (Dᵇ X k {k<j})) → pairᵇ {α = j} k {k<j} z)
+    (≡.trans
+      (≡.sym
+        (≡.trans
+          (subst-irrel {B = λ X → X} q ≡.refl a)
+          (subst-refl a)))
+      r)
+
+eqIso-to : ∀ {X Y : Set _} (p : X ≡ Y) (x : X)
+  → eqIso p .≅ˢ.to x ≡ transport p x
+eqIso-to ≡.refl x = ≡.refl
 
 initD : IdxStruct
 initD = record
@@ -675,7 +695,47 @@ D↓ i = IdxStructᵇ-ext domain-family-eq tau-family-eq
 δ = record
   { stage = λ i →
       eqIso (≡.cong ◇ (≡.sym (D↓ i)))
-  ; τ-β = λ i j {j<i} t → {!!} }
+  ; τ-β = tau-beta }
+  where
+  open ≡.≡-Reasoning
+
+  tau-beta : ∀ i j {j<i} (t : Expr (D initD j))
+    → eqIso (≡.cong ◇ (≡.sym (D↓ i))) .≅ˢ.to
+        (τ initD i j {j<i} t)
+      ≡ Q.[ pairᵇ j {j<i} t ]
+  tau-beta i j {j<i} t =
+    eqIso (≡.cong ◇ (≡.sym (D↓ i))) .≅ˢ.to
+      (τ initD i j {j<i} t)
+      ≡⟨ eqIso-to (≡.cong ◇ (≡.sym (D↓ i)))
+           (τ initD i j {j<i} t) ⟩
+    transport (≡.cong ◇ (≡.sym (D↓ i)))
+      Q.[ pairᵇ j {j<i}
+        (subst (λ X → Expr X) (Q< i j {j<i} .unbox) t) ]
+      ≡⟨ ≡.sym
+           (subst-cong (λ X → X) ◇ (≡.sym (D↓ i))
+             Q.[ pairᵇ j {j<i}
+               (subst (λ X → Expr X) (Q< i j {j<i} .unbox) t) ]) ⟩
+    subst (λ X → ◇ X) (≡.sym (D↓ i))
+      Q.[ pairᵇ j {j<i}
+        (subst (λ X → Expr X) (Q< i j {j<i} .unbox) t) ]
+      ≡⟨ quotient-transport (≡.sym (D↓ i)) _ ⟩
+     Q.[ subst Wᵇ (≡.sym (D↓ i))
+       (pairᵇ j {j<i}
+         (subst (λ X → Expr X) (Q< i j {j<i} .unbox) t)) ]
+      ≡⟨ ≡.cong Q.[_]
+           (subst-cong (λ X → X) Wᵇ (≡.sym (D↓ i))
+             (pairᵇ j {j<i}
+               (subst (λ X → Expr X) (Q< i j {j<i} .unbox) t))) ⟩
+    Q.[ transport (≡.cong Wᵇ (≡.sym (D↓ i)))
+      (pairᵇ j {j<i}
+        (subst (λ X → Expr X) (Q< i j {j<i} .unbox) t)) ]
+      ≡⟨ ≡.cong Q.[_]
+           (pair-transport-global i j {j<i}
+             (≡.sym (D↓ i))
+             (subst (λ X → Expr X) (Q< i j {j<i} .unbox) t)
+             t
+             (subst≡ʰ (λ X → Expr X) (Q< i j {j<i} .unbox) t)) ⟩
+    Q.[ pairᵇ j {j<i} t ] ∎
 
 init : FixSizeStruct
 init = initD , δ
