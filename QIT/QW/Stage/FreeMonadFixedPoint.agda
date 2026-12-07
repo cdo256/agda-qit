@@ -9,7 +9,7 @@ open import QIT.QW.Signature
 open import QIT.Relation.SetQuotient
 
 -- Fiore--Pitts--Steenkamp's stages obtained by iterating the free term monad.
-module QIT.QW.Stage.FixedPoint
+module QIT.QW.Stage.FreeMonadFixedPoint
   ⦃ pathElim* : PathElim ⦄
   ⦃ a!c* : A!C ⦄
   ⦃ funExt* : FunExt ⦄
