@@ -384,6 +384,26 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
             (subst-irrel (≡.sym e) ≡.refl t)
             (subst-refl t)))
 
+    pair-congʰ : ∀ (j k : Size) {k<j : k <ᵇ j} {X Y : IdxStructᵇ j}
+      (p : X ≡ Y)
+      {a : Expr (Dᵇ X k {k<j})}
+      {b : Expr (Dᵇ Y k {k<j})}
+      → a ≡ʰ b
+      → _≡ʰ_
+          {A = Σᵇ j (λ l {l<j} → Expr (Dᵇ X l {l<j}))}
+          {B = Σᵇ j (λ l {l<j} → Expr (Dᵇ Y l {l<j}))}
+          (pairᵇ {α = j} k {k<j} a)
+          (pairᵇ {α = j} k {k<j} b)
+    pair-congʰ j k {k<j} ≡.refl (mk≡ʰ q r) =
+      mk≡ʰ ≡.refl
+        (≡.cong (λ z → pairᵇ {α = j} k {k<j} z)
+          (≡.trans
+            (≡.sym
+              (≡.trans
+                (subst-irrel q ≡.refl _)
+                (subst-refl _)))
+            r))
+
     τi : τᵇ-type i domi
     τi j {j<i} k {k<j} t =
       Q.[ pairᵇ k {k<j}
@@ -479,7 +499,7 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
               e-l = ≡.funExtip⁻
                 (≡.funExt⁻ domain-family-eq l)
                 (<ᵇ<ᵇ k<j l<k)
-              h : domi l {<ᵇ<ᵇ j<i k<j l<k}
+              h : domi l {<ᵇ<ᵇ j<i (<ᵇ<ᵇ k<j l<k)}
                     ≡ Dᵇ ((prev k {<ᵇ<ᵇ j<i k<j}) .proj₁) l {l<k}
               h = domi< k {<ᵇ<ᵇ j<i k<j} l {l<k}
               p = (prev j {j<i}) .proj₂ .stage k {k<j} .unbox
@@ -490,41 +510,26 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
                   ≡ (FixSizeStructᵇ↓ᵇ (prev j {j<i}) k {k<j}) .proj₁
               qk₀ = ≡.cong (λ (z : FixSizeStructᵇ k) → z .proj₁) qk
               e-input = ≡.cong (λ X → Dᵇ X l {l<k}) qk₀
-              t₀ : Expr (domi l {<ᵇ<ᵇ j<i k<j l<k})
+              t₀ : Expr (domi l {<ᵇ<ᵇ j<i (<ᵇ<ᵇ k<j l<k)})
               t₀ = subst (λ (X : Set ℓV) → Expr X) (≡.sym e-l) t
               t₁ : Expr (Dᵇ ((prev k {<ᵇ<ᵇ j<i k<j}) .proj₁) l {l<k})
               t₁ = subst (λ (X : Set ℓV) → Expr X) h t₀
-              eR : Dᵇ ((prev j {j<i}) .proj₁) l {<ᵇ<ᵇ k<j l<k}
-                   ≡ Dᵇ ((FixSizeStructᵇ↓ᵇ (prev j {j<i}) k {k<j}) .proj₁)
-                       l {l<k}
-              eR = ≡.refl
-              tR = subst (λ (X : Set ℓV) → Expr X) eR t
               u : Wᵇ ((prev k {<ᵇ<ᵇ j<i k<j}) .proj₁)
               u = pairᵇ l {l<k}
-                (subst (λ (X : Set ℓV) → Expr X)
-                  (≡.sym e-input) tR)
-              pair-eq : pairᵇ l {l<k} t₁ ≡ u
-              pair-eq = ≡.cong (pairᵇ l {l<k})
-                (≡.trans
-                  (≡.sym
-                    (subst-subst (λ (X : Set ℓV) → Expr X)
-                      (≡.sym e-l) h t))
-                  (≡.trans
-                    (subst-irrel
-                      (≡.trans (≡.sym e-l) h)
-                      (≡.trans eR (≡.sym e-input)) t)
-                    (subst-subst (λ (X : Set ℓV) → Expr X)
-                      eR (≡.sym e-input) t)))
+                t₁
+              t-h : t₁ ≡ʰ t
+              t-h = transʰ
+                (subst≡ʰ (λ X → Expr X) h t₀)
+                (subst≡ʰ (λ X → Expr X) (≡.sym e-l) t)
+              pair-h : pairᵇ {α = k} l {l<k} t₁ ≡ʰ pairᵇ {α = k} l {l<k} t
+              pair-h = pair-congʰ k l {l<k} qk₀ t-h
+              qtrans : subst (λ (X : IdxStructᵇ k) → ◇ X) qk₀ Q.[ u ]
+                ≡ Q.[ subst Wᵇ qk₀ u ]
+              qtrans = quotient-transport qk₀ u
             in
             subst (λ (X : Set ℓV) → X) e-k
               (τᵇ ((Di ↓ᵇ j) {j<i}) k l t₀)
               ≡⟨ subst-irrel e-k (domi< j {j<i} k {k<j}) _ ⟩
-             subst (λ (X : Set ℓV) → X)
-               (domi< j {j<i} k {k<j})
-               Q.[ pairᵇ l {l<k} t₁ ]
-               ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X)
-                    (domi< j {j<i} k {k<j}))
-                    (≡.cong Q.[_] pair-eq) ⟩
              subst (λ (X : Set ℓV) → X)
                (domi< j {j<i} k {k<j})
                Q.[ u ]
@@ -552,12 +557,16 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
               (subst (λ (X : IdxStructᵇ k) → ◇ X) qk₀
                 Q.[ u ])
               ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
-                    (quotient-transport qk₀ u) ⟩
-            subst (λ (X : Set ℓV) → X) (≡.sym p)
-              Q.[ subst Wᵇ qk₀ (pairᵇ l {l<k} t₁) ]
-              ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
-                   (≡.cong Q.[_]
-                  (pair-transport k l {l<k} qk₀ e-input t)) ⟩
+                     qtrans ⟩
+             subst (λ (X : Set ℓV) → X) (≡.sym p)
+               Q.[ subst (λ v → v) (≡.cong Wᵇ qk₀) u ]
+               ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
+                    (≡.cong Q.[_]
+                      (subst-irrel (≡.cong Wᵇ qk₀) (pair-h .ty≡ʰ) u)) ⟩
+             subst (λ (X : Set ℓV) → X) (≡.sym p)
+               Q.[ transport (pair-h .ty≡ʰ) u ]
+               ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
+                    (≡.cong Q.[_] (pair-h .tm≡ʰ)) ⟩
             subst (λ (X : Set ℓV) → X) (≡.sym p)
               Q.[ pairᵇ l {l<k} t ]
               ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
