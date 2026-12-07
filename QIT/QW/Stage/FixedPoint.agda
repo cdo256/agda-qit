@@ -689,7 +689,115 @@ D↓ i = IdxStructᵇ-ext domain-family-eq tau-family-eq
       domain-family-eq
       (τᵇ (initD ↓ i))
       ≡ τᵇ ((initᵇ i) .proj₁)
-  tau-family-eq = {!!}
+  tau-family-eq =
+    funExt λ j →
+    funExtip λ j<i →
+    funExt λ k →
+    funExtip λ k<j →
+    funExt λ t →
+    r j {j<i} k {k<j} t
+    where
+    r : ∀ᵇ i λ j {j<i}
+      → ∀ᵇ j λ k {k<j}
+      → (t : Expr (Dᵇ ((initᵇ i) .proj₁) k {<ᵇ<ᵇ j<i k<j}))
+      → subst (τᵇ-type i) domain-family-eq
+          (τᵇ (initD ↓ i)) j k t
+        ≡ τᵇ ((initᵇ i) .proj₁) j k t
+    r j {j<i} k {k<j} t =
+      subst (τᵇ-type i) domain-family-eq
+        (τᵇ (initD ↓ i)) j {j<i} k {k<j} t
+        ≡⟨ transport-τ domain-family-eq (τᵇ (initD ↓ i))
+             j {j<i} k {k<j} t ⟩
+      subst (λ (X : Set ℓV) → X)
+        (≡.funExtip⁻ (≡.funExt⁻ domain-family-eq j) j<i)
+        ((τᵇ (initD ↓ i)) j {j<i} k {k<j}
+          (subst (λ (X : Set ℓV) → Expr X)
+            (≡.sym
+              (≡.funExtip⁻ (≡.funExt⁻ domain-family-eq k)
+                (<ᵇ<ᵇ j<i k<j))) t))
+        ≡⟨ bridge j {j<i} k {k<j} t ⟩
+      τᵇ ((initᵇ i) .proj₁) j {j<i} k {k<j} t ∎
+      where
+      open ≡.≡-Reasoning
+      transport-τ : ∀ {X Y : Dᵇ-type i}
+        (p : X ≡ Y) (f : τᵇ-type i X)
+        (j : Size) {j<i} (k : Size) {k<j}
+        (t : Expr (Y k {<ᵇ<ᵇ j<i k<j}))
+        → subst (τᵇ-type i) p f j {j<i} k {k<j} t
+        ≡ subst (λ (X : Set ℓV) → X)
+            (≡.funExtip⁻ (≡.funExt⁻ p j) j<i)
+            (f j {j<i} k {k<j}
+              (subst (λ (X : Set ℓV) → Expr X)
+                (≡.sym
+                  (≡.funExtip⁻ (≡.funExt⁻ p k)
+                    (<ᵇ<ᵇ j<i k<j))) t))
+      transport-τ ≡.refl f j k t = ≡.refl
+
+      bridge : ∀ᵇ i λ j {j<i} → ∀ᵇ j λ k {k<j}
+        → (t : Expr (Dᵇ ((initᵇ i) .proj₁) k {<ᵇ<ᵇ j<i k<j}))
+        → subst (λ (X : Set ℓV) → X)
+            (≡.funExtip⁻ (≡.funExt⁻ domain-family-eq j) j<i)
+            ((τᵇ (initD ↓ i)) j {j<i} k {k<j}
+              (subst (λ (X : Set ℓV) → Expr X)
+                (≡.sym
+                  (≡.funExtip⁻ (≡.funExt⁻ domain-family-eq k)
+                    (<ᵇ<ᵇ j<i k<j))) t))
+          ≡ τᵇ ((initᵇ i) .proj₁) j {j<i} k {k<j} t
+      bridge j {j<i} k {k<j} t =
+        let
+          e-j = Q< i j {j<i} .unbox
+          e-k = Q< i k {<ᵇ<ᵇ j<i k<j} .unbox
+          q = FixSizeStructᵇ-uniq j
+            (initᵇ j)
+            (FixSizeStructᵇ↓ᵇ (initᵇ i) j {j<i})
+          q₀ = ≡.cong (λ (z : FixSizeStructᵇ j) → z .proj₁) q
+          p = (initᵇ i) .proj₂ .stage j {j<i} .unbox
+          t₀ = subst (λ (X : Set ℓV) → Expr X) (≡.sym e-k) t
+          t₁ = subst (λ (X : Set ℓV) → Expr X)
+            (Q< j k {k<j} .unbox) t₀
+          t-h = transʰ
+            (subst≡ʰ (λ X → Expr X) (Q< j k {k<j} .unbox) t₀)
+            (subst≡ʰ (λ X → Expr X) (≡.sym e-k) t)
+          u : Wᵇ ((initᵇ j) .proj₁)
+          u = pairᵇ k {k<j} t₁
+          pair-h = pair-transport-global j k {k<j} q₀ t₁ t t-h
+        in
+        subst (λ (X : Set ℓV) → X) e-j
+          ((τᵇ (initD ↓ i)) j {j<i} k {k<j} t₀)
+          ≡⟨ subst-irrel e-j
+               (≡.trans (≡.cong ◇ q₀) (≡.sym p)) _ ⟩
+        subst (λ (X : Set ℓV) → X)
+          (≡.trans (≡.cong ◇ q₀) (≡.sym p))
+          Q.[ u ]
+          ≡⟨ ≡.sym
+               (subst-subst (λ (X : Set ℓV) → X)
+                 (≡.cong ◇ q₀) (≡.sym p) Q.[ u ]) ⟩
+        subst (λ (X : Set ℓV) → X) (≡.sym p)
+          (subst (λ (X : Set ℓV) → X) (≡.cong ◇ q₀) Q.[ u ])
+          ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
+               (≡.sym (subst-cong (λ (X : Set ℓV) → X) ◇ q₀ Q.[ u ])) ⟩
+        subst (λ (X : Set ℓV) → X) (≡.sym p)
+          (subst (λ (X : IdxStructᵇ j) → ◇ X) q₀ Q.[ u ])
+          ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
+               (quotient-transport q₀ u) ⟩
+        subst (λ (X : Set ℓV) → X) (≡.sym p)
+          Q.[ subst Wᵇ q₀ u ]
+          ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
+               (≡.cong Q.[_]
+                 (subst-cong (λ (X : Set ℓV) → X) Wᵇ q₀ u)) ⟩
+        subst (λ (X : Set ℓV) → X) (≡.sym p)
+          Q.[ transport (≡.cong Wᵇ q₀) u ]
+          ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
+               (≡.cong Q.[_] pair-h) ⟩
+        subst (λ (X : Set ℓV) → X) (≡.sym p)
+          Q.[ pairᵇ k {k<j} t ]
+          ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p))
+               (≡.sym ((initᵇ i) .proj₂ .beta j k t)) ⟩
+        subst (λ (X : Set ℓV) → X) (≡.sym p)
+          (subst (λ (X : Set ℓV) → X) p
+            (τᵇ ((initᵇ i) .proj₁) j {j<i} k {k<j} t))
+          ≡⟨ subst-inv (λ (X : Set ℓV) → X) p ⟩
+        τᵇ ((initᵇ i) .proj₁) j {j<i} k {k<j} t ∎
 
 δ : FixedPoint initD
 δ = record
