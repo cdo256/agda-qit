@@ -1476,30 +1476,30 @@ module G₁ {ℓA} {A B : M.Algebra ℓA} (f : M.Hom A B) where
   ∙ : θ GA.∙.∙ ≡ GB.∙.∙
   ∙ = mk≡↓ (∧i tt* , tt*) tt* (≡.cong GB.con f.∙ᴿ)
 
-  ▷-obs : (γ a : GA.CT) → W.Algebra.Observable (G₀ A) (GA.▷ γ a)
-    → GA.[ GA.▷ γ a ] ≡ GA.cʰ
+  ▷-obs : (γ a : GA.CT) → W.Algebra.Observable (G₀ A) (GA.▷.▷ γ a)
+    → GA.[ GA.▷.▷ γ a ] ≡ GA.cʰ
   ▷-obs γ a (W.Algebra.conᵒ k) = k
-  ▷-obs γ a (W.Algebra.tyᵒ k) = GA.▷-obs γ a (W.Algebra.tyᵒ k)
+  ▷-obs γ a (W.Algebra.tyᵒ k) = GA.▷.Obs→k▷ (W.Algebra.tyᵒ k)
 
-  u-obs : (γ : GA.CT) → W.Algebra.Observable (G₀ A) (GA.u γ)
-    → GA.[ GA.u γ ] ≡ GA.tʰ
-  u-obs γ (W.Algebra.conᵒ k) = GA.u-obs γ (W.Algebra.conᵒ k)
+  u-obs : (γ : GA.CT) → W.Algebra.Observable (G₀ A) (GA.u.u γ)
+    → GA.[ GA.u.u γ ] ≡ GA.tʰ
+  u-obs γ (W.Algebra.conᵒ k) = GA.u.Obs→ku (W.Algebra.conᵒ k)
   u-obs γ (W.Algebra.tyᵒ k) = k
 
-  π-obs : (γ a b : GA.CT) → W.Algebra.Observable (G₀ A) (GA.π γ a b)
-    → GA.[ GA.π γ a b ] ≡ GA.tʰ
-  π-obs γ a b (W.Algebra.conᵒ k) = GA.π-obs γ a b (W.Algebra.conᵒ k)
+  π-obs : (γ a b : GA.CT) → W.Algebra.Observable (G₀ A) (GA.π.π γ a b)
+    → GA.[ GA.π.π γ a b ] ≡ GA.tʰ
+  π-obs γ a b (W.Algebra.conᵒ k) = GA.π.Obs→kπ (W.Algebra.conᵒ k)
   π-obs γ a b (W.Algebra.tyᵒ k) = k
 
-  σ-obs : (γ a b : GA.CT) → W.Algebra.Observable (G₀ A) (GA.σ γ a b)
-    → GA.[ GA.σ γ a b ] ≡ GA.tʰ
-  σ-obs γ a b (W.Algebra.conᵒ k) = GA.σ-obs γ a b (W.Algebra.conᵒ k)
+  σ-obs : (γ a b : GA.CT) → W.Algebra.Observable (G₀ A) (GA.σ.σ γ a b)
+    → GA.[ GA.σ.σ γ a b ] ≡ GA.tʰ
+  σ-obs γ a b (W.Algebra.conᵒ k) = GA.σ.Obs→kσ (W.Algebra.conᵒ k)
   σ-obs γ a b (W.Algebra.tyᵒ k) = k
 
   π∞-obs : (γ : GA.CT) (X : Set) (b : X → GA.CT)
     → W.Algebra.Observable (G₀ A) (GA.π∞ γ X b)
     → GA.[ GA.π∞ γ X b ] ≡ GA.tʰ
-  π∞-obs γ X b (W.Algebra.conᵒ k) = GA.π∞-obs γ X b (W.Algebra.conᵒ k)
+  π∞-obs γ X b (W.Algebra.conᵒ k) = GA.π∞.Obs→kπ∞ (W.Algebra.conᵒ k)
   π∞-obs γ X b (W.Algebra.tyᵒ k) = k
 
   ▷ : ∀ (γ : GA.CT) (a : GA.CT)
