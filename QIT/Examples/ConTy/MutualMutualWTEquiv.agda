@@ -376,7 +376,6 @@ open import QIT.Relation.Binary
     d = G.σ.dat (ι (G.con γ)) (ι (G.ty a)) (ι (G.ty b))
       (G.kcon γ) (G.kty a) ka₁ (G.kty b) kb₁
 
-{-
 εε⁻ : ∀ {ℓA} (A : D.Algebra ℓA) → (ε A D.∘ ε⁻ A) D.≈ D.id
 εε⁻ A = D.mk≈ (λ γ → ≡.refl) (λ a → ≡.refl)
 
@@ -426,6 +425,7 @@ open import QIT.Relation.Binary
           (Ty₀-η (ε.tyAtom A a) (ε.tyAtom-isTy A a)))
         (sym (ι-β a₀ a↓))
 
+{-
 ε' : ∀ {ℓA} (A : D.Algebra ℓA) → D.Hom (F₀ (G₀ A)) (D.LiftAlgebra (lsuc ℓA) A)
 ε' {ℓA} A = D.Lift⇒ (lsuc ℓA) A D.∘ ε A
 
@@ -672,7 +672,7 @@ module _ {ℓA}
           ≡⟨ ι.t̂ ⟩
         G₀FI.tʰ ∎
       kc : G₀FI.[ G₀FI.▷ (ι.θ γ) (ι.θ a) ] ≡ G₀FI.cʰ
-      kc = G₀FI.▷-observable (ι.θ γ) (ι.θ a) (∨i₂ q)
+      kc = G₀FI.▷.k▷ (G₀FI.▷.dat (ι.θ γ) (ι.θ a) (∨i₂ q))
 
     u≢c : ∀ γ → I.[ I.u γ ] ≡ I.ĉ → ⊥
     u≢c γ p = G₀FI.cʰ≢tʰ (trans (sym q) kt)
