@@ -463,21 +463,24 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
                          {<ᵇ<ᵇ k<j l<k}))
             → subst (λ (X : Set ℓV) → X)
                 (≡.funExtip⁻ (≡.funExt⁻ domain-family-eq k) k<j)
-                ((τᵇ ((Di ↓ᵇ j) {j<i})) k l
+                ((τᵇ ((Di ↓ᵇ j) {j<i})) k {k<j} l {l<k}
                   (subst (λ (X : Set ℓV) → Expr X)
                     (≡.sym
                       (≡.funExtip⁻
                         (≡.funExt⁻ domain-family-eq l)
                         (<ᵇ<ᵇ k<j l<k)))
                     t))
-              ≡ τᵇ ((prev j {j<i}) .proj₁) k l t
-          bridge k {k<j} l {l<k} t = {!!}
-          {- 
+              ≡ τᵇ ((prev j {j<i}) .proj₁) k {k<j} l {l<k} t
+          bridge k {k<j} l {l<k} t =
             let
               e-k = ≡.funExtip⁻ (≡.funExt⁻ domain-family-eq k) k<j
+              e-l : Dᵇ ((Di ↓ᵇ j) {j<i}) l {<ᵇ<ᵇ k<j l<k}
+                    ≡ Dᵇ ((prev j {j<i}) .proj₁) l {<ᵇ<ᵇ k<j l<k}
               e-l = ≡.funExtip⁻
                 (≡.funExt⁻ domain-family-eq l)
                 (<ᵇ<ᵇ k<j l<k)
+              h : domi l {<ᵇ<ᵇ j<i k<j l<k}
+                    ≡ Dᵇ ((prev k {<ᵇ<ᵇ j<i k<j}) .proj₁) l {l<k}
               h = domi< k {<ᵇ<ᵇ j<i k<j} l {l<k}
               p = (prev j {j<i}) .proj₂ .stage k {k<j} .unbox
               qk = FixSizeStructᵇ-uniq k
@@ -487,17 +490,44 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
                   ≡ (FixSizeStructᵇ↓ᵇ (prev j {j<i}) k {k<j}) .proj₁
               qk₀ = ≡.cong (λ (z : FixSizeStructᵇ k) → z .proj₁) qk
               e-input = ≡.cong (λ X → Dᵇ X l {l<k}) qk₀
+              t₀ : Expr (domi l {<ᵇ<ᵇ j<i k<j l<k})
               t₀ = subst (λ (X : Set ℓV) → Expr X) (≡.sym e-l) t
+              t₁ : Expr (Dᵇ ((prev k {<ᵇ<ᵇ j<i k<j}) .proj₁) l {l<k})
               t₁ = subst (λ (X : Set ℓV) → Expr X) h t₀
+              eR : Dᵇ ((prev j {j<i}) .proj₁) l {<ᵇ<ᵇ k<j l<k}
+                   ≡ Dᵇ ((FixSizeStructᵇ↓ᵇ (prev j {j<i}) k {k<j}) .proj₁)
+                       l {l<k}
+              eR = ≡.refl
+              tR = subst (λ (X : Set ℓV) → Expr X) eR t
               u : Wᵇ ((prev k {<ᵇ<ᵇ j<i k<j}) .proj₁)
-              u = pairᵇ l {l<k} t₁
+              u = pairᵇ l {l<k}
+                (subst (λ (X : Set ℓV) → Expr X)
+                  (≡.sym e-input) tR)
+              pair-eq : pairᵇ l {l<k} t₁ ≡ u
+              pair-eq = ≡.cong (pairᵇ l {l<k})
+                (≡.trans
+                  (≡.sym
+                    (subst-subst (λ (X : Set ℓV) → Expr X)
+                      (≡.sym e-l) h t))
+                  (≡.trans
+                    (subst-irrel
+                      (≡.trans (≡.sym e-l) h)
+                      (≡.trans eR (≡.sym e-input)) t)
+                    (subst-subst (λ (X : Set ℓV) → Expr X)
+                      eR (≡.sym e-input) t)))
             in
             subst (λ (X : Set ℓV) → X) e-k
               (τᵇ ((Di ↓ᵇ j) {j<i}) k l t₀)
               ≡⟨ subst-irrel e-k (domi< j {j<i} k {k<j}) _ ⟩
-            subst (λ (X : Set ℓV) → X)
-              (domi< j {j<i} k {k<j})
-              Q.[ u ]
+             subst (λ (X : Set ℓV) → X)
+               (domi< j {j<i} k {k<j})
+               Q.[ pairᵇ l {l<k} t₁ ]
+               ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X)
+                    (domi< j {j<i} k {k<j}))
+                    (≡.cong Q.[_] pair-eq) ⟩
+             subst (λ (X : Set ℓV) → X)
+               (domi< j {j<i} k {k<j})
+               Q.[ u ]
               ≡⟨ subst-irrel
                    (domi< j {j<i} k {k<j})
                     (≡.trans (≡.cong ◇ qk₀) (≡.sym p))
@@ -536,7 +566,7 @@ FixSizeStructᵇ-contractible = wf-rec Z._<_ Z.iswf< C hyp
               (subst (λ (X : Set ℓV) → X) p
                 (τᵇ ((prev j {j<i}) .proj₁) k l t))
               ≡⟨ subst-inv (λ (X : Set ℓV) → X) p ⟩
-            τᵇ ((prev j {j<i}) .proj₁) k l t ∎ -}
+            τᵇ ((prev j {j<i}) .proj₁) k l t ∎
 
     δi : isFixSizeStructᵇ Di
     δi = record
