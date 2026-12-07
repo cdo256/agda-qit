@@ -29,7 +29,7 @@ module QIT.QW.Cocontinuity.FromDepthPreservation
   {ℓS ℓP ℓE ℓV}
   (sig : Sig ℓS ℓP ℓE ℓV)
   ⦃ depthPreserving* : DepthPreservingSig sig ⦄
-  ⦃ epo* : ExtensionalPlumpOrdinals ⦄
+  ⦃ epo* : InitialExtensionalPlumpOrdinals (sig .Sig.S) (sig .Sig.P) ⦄
   where
 
 private
@@ -39,11 +39,12 @@ private
 open Sig sig
 open FunExt funExt*
 open DepthPreservingSig depthPreserving*
-open ExtensionalPlumpOrdinals epo*
-open ExtensionalPlumpAlgebra (Zᴬe S P) 
+open InitialExtensionalPlumpOrdinals epo*
+open ExtensionalPlumpAlgebra (Zᴬe)
 
 open import QIT.QW.Stage.DepthBounded sig Zᴬ
 open import QIT.QW.Stage.DepthBounded.Diagram sig Zᴬ
+open import QIT.SimpleDiagram ≤wp
 import QIT.Plump.Extensional S P as Z
 open Z using (ιᶻ; ιᶻ≤≥ιᶻ; child≤)
 

@@ -9,8 +9,8 @@ open import QIT.Plump.Algebra
 module QIT.Plump.Extensional
   ⦃ pathElim* : PathElim ⦄       
   ⦃ funExt* : FunExt ⦄ 
-  ⦃ epo* : ExtensionalPlumpOrdinals ⦄
   {ℓS ℓP} (S : Set ℓS) (P : S → Set ℓP)
+  ⦃ epo* : InitialExtensionalPlumpOrdinals S P ⦄
   where
 
 open FunExt funExt*
@@ -20,8 +20,8 @@ module Z₀ where
   open import QIT.Plump.Properties Zᴬ
     hiding (sucᶻ; <sucᶻ; child≤; ≤cong; ≤p; isPreorder-≤) public
 
-open ExtensionalPlumpOrdinals epo*
-open ExtensionalPlumpAlgebra (Zᴬe S P) public
+open InitialExtensionalPlumpOrdinals epo*
+open ExtensionalPlumpAlgebra (Zᴬe) public
 open import QIT.Plump.Properties Zᴬ public
 
 [_]ᶻ : Z₀.Z → Z
