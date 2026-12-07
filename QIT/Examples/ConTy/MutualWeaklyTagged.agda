@@ -27,7 +27,7 @@ record ObservableStr ℓX : Set (lsuc ℓX) where
     conᵒ : [ x ] ≡ ĉ → Observable x
     tyᵒ : [ x ] ≡ t̂ → Observable x
 
--- open ObservableStr using (Observable; conᵒ; tyᵒ)
+open ObservableStr using (Observable; conᵒ; tyᵒ) public
 
 record Algebra ℓX : Set (lsuc ℓX) where
   no-eta-equality
