@@ -36,20 +36,21 @@ open import QIT.Relation.Binary
   ; ty₁ᴿ = ty₁ᴿ
   ; ∙ᴿ = ≡.refl
   ; ▷ᴿ = λ γ a a₁ → ▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-  ; uᴿ = uᴿ
-  ; π∞ᴿ = π∞ᴿ
-  ; πᴿ = λ γ a b a₁ b₁ →
-      πᴿ γ a b a₁ b₁
-        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-        (≡.trans (ty₁ᴿ b)
-          (≡.trans (≡.cong conᴿ b₁)
-            (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
-  ; σᴿ = λ γ a b a₁ b₁ →
-      σᴿ γ a b a₁ b₁
-        (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
-        (≡.trans (ty₁ᴿ b)
-          (≡.trans (≡.cong conᴿ b₁)
-            (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))))) }
+  -- ; uᴿ = uᴿ
+  -- ; π∞ᴿ = π∞ᴿ
+  -- ; πᴿ = λ γ a b a₁ b₁ →
+  --     πᴿ γ a b a₁ b₁
+  --       (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+  --       (≡.trans (ty₁ᴿ b)
+  --         (≡.trans (≡.cong conᴿ b₁)
+  --           (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+  -- ; σᴿ = λ γ a b a₁ b₁ →
+  --     σᴿ γ a b a₁ b₁
+  --       (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁))
+  --       (≡.trans (ty₁ᴿ b)
+  --         (≡.trans (≡.cong conᴿ b₁)
+  --           (▷ᴿ γ a a₁ (≡.trans (ty₁ᴿ a) (≡.cong conᴿ a₁)))))
+  }
   module ε where
   open ≡
   module DA = D.Algebra A
@@ -87,16 +88,51 @@ open import QIT.Relation.Binary
 
   ▷ᴿ : ∀ γ a
     → (a₁ : DFGA.ty₁ a ≡ γ)
-    → (a₁' : DA.ty₁ (tyᴿ a) ≡ conᴿ γ)
-    → conᴿ (DFGA.▷ γ a a₁) ≡ DA.▷ (conᴿ γ) (tyᴿ a) a₁'
+     → (a₁' : DA.ty₁ (tyᴿ a) ≡ conᴿ γ)
+    → conᴿ (DFGA.▷ γ a a₁)
+    ≡ DA.▷ (conᴿ γ) (tyᴿ a) (trans (ty₁ᴿ a) (cong conᴿ a₁))
   ▷ᴿ (γ , kγ) (a , ka) a₁ a₁' =
-    G.Con₀-▷₀
-      (G.getConAtom γ kγ)
-      (G.getTyAtom a ka)
-      (G.conKind γ kγ)
-      (G.tyKind a ka)
-      (G.getTy₁-kind γ a kγ ka (cong fst a₁))
+    -- G.con-inj (trans {!!} {!!})
+    conᴿ (DFGA.▷ (γ , kγ) (a , ka) a₁)
+      ≡⟨ refl ⟩
+    conᴿ (δ , δ.k▷)
+      ≡⟨ refl ⟩
+    G.ConΣ₀→Con (G.getConΣ₀ δ δ.k▷)
+      ≡⟨ refl ⟩
+    G.ConΣ₀→Con (δ ! δ.▷↓ , G.conKind δ δ.k▷)
+      ≡⟨ refl ⟩
+    G.ConΣ₀→Con (δ.▷! , G.conKind δ δ.k▷)
+      ≡⟨ cong G.ConΣ₀→Con (ΣP≡ _ _ (pδ .snd)) ⟩
+    G.ConΣ₀→Con (G.con (pδ .fst) , refl)
+      ≡⟨ refl ⟩
+    pδ .fst
+       ≡⟨ refl ⟩
+    DA.▷ (conᴿ (γ , kγ)) (tyᴿ (a , ka))
+     (trans (ty₁ᴿ (a , ka)) (cong conᴿ a₁))
+       ≡⟨ refl ⟩
+    DA.▷ (conᴿ (γ , kγ)) (tyᴿ (a , ka))
+     (trans (ty₁ᴿ (a , ka)) (cong conᴿ a₁)) ∎
+    -- {!G₀.Con₀-▷₀
+    --   (G.getConAtom γ kγ)
+    --   (G.getTyAtom a ka)
+    --   (G.conKind γ kγ)
+    --   (G.tyKind a ka)
+    --   (G.getTy₁-kind γ a kγ ka (cong fst a₁))!}
+    where
+    open ≡-Reasoning
+    δ = G.▷ γ a
+    module δ = G.▷.Data (G.▷.dat γ a kγ ka (cong fst a₁))
+    v : G.▷ (return δ.γ!) (return δ.a!)
+      ≡ return (G.▷₀ δ.γ! δ.a! δ.kγ! δ.ka! δ.ka₁!)
+    v = δ.η
+    pδ : ΣP DA.Con λ δ' → δ.▷! ≡ G.con δ'
+    pδ = G.[]₀≡ĉ→con δ.k▷!
+    pγ : ΣP DA.Con λ γ' → δ.γ! ≡ G.con γ'
+    pγ = G.[]₀≡ĉ→con δ.kγ!
+    pa : ΣP DA.Ty λ a' → δ.a! ≡ G.ty a'
+    pa = G.[]₀≡t̂→ty δ.ka!
 
+{-
   u₀ : (γ : G.Atom) (kγ : G.[ γ ]₀ ≡ G.ĉ)
     → G.Ty₀ (G.u₀ γ kγ) (G.ku₀ γ kγ) ≡ DA.u (G.Con₀ γ kγ)
   u₀ (G.con γ) refl = refl
@@ -152,7 +188,7 @@ open import QIT.Relation.Binary
         (G.Ty₀₁ γ a kγ ka a₁)
         (trans (G.Ty₀₁ (G.▷₀ γ a kγ ka a₁) b
                         (G.k▷₀ γ a kγ ka a₁) kb b₁)
-               (G.Con₀-▷₀ γ a kγ ka a₁))
+               {!G.Con₀-▷₀ γ a kγ ka a₁!})
   π₀ (G.con γ) (G.ty a) (G.ty b) kγ ka a₁ kb b₁ = refl
 
   πᴿ : ∀ γ a b
@@ -168,7 +204,7 @@ open import QIT.Relation.Binary
        (G.getTy₁-kind γ a kγ ka (cong fst a₁))
        (tyAtom-isTy (b , kb))
        (G.getTy₁-kind (G.▷ γ a) b
-         (G.▷-Data.k▷ (G.▷-data γ a kγ ka (cong fst a₁))) kb
+         {!G.▷-Data.k▷ (G.▷-data γ a kγ ka (cong fst a₁))!} kb
          (cong fst b₁))
 
   σ₀ : (γ a b : G.Atom)
@@ -183,7 +219,7 @@ open import QIT.Relation.Binary
         (G.Ty₀₁ γ a kγ ka a₁)
         (trans (G.Ty₀₁ (G.▷₀ γ a kγ ka a₁) b
                         (G.k▷₀ γ a kγ ka a₁) kb b₁)
-               (G.Con₀-▷₀ γ a kγ ka a₁))
+               {!G.Con₀-▷₀ γ a kγ ka a₁!})
   σ₀ (G.con γ) (G.ty a) (G.ty b) kγ ka a₁ kb b₁ = refl
 
   σᴿ : ∀ γ a b
@@ -199,7 +235,7 @@ open import QIT.Relation.Binary
        (G.getTy₁-kind γ a kγ ka (cong fst a₁))
        (tyAtom-isTy (b , kb))
         (G.getTy₁-kind (G.▷ γ a) b
-          (G.▷-Data.k▷ (G.▷-data γ a kγ ka (cong fst a₁))) kb
+          {!G.▷-Data.k▷ (G.▷-data γ a kγ ka (cong fst a₁))!} kb
           (cong fst b₁))
 
 ε-natural : ∀ {ℓA ℓB} {A : D.Algebra ℓA} {B : D.Algebra ℓB}
@@ -294,11 +330,11 @@ open import QIT.Relation.Binary
     → (a₁ : DA.ty₁ a ≡ γ)
     → conᴿ (DA.▷ γ a a₁) ≡ FGA.▷ (conᴿ γ) (tyᴿ a)
            (ΣP≡ _ _ (G.ty₁≡return γ a a₁))
-  ▷ᴿ γ a a₁ = ΣP≡ _ _ let u = G.▷≡return (G.con γ) (G.ty a) refl refl (cong G.con a₁) in {!!}
+  ▷ᴿ γ a a₁ = ΣP≡ _ _ let u = G.▷.η (G.con γ) (G.ty a) refl refl (cong G.con a₁) in {!!}
     where
     a₁' : G.ty₁₀ (G.ty a) refl ≡ G.con γ
     a₁' = cong G.con a₁
-    open G.▷-Data (G.▷-data (ι (G.con γ)) (ι (G.ty a)) (G.kcon γ) (G.kty a) (mk≡↓ (∧i tt* , ∧i refl , tt*) tt* a₁'))
+    open G.▷.Data (G.▷.dat (ι (G.con γ)) (ι (G.ty a)) (G.kcon γ) (G.kty a) (mk≡↓ (∧i tt* , ∧i refl , tt*) tt* a₁'))
   
 {-
   ty₁ι : (a : DA.Ty) → G.ty₁ (ι (G.ty a)) ≡ ι (G.con (DA.ty₁ a))
@@ -355,7 +391,6 @@ open import QIT.Relation.Binary
 
   -}
 
-{-
   uᴿ : ∀ γ → tyᴿ (DA.u γ) ≡ DFGA.u (conᴿ γ)
   uᴿ γ = ΣP≡ _ _ (sym (uι γ))
 
