@@ -134,7 +134,7 @@ record isFixSizeStructᵇ {i : Size} (A : IdxStructᵇ i) : Set _ where
     stage : ∀ j {j<i}
       → Box (Dᵇ A j {j<i} ≡ ◇ ((A ↓ᵇ j) {j<i}))
     beta : ∀ j {j<i} k {k<j} (t : Expr (Dᵇ A k {<ᵇ<ᵇ j<i k<j}))
-      → subst (λ X → X) (stage j {j<i} .unbox)
+      → subst (λ (X : Set ℓV) → X) (stage j {j<i} .unbox)
           (τᵇ A j {j<i} k {k<j} t)
           ≡ Q.[ pairᵇ k {k<j} t ]
 open isFixSizeStructᵇ public
@@ -154,7 +154,7 @@ FixSizeStructᵇ↓ᵇ (A , δ) j {j<i} = (A ↓ᵇ j) , δ↓
           ((δ .stage k {<ᵇ<ᵇ j<i k<j}) .unbox)
           (≡.cong ◇
             (≡.sym (restriction-restriction A j {j<i} k {k<j}))))
-    ; beta = λ k {k<j} l {l<k} t → {!!} }
+    ; beta = λ k {k<j} l {l<k} t → δ .beta k l t }
 
 -- Fixed bounded structures are unique at each size.  The proof proceeds by
 -- well-founded induction: compare all restrictions first, then use the two
@@ -170,7 +170,7 @@ FixSizeStructᵇ-uniq = wf-rec Z._<_ Z.iswf< M hyp
 
   hyp : ∀ i → (∀ j → j <ᵇ i → M j) → M i
   hyp i ih (A , δ) (A' , δ') =
-    Σ≡ (IdxStructᵇ-ext domain-family-eq tau-eq) {!!}
+    Σ≡ (IdxStructᵇ-ext domain-family-eq tau-eq) ≡.refl
     where
     -- Induction hypotheses identify the restrictions at every earlier size.
     restriction-eq : ∀ j {j<i}
@@ -200,11 +200,140 @@ FixSizeStructᵇ-uniq = wf-rec Z._<_ Z.iswf< M hyp
     -- The second component identifies transition maps after transporting
     -- expressions and quotient representatives along domain-family-eq.
     tau-eq :
-      subst (λ X → τᵇ-type i X) domain-family-eq (τᵇ A)
+      subst (τᵇ-type i) domain-family-eq (τᵇ A)
         ≡ τᵇ A'
     tau-eq =
-      funExt λ j → funExtip λ p → funExt λ k → funExtip λ q →
-        funExt λ t → {!!}
+      funExt λ j →
+      funExtip λ j<i →
+      funExt λ k →
+      funExtip λ k<j →
+      funExt λ t →
+      (r j {j<i} k {k<j} t)
+      where
+      r : ∀ᵇ i λ j {j<i}
+        → ∀ᵇ j λ k {k<j}
+        → (t : Expr (Dᵇ A' k {<ᵇ<ᵇ j<i k<j}))
+        → subst (τᵇ-type i) domain-family-eq (τᵇ A) j k t ≡ τᵇ A' j k t 
+      r j {j<i} k {k<j} t =
+        subst (τᵇ-type i) domain-family-eq (τᵇ A) j k t
+          ≡⟨ transport-τ domain-family-eq (τᵇ A) j {j<i} k {k<j} t ⟩
+        subst (λ (X : Set ℓV) → X)
+          (≡.funExtip⁻ (≡.funExt⁻ domain-family-eq j) j<i)
+          ((τᵇ A) j k
+            (subst (λ (X : Set ℓV) → Expr X)
+              (≡.sym
+                (≡.funExtip⁻
+                  (≡.funExt⁻ domain-family-eq k)
+                  (<ᵇ<ᵇ j<i k<j)))
+              t))
+          ≡⟨ bridge j {j<i} k {k<j} t ⟩
+        τᵇ A' j k t ∎
+        where
+        open ≡.≡-Reasoning
+
+        transport-τ : ∀ {X Y : Dᵇ-type i}
+          (p : X ≡ Y) (f : τᵇ-type i X)
+          (j : Size) {j<i} (k : Size) {k<j}
+          (t : Expr (Y k {<ᵇ<ᵇ j<i k<j}))
+          → subst (τᵇ-type i) p f j {j<i} k {k<j} t
+          ≡ subst (λ (X : Set ℓV) → X)
+              (≡.funExtip⁻ (≡.funExt⁻ p j) j<i)
+              (f j {j<i} k {k<j}
+                (subst (λ (X : Set ℓV) → Expr X)
+                  (≡.sym
+                    (≡.funExtip⁻
+                      (≡.funExt⁻ p k)
+                      (<ᵇ<ᵇ j<i k<j)))
+                  t))
+        transport-τ ≡.refl f j k t = ≡.refl
+
+        pair-transport : ∀ (j : Size) {j<i} (k : Size) {k<j}
+          {X Y : IdxStructᵇ j}
+          (p : X ≡ Y)
+          (e : Dᵇ X k {k<j} ≡ Dᵇ Y k {k<j})
+          (t : Expr (Dᵇ Y k {k<j}))
+          → subst Wᵇ p (pairᵇ k (subst (λ (X : Set ℓV) → Expr X) (≡.sym e) t))
+          ≡ pairᵇ k t
+        pair-transport j {j<i} k {k<j} ≡.refl e t =
+          ≡.trans
+            (subst-refl (pairᵇ k (subst (λ (X : Set ℓV) → Expr X) (≡.sym e) t)))
+            (≡.cong (pairᵇ k)
+              (≡.trans
+                (subst-irrel (≡.sym e) ≡.refl t)
+                (subst-refl t)))
+
+        bridge : ∀ᵇ i λ j {j<i}
+          → ∀ᵇ j λ k {k<j}
+          → (t : Expr (Dᵇ A' k {<ᵇ<ᵇ j<i k<j}))
+          → subst (λ (X : Set ℓV) → X)
+              (≡.funExtip⁻ (≡.funExt⁻ domain-family-eq j) j<i)
+              ((τᵇ A) j k
+                (subst (λ (X : Set ℓV) → Expr X)
+                  (≡.sym
+                    (≡.funExtip⁻
+                      (≡.funExt⁻ domain-family-eq k)
+                      (<ᵇ<ᵇ j<i k<j)))
+                  t))
+            ≡ τᵇ A' j k t
+        bridge j {j<i} k {k<j} t =
+          let
+            p = δ .stage j {j<i} .unbox
+            p' = δ' .stage j {j<i} .unbox
+            rj = restriction-eq j {j<i}
+            e-j = ≡.funExtip⁻ (≡.funExt⁻ domain-family-eq j) j<i
+            e-k = ≡.funExtip⁻
+              (≡.funExt⁻ domain-family-eq k)
+              (<ᵇ<ᵇ j<i k<j)
+            tA = subst (λ (X : Set ℓV) → Expr X) (≡.sym e-k) t
+            τA = τᵇ A
+            τA' = τᵇ A'
+          in (subst (λ (X : Set ℓV) → X) e-j (τA j k tA)
+            ≡⟨ subst-irrel e-j (domain-eq j {j<i}) (τA j k tA) ⟩
+          subst (λ (X : Set ℓV) → X) (domain-eq j {j<i}) (τA j k tA)
+            ≡⟨ subst-irrel
+                  (domain-eq j {j<i})
+                  (≡.trans p (≡.trans (≡.cong ◇ rj) (≡.sym p')))
+                  (τA j k tA) ⟩
+          subst (λ (X : Set ℓV) → X)
+            (≡.trans p (≡.trans (≡.cong ◇ rj) (≡.sym p')))
+            (τA j k tA)
+            ≡⟨ ≡.sym
+                 (subst-subst (λ (X : Set ℓV) → X) p
+                   (≡.trans (≡.cong ◇ rj) (≡.sym p'))
+                   (τA j k tA)) ⟩
+          subst (λ (X : Set ℓV) → X)
+            (≡.trans (≡.cong ◇ rj) (≡.sym p'))
+            (subst (λ (X : Set ℓV) → X) p (τA j k tA))
+            ≡⟨ ≡.cong
+                 (subst (λ (X : Set ℓV) → X)
+                   (≡.trans (≡.cong ◇ rj) (≡.sym p')))
+                 (δ .beta j k tA) ⟩
+          subst (λ (X : Set ℓV) → X)
+            (≡.trans (≡.cong ◇ rj) (≡.sym p'))
+            Q.[ pairᵇ k tA ]
+            ≡⟨ ≡.sym
+                 (subst-subst (λ (X : Set ℓV) → X) (≡.cong ◇ rj) (≡.sym p')
+                   Q.[ pairᵇ k tA ]) ⟩
+          subst (λ (X : Set ℓV) → X) (≡.sym p')
+            (subst (λ (X : Set ℓV) → X) (≡.cong ◇ rj) Q.[ pairᵇ k tA ])
+            ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p'))
+                 (≡.sym (subst-cong (λ (X : Set ℓV) → X) ◇ rj
+                   Q.[ pairᵇ k tA ])) ⟩
+          subst (λ (X : Set ℓV) → X) (≡.sym p')
+            (subst (λ X → ◇ X) rj Q.[ pairᵇ k tA ])
+            ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p'))
+                 (quotient-transport rj (pairᵇ k tA)) ⟩
+          subst (λ (X : Set ℓV) → X) (≡.sym p')
+            Q.[ subst Wᵇ rj (pairᵇ k tA) ]
+            ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p'))
+                 (≡.cong Q.[_] (pair-transport j {j<i} k {k<j} rj e-k t)) ⟩
+          subst (λ (X : Set ℓV) → X) (≡.sym p') Q.[ pairᵇ k t ]
+            ≡⟨ ≡.cong (subst (λ (X : Set ℓV) → X) (≡.sym p'))
+                 (≡.sym (δ' .beta j k t)) ⟩
+          subst (λ (X : Set ℓV) → X) (≡.sym p')
+            (subst (λ (X : Set ℓV) → X) p' (τA' j k t))
+            ≡⟨ subst-inv (λ (X : Set ℓV) → X) p' ⟩
+          τA' j k t ∎)
 
 -- Contractibility packages existence and uniqueness so that the
 -- proposition-only well-founded recursor can define a Set-valued family.
